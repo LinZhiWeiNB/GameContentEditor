@@ -3,6 +3,9 @@
   <controller name="cSpine" pages="0,关,1,开" selected="0"/>
   <displayList>
     <graph id="n0_mns01" name="funcPane" xy="0,0" size="320,630" type="rect" lineSize="0" fillColor="#ff1e2128"/>
+    <graph id="n19_mns01" name="cardUnit" xy="8,52" size="304,160" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <graph id="n20_mns01" name="cardSkill" xy="8,216" size="304,124" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <graph id="n21_mns01" name="cardSpine" xy="8,384" size="304,80" group="n18_mns01" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
     <component id="n7_mns01" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="16,12" size="88,36">
       <Button title="返回"/>
     </component>

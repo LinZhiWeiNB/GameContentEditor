@@ -29,6 +29,9 @@ namespace PackageLaunch
         }
 
         public GGraph m_bg;
+        public GGraph m_cardProject;
+        public GGraph m_cardRole;
+        public GGraph m_cardMod;
         public UI_ButtonGhost m_btnBack;
         public GTextField m_title;
         public GTextField m_labelName;
@@ -66,30 +69,33 @@ namespace PackageLaunch
 
             m_cRole = GetControllerAt(0);
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (UI_ButtonGhost)GetChildAt(1);
-            m_title = (GTextField)GetChildAt(2);
-            m_labelName = (GTextField)GetChildAt(3);
-            m_bgName = (GGraph)GetChildAt(4);
-            m_inputName = (GTextInput)GetChildAt(5);
-            m_labelFolder = (GTextField)GetChildAt(6);
-            m_bgFolder = (GGraph)GetChildAt(7);
-            m_inputFolder = (GTextInput)GetChildAt(8);
-            m_btnFolder = (UI_ButtonSecondary)GetChildAt(9);
-            m_labelRole = (GTextField)GetChildAt(10);
-            m_roles = (GList)GetChildAt(11);
-            m_labelAuthor = (GTextField)GetChildAt(12);
-            m_bgAuthor = (GGraph)GetChildAt(13);
-            m_inputAuthor = (GTextInput)GetChildAt(14);
-            m_calloutBg = (GGraph)GetChildAt(15);
-            m_calloutTitle = (GTextField)GetChildAt(16);
-            m_calloutBody = (GTextField)GetChildAt(17);
-            m_labelSources = (GTextField)GetChildAt(18);
-            m_sourceHint = (GTextField)GetChildAt(19);
-            m_sources = (GList)GetChildAt(20);
-            m_btnAddSource = (UI_ButtonSecondary)GetChildAt(21);
-            m_modFields = (GGroup)GetChildAt(22);
-            m_btnCreate = (UI_ButtonPrimary)GetChildAt(23);
-            m_folderHint = (GTextField)GetChildAt(24);
+            m_cardProject = (GGraph)GetChildAt(1);
+            m_cardRole = (GGraph)GetChildAt(2);
+            m_cardMod = (GGraph)GetChildAt(3);
+            m_btnBack = (UI_ButtonGhost)GetChildAt(4);
+            m_title = (GTextField)GetChildAt(5);
+            m_labelName = (GTextField)GetChildAt(6);
+            m_bgName = (GGraph)GetChildAt(7);
+            m_inputName = (GTextInput)GetChildAt(8);
+            m_labelFolder = (GTextField)GetChildAt(9);
+            m_bgFolder = (GGraph)GetChildAt(10);
+            m_inputFolder = (GTextInput)GetChildAt(11);
+            m_btnFolder = (UI_ButtonSecondary)GetChildAt(12);
+            m_labelRole = (GTextField)GetChildAt(13);
+            m_roles = (GList)GetChildAt(14);
+            m_labelAuthor = (GTextField)GetChildAt(15);
+            m_bgAuthor = (GGraph)GetChildAt(16);
+            m_inputAuthor = (GTextInput)GetChildAt(17);
+            m_calloutBg = (GGraph)GetChildAt(18);
+            m_calloutTitle = (GTextField)GetChildAt(19);
+            m_calloutBody = (GTextField)GetChildAt(20);
+            m_labelSources = (GTextField)GetChildAt(21);
+            m_sourceHint = (GTextField)GetChildAt(22);
+            m_sources = (GList)GetChildAt(23);
+            m_btnAddSource = (UI_ButtonSecondary)GetChildAt(24);
+            m_modFields = (GGroup)GetChildAt(25);
+            m_btnCreate = (UI_ButtonPrimary)GetChildAt(26);
+            m_folderHint = (GTextField)GetChildAt(27);
         }
     }
 }

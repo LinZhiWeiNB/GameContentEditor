@@ -13,6 +13,10 @@
     <text id="n3_mnp01" name="message" xy="400,72" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text="">
       <gearColor controller="cMessage" pages="1,2,3" values="#ffe06a6a|#ffe0b060|#ffb7d4a8"/>
     </text>
+    <graph id="n30_mnp01" name="cardProject" xy="384,96" size="832,188" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n31_mnp01" name="cardLogic" xy="384,292" size="832,104" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n32_mnp01" name="cardPlugins" xy="384,404" size="832,140" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n33_mnp01" name="cardSources" xy="384,548" size="832,324" group="n40_mnp01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n4_mnp01" name="labelName" xy="400,108" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="项目名称"/>
     <graph id="n5_mnp01" name="bgName" xy="400,136" size="800,36" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <text id="n6_mnp01" name="inputName" xy="412,136" size="776,36" fontSize="15" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="例如 符文模组" maxLength="32"/>

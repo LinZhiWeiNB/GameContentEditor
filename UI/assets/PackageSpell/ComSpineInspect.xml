@@ -2,6 +2,7 @@
 <component size="304,432">
   <controller name="cSpineEnd" pages="0,暂停,1,无限循环" selected="0"/>
   <controller name="cClipName" pages="0,动画名,1,触发器名" selected="0"/>
+  <controller name="cPauseAt" pages="0,首帧,1,末帧" selected="1"/>
   <displayList>
     <graph id="n76b_mns01" name="cardClip" xy="0,0" size="304,160" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
     <text id="n76_mns01" name="labelClip" xy="8,8" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="片段使用"/>
@@ -44,10 +45,10 @@
     </component>
     <group id="n72_mns01" name="endGroup" xy="8,290" size="288,60" advanced="true"/>
     <component id="n50_mns01" name="pauseFirst" src="g8bt4" fileName="ButtonRadio.xml" pkg="m5lrgzhj" xy="20,358" size="264,28" group="n52_mns01">
-      <Button title="停到首帧"/>
+      <Button title="停到首帧" controller="cPauseAt" page="0"/>
     </component>
     <component id="n51_mns01" name="pauseLast" src="g8bt4" fileName="ButtonRadio.xml" pkg="m5lrgzhj" xy="20,390" size="264,28" group="n52_mns01">
-      <Button checked="true" title="停到最后一帧"/>
+      <Button checked="true" title="停到最后一帧" controller="cPauseAt" page="1"/>
     </component>
     <group id="n52_mns01" name="pauseAt" xy="20,358" size="264,60" advanced="true">
       <gearDisplay controller="cSpineEnd" pages="0"/>

@@ -135,7 +135,7 @@ namespace UILogic
             if (body == null) return false;
             var animation = body.GetComponent<SkeletonAnimation>();
             if (animation == null || animation.AnimationState == null || animation.Skeleton == null) return false;
-            SpineSpellTracks.Bind(stableId, new PreviewSpineSkeleton(animation));
+            SpineSpellTracks.Bind(stableId, new SpineUnitySkeleton(animation, _stage._casterView));
             return true;
         }
 
@@ -895,58 +895,5 @@ namespace UILogic
             return new Rect(x, y, Mathf.Abs(bottomRight.x - topLeft.x), Mathf.Abs(bottomRight.y - topLeft.y));
         }
 
-        sealed class PreviewSpineSkeleton : ISpineSpellSkeleton
-        {
-            readonly SkeletonAnimation _animation;
-
-            public PreviewSpineSkeleton(SkeletonAnimation animation)
-            {
-                _animation = animation;
-            }
-
-            public void Play(string animationName, int trackIndex, bool loop)
-            {
-                Show(animationName, trackIndex, loop, 0, true);
-            }
-
-            public void Stop(int trackIndex)
-            {
-                if (_animation == null || _animation.AnimationState == null) return;
-                _animation.AnimationState.ClearTrack(trackIndex);
-            }
-
-            public void Show(string animationName, int trackIndex, bool loop, float time, bool play)
-            {
-                if (_animation == null || string.IsNullOrEmpty(animationName)) return;
-                var state = _animation.AnimationState;
-                var skeleton = _animation.Skeleton;
-                if (state == null || skeleton == null) return;
-
-                var entry = state.GetTrack(trackIndex);
-                var same = entry != null
-                           && entry.Animation != null
-                           && entry.Animation.Name == animationName
-                           && entry.Loop == loop;
-                if (!same)
-                {
-                    try
-                    {
-                        entry = state.SetAnimation(trackIndex, animationName, loop);
-                    }
-                    catch (ArgumentException)
-                    {
-                        return;
-                    }
-                }
-
-                if (entry == null) return;
-                entry.TrackTime = Mathf.Max(0f, time);
-                entry.TimeScale = play ? 1f : 0f;
-                _animation.timeScale = play ? 1f : 0f;
-                state.Update(0f);
-                state.Apply(skeleton);
-                skeleton.UpdateWorldTransform(Spine.Physics.Pose);
-            }
-        }
     }
 }

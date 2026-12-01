@@ -13,6 +13,7 @@ namespace PackageMain
         public PackageLaunch.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
         public GTextField m_message;
+        public GGraph m_cardList;
         public GList m_list;
         public GTextField m_hint;
         public PackageAtrribute.UI_ButtonPrimary m_btnImport;
@@ -32,10 +33,11 @@ namespace PackageMain
             m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
             m_message = (GTextField)GetChildAt(3);
-            m_list = (GList)GetChildAt(4);
-            m_hint = (GTextField)GetChildAt(5);
-            m_btnImport = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(6);
-            m_btnDelete = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(7);
+            m_cardList = (GGraph)GetChildAt(4);
+            m_list = (GList)GetChildAt(5);
+            m_hint = (GTextField)GetChildAt(6);
+            m_btnImport = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(7);
+            m_btnDelete = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(8);
         }
     }
 }

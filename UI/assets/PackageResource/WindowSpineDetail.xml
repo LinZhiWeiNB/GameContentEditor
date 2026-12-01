@@ -8,6 +8,18 @@
     <graph id="n1_spn18" name="card" xy="370,180" size="860,540" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff1a1a1a" corner="8">
       <relation target="" sidePair="center-center,middle-middle"/>
     </graph>
+    <graph id="n16_spn18" name="cardTriggers" xy="378,260" size="844,400" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <gearDisplay controller="cPage" pages="0"/>
+      <relation target="n1_spn18" sidePair="left-left,top-top"/>
+    </graph>
+    <graph id="n17_spn18" name="cardSlots" xy="378,260" size="248,408" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <gearDisplay controller="cPage" pages="1"/>
+      <relation target="n1_spn18" sidePair="left-left,top-top"/>
+    </graph>
+    <graph id="n18_spn18" name="cardSkins" xy="634,260" size="588,408" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <gearDisplay controller="cPage" pages="1"/>
+      <relation target="n1_spn18" sidePair="left-left,top-top"/>
+    </graph>
     <text id="n2_spn18" name="title" xy="386,194" size="240,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="编辑详情">
       <relation target="n1_spn18" sidePair="left-left,top-top"/>
     </text>

@@ -34,6 +34,15 @@
     <component id="iatr1" name="ItemInfoAttr.xml" path="/" exported="true"/>
     <component id="uinf1" name="ComUnitInfo.xml" path="/" exported="true"/>
     <component id="uval1" name="ItemUnitValue.xml" path="/" exported="true"/>
+    <component id="pbf01" name="PanelBuffList.xml" path="/" exported="true"/>
+    <component id="pbf02" name="PanelBuff.xml" path="/" exported="true"/>
+    <component id="cbf01" name="ComBuffPolicy.xml" path="/" exported="true"/>
+    <component id="cbf02" name="ComBuffDuration.xml" path="/" exported="true"/>
+    <component id="cbf03" name="ComBuffExclusive.xml" path="/" exported="true"/>
+    <component id="cbf04" name="ComBuffTags.xml" path="/" exported="true"/>
+    <component id="cbf05" name="ComBuffEffects.xml" path="/" exported="true"/>
+    <component id="cbf06" name="ComBuffTriggers.xml" path="/" exported="true"/>
+    <component id="cbf07" name="ComBuffEffectForm.xml" path="/" exported="true"/>
   </resources>
   <publish name="" genCode="true"/>
 </packageDescription>

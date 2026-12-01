@@ -285,13 +285,12 @@ namespace UILogic
                     continue;
                 }
 
-                var hasDefault = TryLayout(id, out var fallback);
-                var raw = hasDefault ? fallback : 0L;
+                var raw = 0L;
                 if (actor.Unit != null && HasValue(actor.Unit.Values, id))
                     raw = UnitCatalogs.Raw(actor.Unit, id);
                 raw = Override(actor.InitialValues, id, raw);
                 currents.Add(raw);
-                maxes.Add(ResourceMax(actor, id, hasDefault ? fallback : 0L));
+                maxes.Add(ResourceMax(actor, id));
             }
         }
 
@@ -334,7 +333,7 @@ namespace UILogic
             return false;
         }
 
-        static long ResourceMax(PreviewActor actor, ulong id, long layout)
+        static long ResourceMax(PreviewActor actor, ulong id)
         {
             for (var i = 0; i < actor.InitialValues.Count; i++)
             {
@@ -343,7 +342,7 @@ namespace UILogic
                     return value.Max;
             }
 
-            return layout;
+            return 0;
         }
 
         static long Override(List<EditorUnitValue> values, ulong id, long current)
@@ -398,37 +397,6 @@ namespace UILogic
             }
 
             return AttributeBehavior.None;
-        }
-
-        static bool TryLayout(ulong id, out long raw)
-        {
-            if (LayoutOf(ProjectSession.OwnModule, id, out raw))
-                return true;
-            for (var i = 0; i < ProjectSession.Sources.Count; i++)
-            {
-                if (LayoutOf(ProjectSession.Sources[i].Module, id, out raw))
-                    return true;
-            }
-
-            raw = 0;
-            return false;
-        }
-
-        static bool LayoutOf(SpellModuleData module, ulong id, out long raw)
-        {
-            raw = 0;
-            if (module == null)
-                return false;
-            for (var i = 0; i < module.AttributeLayout.Count; i++)
-            {
-                var entry = module.AttributeLayout[i];
-                if (entry.AttributeId != id)
-                    continue;
-                raw = entry.Raw;
-                return true;
-            }
-
-            return false;
         }
     }
 }

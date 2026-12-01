@@ -9,6 +9,7 @@
     </component>
     <text id="n2_plg01" name="title" xy="400,28" size="280,36" fontSize="22" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="插件"/>
     <text id="n3_plg01" name="message" xy="400,72" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text=""/>
+    <graph id="n8_plg01" name="cardList" xy="384,100" size="832,640" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <list id="n4_plg01" name="list" xy="400,112" size="800,560" overflow="scroll" scrollBar="hidden" lineGap="8" defaultItem="ui://mov3ykknplg02" autoClearItems="true"/>
     <text id="n5_plg01" name="hint" xy="400,684" size="800,44" fontSize="13" color="#ff8d887e" autoSize="none" text="每个插件是一个目录，里面有 plugin.txt 和 lua。导入后放在项目的 plugins 文件夹里。"/>
     <component id="n6_plg01" name="btnImport" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="880,26" size="148,40">

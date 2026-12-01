@@ -53,6 +53,14 @@ namespace UILogic
         float _labelPreviewY;
         float _frameY;
         float _frameHeight;
+        GObject _cardFiles;
+        GObject _cardRefs;
+        GObject _cardPreview;
+        float _cardFilesHeight;
+        float _cardRefsY;
+        float _cardRefsHeight;
+        float _cardPreviewY;
+        float _cardPreviewHeight;
         bool _seeded;
         bool _editRename;
         string _editKind = "";
@@ -902,6 +910,25 @@ namespace UILogic
             _labelPreviewY = view.m_labelPreview.y;
             _frameY = view.m_previewFrame.y;
             _frameHeight = view.m_previewFrame.height;
+            _cardFiles = view.GetChild("cardFiles");
+            _cardRefs = view.GetChild("cardRefs");
+            _cardPreview = view.GetChild("cardPreview");
+            if (_cardFiles != null)
+            {
+                _cardFilesHeight = _cardFiles.height;
+            }
+
+            if (_cardRefs != null)
+            {
+                _cardRefsY = _cardRefs.y;
+                _cardRefsHeight = _cardRefs.height;
+            }
+
+            if (_cardPreview != null)
+            {
+                _cardPreviewY = _cardPreview.y;
+                _cardPreviewHeight = _cardPreview.height;
+            }
         }
 
         void ApplySpineLayout()
@@ -923,6 +950,22 @@ namespace UILogic
             view.m_labelPreview.y = _labelPreviewY - lift;
             view.m_previewFrame.y = _frameY - lift;
             view.m_previewFrame.height = _frameHeight + lift;
+            if (_cardFiles != null)
+            {
+                _cardFiles.height = _cardFilesHeight - fileCut;
+            }
+
+            if (_cardRefs != null)
+            {
+                _cardRefs.y = _cardRefsY - fileCut;
+                _cardRefs.height = _cardRefsHeight - refCut;
+            }
+
+            if (_cardPreview != null)
+            {
+                _cardPreview.y = _cardPreviewY - lift;
+                _cardPreview.height = _cardPreviewHeight + lift;
+            }
         }
 
         void RestoreLayout()
@@ -940,6 +983,22 @@ namespace UILogic
             view.m_labelPreview.y = _labelPreviewY;
             view.m_previewFrame.y = _frameY;
             view.m_previewFrame.height = _frameHeight;
+            if (_cardFiles != null)
+            {
+                _cardFiles.height = _cardFilesHeight;
+            }
+
+            if (_cardRefs != null)
+            {
+                _cardRefs.y = _cardRefsY;
+                _cardRefs.height = _cardRefsHeight;
+            }
+
+            if (_cardPreview != null)
+            {
+                _cardPreview.y = _cardPreviewY;
+                _cardPreview.height = _cardPreviewHeight;
+            }
         }
 
         void ClearPreview()

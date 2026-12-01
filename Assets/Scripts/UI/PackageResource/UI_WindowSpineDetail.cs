@@ -30,6 +30,9 @@ namespace PackageResource
 
         public GGraph m_mask;
         public GGraph m_card;
+        public GGraph m_cardTriggers;
+        public GGraph m_cardSlots;
+        public GGraph m_cardSkins;
         public GTextField m_title;
         public PackageAtrribute.UI_ButtonPill m_btnMotion;
         public PackageAtrribute.UI_ButtonPill m_btnLook;
@@ -58,20 +61,23 @@ namespace PackageResource
             m_cPage = GetControllerAt(0);
             m_mask = (GGraph)GetChildAt(0);
             m_card = (GGraph)GetChildAt(1);
-            m_title = (GTextField)GetChildAt(2);
-            m_btnMotion = (PackageAtrribute.UI_ButtonPill)GetChildAt(3);
-            m_btnLook = (PackageAtrribute.UI_ButtonPill)GetChildAt(4);
-            m_btnAddTrigger = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(5);
-            m_btnAddGroup = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(6);
-            m_btnAddSlot = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(7);
-            m_btnAddSkin = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(8);
-            m_groupHeads = (GList)GetChildAt(9);
-            m_triggers = (GList)GetChildAt(10);
-            m_slots = (GList)GetChildAt(11);
-            m_groupHeadsLook = (GList)GetChildAt(12);
-            m_skins = (GList)GetChildAt(13);
-            m_btnCancel = (PackageAtrribute.UI_ButtonGhost)GetChildAt(14);
-            m_btnDone = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(15);
+            m_cardTriggers = (GGraph)GetChildAt(2);
+            m_cardSlots = (GGraph)GetChildAt(3);
+            m_cardSkins = (GGraph)GetChildAt(4);
+            m_title = (GTextField)GetChildAt(5);
+            m_btnMotion = (PackageAtrribute.UI_ButtonPill)GetChildAt(6);
+            m_btnLook = (PackageAtrribute.UI_ButtonPill)GetChildAt(7);
+            m_btnAddTrigger = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(8);
+            m_btnAddGroup = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(9);
+            m_btnAddSlot = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(10);
+            m_btnAddSkin = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(11);
+            m_groupHeads = (GList)GetChildAt(12);
+            m_triggers = (GList)GetChildAt(13);
+            m_slots = (GList)GetChildAt(14);
+            m_groupHeadsLook = (GList)GetChildAt(15);
+            m_skins = (GList)GetChildAt(16);
+            m_btnCancel = (PackageAtrribute.UI_ButtonGhost)GetChildAt(17);
+            m_btnDone = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(18);
         }
     }
 }

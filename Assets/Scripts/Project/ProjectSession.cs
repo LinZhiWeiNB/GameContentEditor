@@ -608,6 +608,86 @@ namespace GameContentEditor
             return null;
         }
 
+        /// <summary>
+        /// 编辑其他数据源里的 Buff 时，在本项目放一份相同标识的定义。
+        /// 一起加载时，后加载的那份生效。
+        /// </summary>
+        public static BuffDefinitionConfig EnsureOwnBuff(ulong id)
+        {
+            if (!IsOpen || OwnModule == null)
+            {
+                return null;
+            }
+
+            var own = FindBuff(OwnModule, id);
+            if (own != null)
+            {
+                return own;
+            }
+
+            for (var i = 0; i < Sources.Count; i++)
+            {
+                var source = FindBuff(Sources[i].Module, id);
+                if (source == null)
+                {
+                    continue;
+                }
+
+                return EnsureOwnBuff(source);
+            }
+
+            return null;
+        }
+
+        public static BuffDefinitionConfig EnsureOwnBuff(BuffDefinitionConfig source)
+        {
+            if (source == null || !IsOpen || OwnModule == null)
+            {
+                return null;
+            }
+
+            var existing = FindBuff(OwnModule, source.Id);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var copy = source.Clone();
+            OwnModule.Buffs.Add(copy);
+            Save();
+            return copy;
+        }
+
+        public static void DeleteBuff(BuffDefinitionConfig definition)
+        {
+            if (!IsOpen || definition == null || OwnModule == null)
+            {
+                return;
+            }
+
+            OwnModule.Buffs.Remove(definition);
+            Save();
+        }
+
+        public static BuffDefinitionConfig FindBuff(SpellModuleData module, ulong id)
+        {
+            if (module == null)
+            {
+                return null;
+            }
+
+            for (var i = 0; i < module.Buffs.Count; i++)
+            {
+                var buff = module.Buffs[i];
+                if (buff != null && buff.Id == id)
+                {
+                    return buff;
+                }
+            }
+
+            return null;
+        }
+
         public static bool TryLoadSource(string absolutePath, string relativePath, out LoadedSource source)
         {
             source = null;

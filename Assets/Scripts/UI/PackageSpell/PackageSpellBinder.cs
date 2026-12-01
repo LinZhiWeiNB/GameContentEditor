@@ -8,6 +8,13 @@ namespace PackageSpell
     {
         public static void BindAll()
         {
+            UIObjectFactory.SetPackageItemExtension(UI_ComBuffPolicy.URL, typeof(UI_ComBuffPolicy));
+            UIObjectFactory.SetPackageItemExtension(UI_ComBuffDuration.URL, typeof(UI_ComBuffDuration));
+            UIObjectFactory.SetPackageItemExtension(UI_ComBuffExclusive.URL, typeof(UI_ComBuffExclusive));
+            UIObjectFactory.SetPackageItemExtension(UI_ComBuffTags.URL, typeof(UI_ComBuffTags));
+            UIObjectFactory.SetPackageItemExtension(UI_ComBuffEffects.URL, typeof(UI_ComBuffEffects));
+            UIObjectFactory.SetPackageItemExtension(UI_ComBuffTriggers.URL, typeof(UI_ComBuffTriggers));
+            UIObjectFactory.SetPackageItemExtension(UI_ComBuffEffectForm.URL, typeof(UI_ComBuffEffectForm));
             UIObjectFactory.SetPackageItemExtension(UI_ComFunc.URL, typeof(UI_ComFunc));
             UIObjectFactory.SetPackageItemExtension(UI_ItemInfoAttr.URL, typeof(UI_ItemInfoAttr));
             UIObjectFactory.SetPackageItemExtension(UI_ComInspect.URL, typeof(UI_ComInspect));
@@ -23,6 +30,8 @@ namespace PackageSpell
             UIObjectFactory.SetPackageItemExtension(UI_ItemClip.URL, typeof(UI_ItemClip));
             UIObjectFactory.SetPackageItemExtension(UI_ModeHit.URL, typeof(UI_ModeHit));
             UIObjectFactory.SetPackageItemExtension(UI_ModeToggle.URL, typeof(UI_ModeToggle));
+            UIObjectFactory.SetPackageItemExtension(UI_PanelBuffList.URL, typeof(UI_PanelBuffList));
+            UIObjectFactory.SetPackageItemExtension(UI_PanelBuff.URL, typeof(UI_PanelBuff));
             UIObjectFactory.SetPackageItemExtension(UI_PanelBlank.URL, typeof(UI_PanelBlank));
             UIObjectFactory.SetPackageItemExtension(UI_PanelTagPick.URL, typeof(UI_PanelTagPick));
             UIObjectFactory.SetPackageItemExtension(UI_ItemMark.URL, typeof(UI_ItemMark));

@@ -101,20 +101,6 @@ namespace UILogic
             return false;
         }
 
-        public static bool LayoutRaw(ulong id, out long raw)
-        {
-            if (LayoutRaw(ProjectSession.OwnModule, id, out raw))
-                return true;
-            for (var i = 0; i < ProjectSession.Sources.Count; i++)
-            {
-                if (LayoutRaw(ProjectSession.Sources[i].Module, id, out raw))
-                    return true;
-            }
-
-            raw = 0;
-            return false;
-        }
-
         public static void CollectPresets(List<UnitPreset> into)
         {
             into.Clear();
@@ -234,23 +220,6 @@ namespace UILogic
             }
 
             return AttributeBehavior.None;
-        }
-
-        static bool LayoutRaw(SpellModuleData module, ulong id, out long raw)
-        {
-            raw = 0;
-            if (module == null)
-                return false;
-            for (var i = 0; i < module.AttributeLayout.Count; i++)
-            {
-                var entry = module.AttributeLayout[i];
-                if (entry.AttributeId != id)
-                    continue;
-                raw = entry.Raw;
-                return true;
-            }
-
-            return false;
         }
 
         static void AddAttributes(SpellModuleData module, List<ulong> ids, HashSet<ulong> seen)

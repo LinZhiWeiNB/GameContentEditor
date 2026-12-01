@@ -85,6 +85,7 @@ namespace UILogic
                 }
 
                 startup.AddModuleData(WithoutPresentation(own));
+                AddMissingLayout(startup, seeds);
                 startup.Start(world);
 
                 var manager = world.EntityManager;
@@ -105,7 +106,8 @@ namespace UILogic
                         Y = seed.Position.y,
                         Z = seed.Position.z,
                     });
-                    startup.InitializeUnit(entity, seed.StableId, Overrides(seed));
+                    startup.InitializeUnit(entity, seed.StableId);
+                    AttributeAccess.ApplyInitials(manager, entity, Initials(seed));
                     for (var t = 0; t < seed.Tags.Count; t++)
                     {
                         var tag = seed.Tags[t];
@@ -211,32 +213,72 @@ namespace UILogic
             return copy;
         }
 
-        static List<UnitResourceCurrentOverride> Overrides(Seed seed)
+        static void AddMissingLayout(SpellStartup startup, IReadOnlyList<Seed> seeds)
         {
-            var list = new List<UnitResourceCurrentOverride>();
+            var extra = new List<UnitAttributePresetEntry>();
+            var seen = new HashSet<ulong>();
+            for (var i = 0; i < seeds.Count; i++)
+            {
+                var values = seeds[i].Values;
+                for (var v = 0; v < values.Count; v++)
+                {
+                    var id = values[v].AttributeId;
+                    if (id == 0 || !seen.Add(id) || InLayout(id))
+                        continue;
+                    if (!TryDefined(id))
+                        continue;
+                    extra.Add(new UnitAttributePresetEntry { Id = new AttributeId(id) });
+                }
+            }
+
+            if (extra.Count > 0)
+                startup.AddAttributeLayout(extra);
+        }
+
+        static List<UnitAttributeInitial> Initials(Seed seed)
+        {
+            var list = new List<UnitAttributeInitial>(seed.Values.Count);
             for (var i = 0; i < seed.Values.Count; i++)
             {
                 var value = seed.Values[i];
-                if (!TryKind(value.AttributeId, out var kind))
+                if (!TryDefined(value.AttributeId))
                     continue;
-                list.Add(new UnitResourceCurrentOverride
+                list.Add(new UnitAttributeInitial
                 {
                     Id = new AttributeId(value.AttributeId),
-                    CurrentValue = new AttributeValue(kind, value.Raw),
+                    Raw = value.Raw,
+                    HasMax = value.HasMax,
+                    Max = value.Max,
                 });
             }
 
             return list;
         }
 
-        static bool TryKind(ulong id, out AttributeValueKind kind)
+        static bool TryDefined(ulong id)
         {
-            kind = AttributeValueKind.Int32;
-            var found = false;
+            if (id == 0)
+                return false;
             for (var s = 0; s < ProjectSession.Sources.Count; s++)
-                found |= TakeKind(ProjectSession.Sources[s].Module, id, ref kind);
-            found |= TakeKind(ProjectSession.OwnModule, id, ref kind);
-            return found && InLayout(id);
+            {
+                if (Defines(ProjectSession.Sources[s].Module, id))
+                    return true;
+            }
+
+            return Defines(ProjectSession.OwnModule, id);
+        }
+
+        static bool Defines(SpellModuleData module, ulong id)
+        {
+            if (module == null)
+                return false;
+            for (var i = 0; i < module.Attributes.Count; i++)
+            {
+                if (module.Attributes[i].Id == id)
+                    return true;
+            }
+
+            return false;
         }
 
         static bool NeedsCastMark(IReadOnlyList<Seed> seeds)
@@ -252,23 +294,6 @@ namespace UILogic
             }
 
             return false;
-        }
-
-        static bool TakeKind(SpellModuleData module, ulong id, ref AttributeValueKind kind)
-        {
-            if (module == null)
-                return false;
-            var found = false;
-            for (var i = 0; i < module.Attributes.Count; i++)
-            {
-                var attribute = module.Attributes[i];
-                if (attribute.Id != id)
-                    continue;
-                kind = (AttributeValueKind)attribute.ValueKind;
-                found = true;
-            }
-
-            return found;
         }
 
         static bool InLayout(ulong id)

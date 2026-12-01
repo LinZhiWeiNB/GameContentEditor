@@ -1,0 +1,137 @@
+/** This is an automatically generated class by FairyGUI. Please do not modify it. **/
+
+using FairyGUI;
+using FairyGUI.Utils;
+
+namespace PackageSpell
+{
+    public partial class UI_ComBuffTriggers : GComponent
+    {
+        public const string PackageName = "PackageSpell";
+        public const string ResName = "ComBuffTriggers";
+        public Controller m_cPick;
+
+        public enum EcPick
+        {
+            /// <summary>
+            /// null
+            /// <summary>
+            未选 = 0,
+            /// <summary>
+            /// null
+            /// <summary>
+            周期 = 1,
+            /// <summary>
+            /// null
+            /// <summary>
+            信号 = 2,
+        }
+
+        public EcPick GetSelectedIndexEcPick()
+        {
+            return (EcPick)m_cPick.selectedIndex;
+        }
+
+        public GGraph m_cardPeriodic;
+        public GGraph m_cardSignal;
+        public GGraph m_cardNote;
+        public GGraph m_cardPeriodicFields;
+        public GGraph m_cardSignalFields;
+        public GGraph m_cardEffects;
+        public GTextField m_labelPeriodic;
+        public PackageAtrribute.UI_ButtonPrimary m_btnAddPeriodic;
+        public GList m_periodics;
+        public GTextField m_labelSignal;
+        public PackageAtrribute.UI_ButtonPrimary m_btnAddSignal;
+        public GList m_signals;
+        public GTextField m_note;
+        public GTextField m_emptyHint;
+        public GTextField m_labelScope;
+        public PackageResource.UI_ComboValue m_comboScope;
+        public GTextField m_labelIterator;
+        public PackageResource.UI_ComboValue m_comboIterator;
+        public GTextField m_labelClock;
+        public GGraph m_bgClock;
+        public GTextInput m_inputClock;
+        public GTextField m_labelInterval;
+        public GGraph m_bgInterval;
+        public GTextInput m_inputInterval;
+        public GGroup m_periodic;
+        public GTextField m_labelSignalId;
+        public GGraph m_bgSignal;
+        public GTextInput m_inputSignal;
+        public GTextField m_labelCooldown;
+        public GGraph m_bgCooldown;
+        public GTextInput m_inputCooldown;
+        public GTextField m_labelQuery;
+        public PackageResource.UI_ComboValue m_comboQuery;
+        public GTextField m_labelTags;
+        public PackageAtrribute.UI_ButtonSecondary m_btnAddTag;
+        public GList m_tags;
+        public GGroup m_signal;
+        public GTextField m_labelEffects;
+        public PackageAtrribute.UI_ButtonPrimary m_btnAddEffect;
+        public PackageAtrribute.UI_ButtonSecondary m_btnRemoveEffect;
+        public PackageAtrribute.UI_ButtonGhost m_btnRemoveTrigger;
+        public GList m_triggerEffects;
+        public UI_ComBuffEffectForm m_form;
+        public GGroup m_effectPane;
+        public const string URL = "ui://skl4p8n2cbf06";
+
+        public static UI_ComBuffTriggers CreateInstance()
+        {
+            return (UI_ComBuffTriggers)UIPackage.CreateObject(PackageName, ResName);
+        }
+
+        public override void ConstructFromXML(XML xml)
+        {
+            base.ConstructFromXML(xml);
+
+            m_cPick = GetControllerAt(0);
+            m_cardPeriodic = (GGraph)GetChildAt(0);
+            m_cardSignal = (GGraph)GetChildAt(1);
+            m_cardNote = (GGraph)GetChildAt(2);
+            m_cardPeriodicFields = (GGraph)GetChildAt(3);
+            m_cardSignalFields = (GGraph)GetChildAt(4);
+            m_cardEffects = (GGraph)GetChildAt(5);
+            m_labelPeriodic = (GTextField)GetChildAt(6);
+            m_btnAddPeriodic = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(7);
+            m_periodics = (GList)GetChildAt(8);
+            m_labelSignal = (GTextField)GetChildAt(9);
+            m_btnAddSignal = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(10);
+            m_signals = (GList)GetChildAt(11);
+            m_note = (GTextField)GetChildAt(12);
+            m_emptyHint = (GTextField)GetChildAt(13);
+            m_labelScope = (GTextField)GetChildAt(14);
+            m_comboScope = (PackageResource.UI_ComboValue)GetChildAt(15);
+            m_labelIterator = (GTextField)GetChildAt(16);
+            m_comboIterator = (PackageResource.UI_ComboValue)GetChildAt(17);
+            m_labelClock = (GTextField)GetChildAt(18);
+            m_bgClock = (GGraph)GetChildAt(19);
+            m_inputClock = (GTextInput)GetChildAt(20);
+            m_labelInterval = (GTextField)GetChildAt(21);
+            m_bgInterval = (GGraph)GetChildAt(22);
+            m_inputInterval = (GTextInput)GetChildAt(23);
+            m_periodic = (GGroup)GetChildAt(24);
+            m_labelSignalId = (GTextField)GetChildAt(25);
+            m_bgSignal = (GGraph)GetChildAt(26);
+            m_inputSignal = (GTextInput)GetChildAt(27);
+            m_labelCooldown = (GTextField)GetChildAt(28);
+            m_bgCooldown = (GGraph)GetChildAt(29);
+            m_inputCooldown = (GTextInput)GetChildAt(30);
+            m_labelQuery = (GTextField)GetChildAt(31);
+            m_comboQuery = (PackageResource.UI_ComboValue)GetChildAt(32);
+            m_labelTags = (GTextField)GetChildAt(33);
+            m_btnAddTag = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(34);
+            m_tags = (GList)GetChildAt(35);
+            m_signal = (GGroup)GetChildAt(36);
+            m_labelEffects = (GTextField)GetChildAt(37);
+            m_btnAddEffect = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(38);
+            m_btnRemoveEffect = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(39);
+            m_btnRemoveTrigger = (PackageAtrribute.UI_ButtonGhost)GetChildAt(40);
+            m_triggerEffects = (GList)GetChildAt(41);
+            m_form = (UI_ComBuffEffectForm)GetChildAt(42);
+            m_effectPane = (GGroup)GetChildAt(43);
+        }
+    }
+}

@@ -4,6 +4,7 @@ using PackageResource;
 using PackageSpell;
 using PackageUnit;
 using GameContentEditor;
+using UnityEngine;
 
 namespace UILogic
 {
@@ -21,6 +22,7 @@ namespace UILogic
             view.m_btnAttribute.onClick.Add(() => Open<PanelAttribute>(UI_PanelAttribute.PackageName, UI_PanelAttribute.ResName));
             view.m_btnTag.onClick.Add(() => Open<PanelTag>(UI_PanelTag.PackageName, UI_PanelTag.ResName));
             view.m_btnSpell.onClick.Add(() => Open<PanelSpellList>(UI_PanelSpellList.PackageName, UI_PanelSpellList.ResName));
+            view.m_btnBuff.onClick.Add(OpenBuff);
             view.m_btnResources.onClick.Add(() => Open<PanelResource>(UI_PanelResource.PackageName, UI_PanelResource.ResName));
             var plugins = view.GetChild("btnPlugins");
             if (plugins != null)
@@ -30,6 +32,17 @@ namespace UILogic
             view.m_btnProject.onClick.Add(() => Open<PanelProjectSettings>(UI_PanelProjectSettings.PackageName, UI_PanelProjectSettings.ResName));
             view.m_btnExportSettings.onClick.Add(() => Open<PanelExport>(UI_PanelExport.PackageName, UI_PanelExport.ResName));
             view.m_btnExportAll.onClick.Add(ExportAll);
+        }
+
+        void OpenBuff()
+        {
+            if (!PanelLayer.Published("PackageSpell", "PanelBuffList"))
+            {
+                Debug.LogWarning("PackageSpell 里还没有 PanelBuffList，先在 FairyGUI 发布技能包。");
+                return;
+            }
+
+            Open<PanelBuffList>("PackageSpell", "PanelBuffList");
         }
 
         void Open<T>(string packageName, string panelName) where T : FguiPanelBase, new()

@@ -47,6 +47,25 @@ namespace PackageSpell
             return (EcClipName)m_cClipName.selectedIndex;
         }
 
+        public Controller m_cPauseAt;
+
+        public enum EcPauseAt
+        {
+            /// <summary>
+            /// null
+            /// <summary>
+            首帧 = 0,
+            /// <summary>
+            /// null
+            /// <summary>
+            末帧 = 1,
+        }
+
+        public EcPauseAt GetSelectedIndexEcPauseAt()
+        {
+            return (EcPauseAt)m_cPauseAt.selectedIndex;
+        }
+
         public GGraph m_cardClip;
         public GTextField m_labelClip;
         public PackageAtrribute.UI_ButtonRadio m_clipByName;
@@ -86,6 +105,7 @@ namespace PackageSpell
 
             m_cSpineEnd = GetControllerAt(0);
             m_cClipName = GetControllerAt(1);
+            m_cPauseAt = GetControllerAt(2);
             m_cardClip = (GGraph)GetChildAt(0);
             m_labelClip = (GTextField)GetChildAt(1);
             m_clipByName = (PackageAtrribute.UI_ButtonRadio)GetChildAt(2);

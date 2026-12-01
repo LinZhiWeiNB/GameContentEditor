@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1568,776">
+  <controller name="cPhase" pages="0,创建,1,更新,2,结束" selected="0"/>
+  <displayList>
+    <graph id="n8_cbf05" name="cardList" xy="0,32" size="468,696" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <component id="n0_cbf05" name="tabCreate" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="0,0" size="88,28">
+      <Button checked="true" title="创建" controller="cPhase" page="0"/>
+    </component>
+    <component id="n1_cbf05" name="tabUpdate" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="96,0" size="88,28">
+      <Button title="更新" controller="cPhase" page="1"/>
+    </component>
+    <component id="n2_cbf05" name="tabRemove" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="192,0" size="88,28">
+      <Button title="结束" controller="cPhase" page="2"/>
+    </component>
+    <component id="n3_cbf05" name="btnAdd" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="304,0" size="88,28">
+      <Button title="添加"/>
+    </component>
+    <component id="n4_cbf05" name="btnRemove" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="400,0" size="88,28">
+      <Button title="删除"/>
+    </component>
+    <list id="n5_cbf05" name="effects" xy="0,40" size="460,680" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true"/>
+    <component id="n6_cbf05" name="form" src="cbf07" fileName="ComBuffEffectForm.xml" xy="488,40" size="1040,680"/>
+    <text id="n7_cbf05" name="note" xy="488,0" size="1040,28" fontSize="13" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+  </displayList>
+</component>

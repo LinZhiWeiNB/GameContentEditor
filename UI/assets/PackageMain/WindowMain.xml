@@ -8,6 +8,18 @@
     <graph id="n1_mnw01" name="header" xy="0,0" size="1600,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128">
       <relation target="" sidePair="width-width"/>
     </graph>
+    <graph id="n70_mnw01" name="cardUnit" xy="32,88" size="1536,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <graph id="n71_mnw01" name="cardSkill" xy="32,176" size="1536,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <graph id="n72_mnw01" name="cardResource" xy="32,264" size="1536,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <graph id="n73_mnw01" name="cardProject" xy="32,352" size="1536,84" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width"/>
+    </graph>
     <text id="n61_mnw01" name="brand" xy="48,18" size="640,36" group="n60_mnw01" fontSize="22" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="游戏内容编辑器"/>
     <text id="n62_mnw01" name="projectName" xy="900,18" size="652,36" group="n60_mnw01" fontSize="14" color="#ff8d887e" align="right" vAlign="middle" autoSize="none" singleLine="true" text="当前项目">
       <relation target="" sidePair="right-right"/>

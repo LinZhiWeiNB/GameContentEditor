@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using FairyGUI;
 using Google.Protobuf;
@@ -42,6 +43,7 @@ namespace UILogic
             public int ClipSource;
             public float StartSeconds;
             public float DurationSeconds;
+            public float AnimStart;
             public byte[] Parameters = Array.Empty<byte>();
             public string Speed = "1";
             public int EndMode;
@@ -230,6 +232,7 @@ namespace UILogic
             {
                 if (_applying || _key < 0) return;
                 Current().Pingpong = pingpong.selected;
+                RecordRender(TrackKind.Spine);
             });
             EnsureClipBoxes();
             _cClipName.onChanged.Add(() =>
@@ -735,8 +738,6 @@ namespace UILogic
                 }
             }
 
-            if (UnitCatalogs.LayoutRaw(id, out var layout))
-                return layout;
             return 0;
         }
 
@@ -749,8 +750,6 @@ namespace UILogic
                     return value.Max;
             }
 
-            if (UnitCatalogs.LayoutRaw(id, out var layout))
-                return layout;
             return 0;
         }
 
@@ -868,8 +867,6 @@ namespace UILogic
                     break;
                 }
 
-                if (!found && UnitCatalogs.LayoutRaw(id, out var layout))
-                    raw = layout;
                 var value = new EditorUnitValue { AttributeId = id, Raw = raw };
                 if (UnitCatalogs.IsResource(id))
                 {
@@ -1300,10 +1297,15 @@ namespace UILogic
         {
             var originX = 0f;
             var originW = 0f;
+            var originDuration = 0f;
+            var originAnim = 0f;
+            var earliest = 0f;
+            var maxWidth = float.PositiveInfinity;
             var pointerX = 0f;
             var moved = false;
             var home = key.Frame;
             var edge = 0;
+            var spine = false;
             var locked = skill && key.Frame <= 0 && !key.Cooldown;
             var row = new List<PlacedClip>();
             if (skill && (key.Cooldown || key.Frame <= 0))
@@ -1324,6 +1326,21 @@ namespace UILogic
                 home = skill ? key.Frame : Mathf.RoundToInt(key.StartSeconds * LogicRate());
                 edge = 0;
                 row.Clear();
+                spine = !skill && TrackOf(key) != null && TrackOf(key).Kind == TrackKind.Spine;
+                originDuration = ToSeconds(originW, px);
+                originAnim = key.AnimStart;
+                earliest = 0f;
+                maxWidth = float.PositiveInfinity;
+                if (spine)
+                {
+                    var speed = ClipSpeed(key.Speed);
+                    earliest = originX - ToPixels(originAnim / speed, px);
+                    if (earliest < 0f) earliest = 0f;
+                    var length = SecondsOf(key);
+                    if (length >= 0f)
+                        maxWidth = ToPixels(Mathf.Max(0.01f, (length - originAnim) / speed), px);
+                }
+
                 if (skill) return;
                 var parent = button.parent as GComponent;
                 if (parent == null) return;
@@ -1343,13 +1360,15 @@ namespace UILogic
                 moved = true;
                 if (edge == 1)
                 {
-                    ResizeLeft(button, originX, originW, dx, px, home, key);
+                    ResizeLeft(button, originX, originW, dx, px, home, key, earliest);
+                    PlaceTails();
                     return;
                 }
 
                 if (edge == 2)
                 {
-                    ResizeRight(button, originX, originW, dx, px, row);
+                    ResizeRight(button, originX, originW, dx, px, row, maxWidth);
+                    PlaceTails();
                     return;
                 }
 
@@ -1361,6 +1380,8 @@ namespace UILogic
                 button.x = x;
                 if (skill)
                     button.title = Mathf.Max(0, Mathf.RoundToInt(x / px)).ToString();
+                else
+                    PlaceTails();
             });
             button.onTouchEnd.Add(() =>
             {
@@ -1374,8 +1395,31 @@ namespace UILogic
                 {
                     if (edge == 0)
                         button.x = BlockedX(button, originX, button.x, button.width);
+                    var duration = Mathf.Max(ToSeconds(8f, px), ToSeconds(button.width, px));
+                    if (spine && edge == 1)
+                    {
+                        var speed = ClipSpeed(key.Speed);
+                        var endFrame = originAnim + originDuration * speed;
+                        var startFrame = endFrame - duration * speed;
+                        if (startFrame < 0f) startFrame = 0f;
+                        if (startFrame > endFrame) startFrame = endFrame;
+                        key.AnimStart = startFrame;
+                        duration = Mathf.Max(ToSeconds(8f, px), (endFrame - startFrame) / speed);
+                    }
+                    else if (spine && edge == 2)
+                    {
+                        var speed = ClipSpeed(key.Speed);
+                        var length = SecondsOf(key);
+                        if (length >= 0f)
+                        {
+                            var endFrame = key.AnimStart + duration * speed;
+                            if (endFrame > length)
+                                duration = Mathf.Max(ToSeconds(8f, px), (length - key.AnimStart) / speed);
+                        }
+                    }
+
                     key.StartSeconds = ToSeconds(button.x, px);
-                    key.DurationSeconds = Mathf.Max(ToSeconds(8f, px), ToSeconds(button.width, px));
+                    key.DurationSeconds = duration;
                     if (edge != 0)
                     {
                         var track = TrackOf(key);
@@ -1502,6 +1546,9 @@ namespace UILogic
                 _cSpineEnd.selectedIndex = key.EndMode;
                 Radio(SpineRoot(), "endPause").selected = key.EndMode == 0;
                 Radio(SpineRoot(), "endLoop").selected = key.EndMode == 1;
+                var pauseAt = Control(SpineRoot(), "cPauseAt");
+                if (pauseAt != null)
+                    pauseAt.selectedIndex = key.PauseAt == 0 ? 0 : 1;
                 Radio(SpineRoot(), "pauseFirst").selected = key.PauseAt == 0;
                 Radio(SpineRoot(), "pauseLast").selected = key.PauseAt == 1;
                 (Part(SpineRoot(), "pingpong") as UI_ButtonCheck).selected = key.Pingpong;
@@ -1552,6 +1599,7 @@ namespace UILogic
                     var frame = track.Keys[k];
                     var skill = track.Kind == TrackKind.Skill;
                     var button = skill ? (GButton)UI_ItemKey.CreateInstance() : ClipButton();
+                    button.name = skill ? "key" : track.Kind == TrackKind.Spine ? "clip" : "span";
                     button.title = skill ? frame.Frame.ToString() : ClipLabel(frame);
                     button.selected = t == _track && k == _key;
                     var start = skill ? frame.Frame / LogicRate() : frame.StartSeconds;
@@ -1562,6 +1610,56 @@ namespace UILogic
 
                     keys.AddChild(button);
                 }
+            }
+
+            PlaceTails();
+        }
+
+        void PlaceTails()
+        {
+            var keys = KeysPane();
+            if (keys == null) return;
+            for (var i = keys.numChildren - 1; i >= 0; i--)
+            {
+                var child = keys.GetChildAt(i);
+                if (child.name == "tail") child.Dispose();
+            }
+
+            var clips = new List<GObject>();
+            for (var i = 0; i < keys.numChildren; i++)
+            {
+                var child = keys.GetChildAt(i);
+                if (child.name == "clip") clips.Add(child);
+            }
+
+            clips.Sort((a, b) =>
+            {
+                var row = a.y.CompareTo(b.y);
+                return row != 0 ? row : a.x.CompareTo(b.x);
+            });
+            var px = PaneView(keys, true) / 60f;
+            if (px < 1f) px = 1f;
+            var endX = FrameSpan(px) * px;
+            for (var i = 0; i < clips.Count; i++)
+            {
+                var clip = clips[i];
+                var nextX = endX;
+                if (i + 1 < clips.Count && Mathf.Abs(clips[i + 1].y - clip.y) <= 2f)
+                    nextX = clips[i + 1].x;
+                var gap = nextX - (clip.x + clip.width);
+                if (gap < 1f) continue;
+                var tail = ClipButton();
+                tail.name = "tail";
+                tail.title = "";
+                tail.touchable = false;
+                tail.selected = false;
+                tail.alpha = 0.55f;
+                if (tail is UI_ItemClip view && view.m_bg != null)
+                    view.m_bg.color = new Color32(28, 52, 88, 255);
+                var height = Mathf.Max(8f, clip.height - 8f);
+                tail.SetXY(clip.x + clip.width, clip.y + 4f);
+                tail.SetSize(gap, height);
+                keys.AddChildAt(tail, 0);
             }
         }
 
@@ -1952,12 +2050,16 @@ namespace UILogic
             return -1f;
         }
 
+        static float ClipSpeed(string speedText)
+        {
+            if (float.TryParse(speedText, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) && parsed > 0.0001f)
+                return parsed;
+            return 1f;
+        }
+
         static float ScaledSeconds(float seconds, string speedText)
         {
-            var speed = 1f;
-            if (float.TryParse(speedText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed) && parsed > 0.0001f)
-                speed = parsed;
-            return Mathf.Max(0.01f, seconds / speed);
+            return Mathf.Max(0.01f, seconds / ClipSpeed(speedText));
         }
 
         void FitLength(KeyFrame key)
@@ -1966,6 +2068,7 @@ namespace UILogic
             var seconds = SecondsOf(key);
             if (seconds >= 0f)
             {
+                key.AnimStart = 0f;
                 key.DurationSeconds = ScaledSeconds(seconds, key.Speed);
                 var track = TrackOf(key);
                 if (track != null)
@@ -2106,6 +2209,11 @@ namespace UILogic
             FitLength(key);
         }
 
+        static bool IsLaneChrome(string name)
+        {
+            return name == "extent" || name == "tail";
+        }
+
         static void CaptureRow(GButton button, List<PlacedClip> into)
         {
             into.Clear();
@@ -2114,7 +2222,7 @@ namespace UILogic
             for (var i = 0; i < parent.numChildren; i++)
             {
                 var other = parent.GetChildAt(i);
-                if (other == button || other.name == "extent") continue;
+                if (other == button || IsLaneChrome(other.name)) continue;
                 if (Mathf.Abs(other.y - button.y) > 2f) continue;
                 into.Add(new PlacedClip { View = other, X = other.x, Width = other.width });
             }
@@ -2122,7 +2230,7 @@ namespace UILogic
             into.Sort((a, b) => a.X.CompareTo(b.X));
         }
 
-        void ResizeLeft(GButton button, float originX, float originW, float dx, float px, int home, KeyFrame key)
+        void ResizeLeft(GButton button, float originX, float originW, float dx, float px, int home, KeyFrame key, float earliest)
         {
             var right = originX + originW;
             var start = Mathf.Max(0f, originX + dx);
@@ -2141,6 +2249,7 @@ namespace UILogic
                 }
             }
 
+            if (earliest > wall) wall = earliest;
             if (start < wall) start = wall;
             var minWidth = 8f;
             if (right - start < minWidth) start = right - minWidth;
@@ -2154,15 +2263,22 @@ namespace UILogic
             button.SetSize(Mathf.Max(minWidth, right - start), button.height);
         }
 
-        void ResizeRight(GButton button, float originX, float originW, float dx, float px, List<PlacedClip> row)
+        void ResizeRight(GButton button, float originX, float originW, float dx, float px, List<PlacedClip> row, float maxWidth)
         {
             var width = Mathf.Max(8f, originW + dx);
+            if (width > maxWidth) width = maxWidth;
             var end = originX + width;
             var progressX = ToPixels(PreviewTime(), px);
             if (Mathf.Abs(end - progressX) <= SnapRange(px) && progressX >= originX + 8f)
             {
                 end = progressX;
                 width = end - originX;
+            }
+
+            if (width > maxWidth)
+            {
+                width = maxWidth;
+                end = originX + width;
             }
 
             button.x = originX;
@@ -2190,7 +2306,7 @@ namespace UILogic
             for (var i = 0; i < parent.numChildren; i++)
             {
                 var other = parent.GetChildAt(i);
-                if (other == button || other.name == "extent") continue;
+                if (other == button || IsLaneChrome(other.name)) continue;
                 if (Mathf.Abs(other.y - button.y) > 2f) continue;
                 occupied.Add(other.x);
                 occupied.Add(other.x + Mathf.Max(8f, other.width));
@@ -2493,6 +2609,14 @@ namespace UILogic
             if (_applying || _key < 0 || !selected) return;
             if (_tracks[_track].Kind != TrackKind.Spine) return;
             Current().PauseAt = at;
+            _applying = true;
+            var pauseAt = Control(SpineRoot(), "cPauseAt");
+            if (pauseAt != null)
+                pauseAt.selectedIndex = at;
+            Radio(SpineRoot(), "pauseFirst").selected = at == 0;
+            Radio(SpineRoot(), "pauseLast").selected = at == 1;
+            _applying = false;
+            RecordRender(TrackKind.Spine);
         }
 
         KeyFrame Current()
@@ -2635,18 +2759,12 @@ namespace UILogic
                 for (var k = 0; k < track.Keys.Count; k++)
                 {
                     var key = track.Keys[k];
-                    if (!TryClipAnimation(key, out var animation)) continue;
-                    var config = new SpineSpellTrackConfig
-                    {
-                        AnimationName = animation,
-                        Loop = key.EndMode == 1,
-                        TrackIndex = lane,
-                    };
+                    if (!TrySpineConfig(key, lane, out var config)) continue;
                     definition.PresentationTracks.Add(new SpellPresentationTrackAuthoring
                     {
                         TypeId = SpineSpellTracks.TypeId,
                         StartSeconds = Mathf.Max(0f, key.StartSeconds),
-                        DurationSeconds = Mathf.Max(0.01f, ClipLengthSeconds(key, false)),
+                        DurationSeconds = ManagedSeconds(track, key),
                         Parameters = config.ToByteArray(),
                     });
                 }
@@ -2675,6 +2793,25 @@ namespace UILogic
             }
         }
 
+        const int ClipTriggerField = 16;
+
+        static string ClipTrigger(ByteString parameters)
+        {
+            if (parameters == null || parameters.Length == 0)
+                return "";
+            var input = parameters.CreateCodedInput();
+            while (true)
+            {
+                var tag = input.ReadTag();
+                if (tag == 0)
+                    return "";
+                if (WireFormat.GetTagFieldNumber(tag) == ClipTriggerField
+                    && WireFormat.GetTagWireType(tag) == WireFormat.WireType.LengthDelimited)
+                    return input.ReadString() ?? "";
+                input.SkipLastField();
+            }
+        }
+
         bool TryClipAnimation(KeyFrame key, out string animation)
         {
             animation = "";
@@ -2682,6 +2819,41 @@ namespace UILogic
                 return SpellPreviewStage.TryCasterTriggerAnimation(key.Trigger, out animation);
             animation = key.Anim ?? "";
             return animation.Length > 0;
+        }
+
+        bool TrySpineConfig(KeyFrame key, int lane, out SpineSpellTrackConfig config)
+        {
+            config = null;
+            var trigger = key.ClipSource == 1 ? key.Trigger ?? "" : "";
+            string animation;
+            if (trigger.Length > 0)
+            {
+                if (!TryClipAnimation(key, out animation))
+                    animation = key.Anim ?? "";
+            }
+            else
+            {
+                animation = key.Anim ?? "";
+                if (animation.Length == 0)
+                    return false;
+            }
+
+            var speed = ClipSpeed(key.Speed);
+            var loop = key.EndMode == 1;
+            var active = Mathf.Max(0.01f, key.DurationSeconds);
+            config = new SpineSpellTrackConfig
+            {
+                AnimationName = animation ?? "",
+                Loop = loop,
+                TrackIndex = lane,
+                Trigger = trigger,
+                Speed = speed,
+                HoldFirst = !loop && key.PauseAt == 0,
+                PingPong = loop && key.Pingpong,
+                ClipStart = Mathf.Max(0f, key.AnimStart),
+                ClipEnd = Mathf.Max(0f, key.AnimStart) + active * speed,
+            };
+            return true;
         }
 
         void ShowAt(float time, bool play, ulong typeId)
@@ -2775,6 +2947,31 @@ namespace UILogic
         float ToSeconds(float pixels, float px)
         {
             return Mathf.Max(0f, pixels) / (px * LogicRate());
+        }
+
+        float ManagedSeconds(Track track, KeyFrame key)
+        {
+            var active = Mathf.Max(0.01f, ClipLengthSeconds(key, false));
+            var next = -1f;
+            for (var i = 0; i < track.Keys.Count; i++)
+            {
+                var other = track.Keys[i];
+                if (other == key || other.StartSeconds <= key.StartSeconds + 0.0001f) continue;
+                if (next < 0f || other.StartSeconds < next) next = other.StartSeconds;
+            }
+
+            var end = next < 0f ? TimelineEndSeconds() : next;
+            var span = end - key.StartSeconds;
+            if (span <= active) return active;
+            return next < 0f ? span + 0.0001f : span;
+        }
+
+        float TimelineEndSeconds()
+        {
+            var keys = KeysPane();
+            var px = keys == null ? 8f : PaneView(keys, true) / 60f;
+            if (px < 1f) px = 1f;
+            return FrameSpan(px) / LogicRate();
         }
 
         float ClipLengthSeconds(KeyFrame key, bool skill)
@@ -2939,17 +3136,14 @@ namespace UILogic
                     {
                         TypeId = type,
                         StartSeconds = Mathf.Max(0f, key.StartSeconds),
-                        DurationSeconds = Mathf.Max(0.01f, ClipLengthSeconds(key, false)),
+                        DurationSeconds = track.Kind == TrackKind.Spine
+                            ? ManagedSeconds(track, key)
+                            : Mathf.Max(0.01f, ClipLengthSeconds(key, false)),
                     };
                     if (track.Kind == TrackKind.Spine)
                     {
-                        if (!TryClipAnimation(key, out var animation)) continue;
-                        var config = new SpineSpellTrackConfig
-                        {
-                            AnimationName = animation,
-                            Loop = key.EndMode == 1,
-                            TrackIndex = lane,
-                        };
+                        if (!TrySpineConfig(key, lane, out var config))
+                            continue;
                         item.Parameters = config.ToByteString();
                     }
                     else if (key.Parameters != null && key.Parameters.Length > 0)
@@ -3036,6 +3230,22 @@ namespace UILogic
                     var config = SpineSpellTrackConfig.Parser.ParseFrom(source.Parameters);
                     key.Anim = config.AnimationName ?? "";
                     key.EndMode = config.Loop ? 1 : 0;
+                    key.PauseAt = config.HoldFirst ? 0 : 1;
+                    key.Pingpong = config.PingPong;
+                    key.Speed = config.Speed > 0.0001f
+                        ? config.Speed.ToString(CultureInfo.InvariantCulture)
+                        : "1";
+                    key.AnimStart = Mathf.Max(0f, config.ClipStart);
+                    if (config.ClipEnd > key.AnimStart + 0.0001f)
+                        key.DurationSeconds = (config.ClipEnd - key.AnimStart) / ClipSpeed(key.Speed);
+                    var trigger = config.Trigger ?? "";
+                    if (trigger.Length == 0)
+                        trigger = ClipTrigger(source.Parameters);
+                    if (trigger.Length > 0)
+                    {
+                        key.ClipSource = 1;
+                        key.Trigger = trigger;
+                    }
                 }
 
                 row.Keys.Add(key);

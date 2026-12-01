@@ -49,6 +49,9 @@
     <text id="n11_mns02" name="emptyHint" xy="512,80" size="1056,28" fontSize="14" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="从左侧选择一个技能。">
       <gearDisplay controller="cDetail" pages="0"/>
     </text>
+    <graph id="n46_mns02" name="cardBasic" xy="496,16" size="1088,272" group="n40_mns02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n47_mns02" name="cardDerive" xy="496,300" size="1088,240" group="n40_mns02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n48_mns02" name="cardUnits" xy="496,548" size="1088,316" group="n40_mns02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n12_mns02" name="basicTitle" xy="512,28" size="140,32" group="n40_mns02" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="基础信息"/>
     <component id="n13_mns02" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="660,26" size="120,36" group="n40_mns02">
       <Button title="编辑"/>

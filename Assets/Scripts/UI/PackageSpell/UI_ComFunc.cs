@@ -29,6 +29,9 @@ namespace PackageSpell
         }
 
         public GGraph m_funcPane;
+        public GGraph m_cardUnit;
+        public GGraph m_cardSkill;
+        public GGraph m_cardSpine;
         public PackageLaunch.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
         public GTextField m_funcUnit;
@@ -55,19 +58,22 @@ namespace PackageSpell
 
             m_cSpine = GetControllerAt(0);
             m_funcPane = (GGraph)GetChildAt(0);
-            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
-            m_title = (GTextField)GetChildAt(2);
-            m_funcUnit = (GTextField)GetChildAt(3);
-            m_bgUnit = (GGraph)GetChildAt(4);
-            m_unitName = (GTextField)GetChildAt(5);
-            m_btnSwitchUnit = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(6);
-            m_btnAddDummy = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(7);
-            m_funcSkill = (GTextField)GetChildAt(8);
-            m_btnAddKey = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(9);
-            m_btnDeleteKey = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(10);
-            m_funcSpine = (GTextField)GetChildAt(11);
-            m_btnAddClip = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(12);
-            m_spineBlock = (GGroup)GetChildAt(13);
+            m_cardUnit = (GGraph)GetChildAt(1);
+            m_cardSkill = (GGraph)GetChildAt(2);
+            m_cardSpine = (GGraph)GetChildAt(3);
+            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(4);
+            m_title = (GTextField)GetChildAt(5);
+            m_funcUnit = (GTextField)GetChildAt(6);
+            m_bgUnit = (GGraph)GetChildAt(7);
+            m_unitName = (GTextField)GetChildAt(8);
+            m_btnSwitchUnit = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(9);
+            m_btnAddDummy = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(10);
+            m_funcSkill = (GTextField)GetChildAt(11);
+            m_btnAddKey = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(12);
+            m_btnDeleteKey = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(13);
+            m_funcSpine = (GTextField)GetChildAt(14);
+            m_btnAddClip = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(15);
+            m_spineBlock = (GGroup)GetChildAt(16);
         }
     }
 }

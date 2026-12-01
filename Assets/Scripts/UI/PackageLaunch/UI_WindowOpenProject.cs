@@ -12,6 +12,7 @@ namespace PackageLaunch
         public GGraph m_bg;
         public UI_ButtonGhost m_btnBack;
         public GTextField m_title;
+        public GGraph m_card;
         public GTextField m_lede;
         public UI_ButtonPrimary m_btnPick;
         public const string URL = "ui://mskevjh6lpw03";
@@ -28,8 +29,9 @@ namespace PackageLaunch
             m_bg = (GGraph)GetChildAt(0);
             m_btnBack = (UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
-            m_lede = (GTextField)GetChildAt(3);
-            m_btnPick = (UI_ButtonPrimary)GetChildAt(4);
+            m_card = (GGraph)GetChildAt(3);
+            m_lede = (GTextField)GetChildAt(4);
+            m_btnPick = (UI_ButtonPrimary)GetChildAt(5);
         }
     }
 }

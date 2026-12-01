@@ -5,6 +5,9 @@
     <graph id="n0_lpw02" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
+    <graph id="n50_lpw02" name="cardProject" xy="384,76" size="832,164" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n51_lpw02" name="cardRole" xy="384,248" size="832,204" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n52_lpw02" name="cardMod" xy="384,452" size="832,440" group="n40_lpw02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <component id="n1_lpw02" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" xy="48,24" size="88,36">
       <Button title="返回"/>
     </component>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1568,776">
+  <displayList>
+    <graph id="n8_cbf03" name="card" xy="8,8" size="680,224" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n9_cbf03" name="cardNote" xy="8,240" size="1480,96" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <text id="n0_cbf03" name="labelGroup" xy="24,24" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="互斥组"/>
+    <text id="n1_cbf03" name="valueGroup" xy="24,50" size="640,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="不互斥"/>
+    <component id="n2_cbf03" name="btnPick" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="24,98" size="120,36">
+      <Button title="选择"/>
+    </component>
+    <component id="n3_cbf03" name="btnClear" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="156,98" size="120,36">
+      <Button title="清除"/>
+    </component>
+    <text id="n4_cbf03" name="labelPriority" xy="24,158" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="优先级"/>
+    <graph id="n5_cbf03" name="bgPriority" xy="24,184" size="420,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n6_cbf03" name="inputPriority" xy="36,184" size="396,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="0" restrict="[0-9-]"/>
+    <text id="n7_cbf03" name="note" xy="24,248" size="1400,72" fontSize="13" color="#ff8d887e" autoSize="height" text="互斥组借用标签标识，不会挂到单位身上。同一组里一个单位同时只留一条。优先级更高的留下；优先级相同，后提交的请求替换先提交的。"/>
+  </displayList>
+</component>

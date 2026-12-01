@@ -6,6 +6,11 @@
     <graph id="n0_mnu02" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
+    <graph id="n30_mnu02" name="cardIdentity" xy="32,64" size="752,124" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n31_mnu02" name="cardValues" xy="32,196" size="752,668" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n32_mnu02" name="cardActive" xy="804,60" size="752,236" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n33_mnu02" name="cardPassive" xy="804,300" size="752,208" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n34_mnu02" name="cardSpine" xy="804,512" size="752,116" group="n20_mnu02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <component id="n1_mnu02" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>

@@ -15,6 +15,7 @@
     <component id="n5_lpw01" name="btnOpen" src="lpb02" fileName="ButtonSecondary.xml" xy="740,48" size="140,40">
       <Button title="打开项目"/>
     </component>
+    <graph id="n8_lpw01" name="cardRecent" xy="568,108" size="968,256" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n6_lpw01" name="recentTitle" xy="584,120" size="200,28" fontSize="18" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="最近打开"/>
     <list id="n7_lpw01" name="recent" xy="584,168" size="936,180" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="12" defaultItem="ui://mskevjh6lpi01" autoClearItems="true">
       <item title="游戏本体">

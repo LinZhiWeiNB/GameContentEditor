@@ -15,6 +15,7 @@ namespace PackageLaunch
         public GTextField m_brandDesc;
         public UI_ButtonPrimary m_btnNew;
         public UI_ButtonSecondary m_btnOpen;
+        public GGraph m_cardRecent;
         public GTextField m_recentTitle;
         public GList m_recent;
         public const string URL = "ui://mskevjh6lpw01";
@@ -34,8 +35,9 @@ namespace PackageLaunch
             m_brandDesc = (GTextField)GetChildAt(3);
             m_btnNew = (UI_ButtonPrimary)GetChildAt(4);
             m_btnOpen = (UI_ButtonSecondary)GetChildAt(5);
-            m_recentTitle = (GTextField)GetChildAt(6);
-            m_recent = (GList)GetChildAt(7);
+            m_cardRecent = (GGraph)GetChildAt(6);
+            m_recentTitle = (GTextField)GetChildAt(7);
+            m_recent = (GList)GetChildAt(8);
         }
     }
 }

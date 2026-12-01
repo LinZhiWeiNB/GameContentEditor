@@ -37,6 +37,12 @@
     <text id="n11_mnu01" name="emptyHint" xy="512,80" size="1056,28" fontSize="14" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="从左侧选择一个单位。">
       <gearDisplay controller="cDetail" pages="0"/>
     </text>
+    <graph id="n50_mnu01" name="cardBasic" xy="496,16" size="1088,92" group="n40_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n51_mnu01" name="cardPresets" xy="496,112" size="1088,124" group="n40_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n52_mnu01" name="cardValues" xy="496,240" size="1088,124" group="n40_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n53_mnu01" name="cardActive" xy="496,368" size="1088,124" group="n40_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n54_mnu01" name="cardPassive" xy="496,496" size="1088,120" group="n40_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n55_mnu01" name="cardSpine" xy="496,624" size="1088,252" group="n30_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n12_mnu01" name="basicTitle" xy="512,28" size="140,32" group="n40_mnu01" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="基础信息"/>
     <component id="n13_mnu01" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="660,26" size="120,36" group="n40_mnu01">
       <Button title="编辑"/>
