@@ -3,14 +3,14 @@
 using FairyGUI;
 using FairyGUI.Utils;
 
-namespace PackageLaunch
+namespace PackageCommon
 {
     public partial class UI_ButtonSecondary : GButton
     {
-        public const string PackageName = "PackageLaunch";
+        public const string PackageName = "PackageCommon";
         public const string ResName = "ButtonSecondary";
         public GGraph m_bg;
-        public const string URL = "ui://mskevjh6lpb02";
+        public const string URL = "ui://cmn4p8n2g8bt5";
 
         public static UI_ButtonSecondary CreateInstance()
         {

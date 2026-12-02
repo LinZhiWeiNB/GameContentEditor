@@ -19,6 +19,7 @@ namespace UILogic
         static readonly List<ulong> Ids = new List<ulong>();
         static readonly List<long> Currents = new List<long>();
         static readonly List<long> Maxes = new List<long>();
+        static readonly List<long> Deltas = new List<long>();
         static readonly List<string> Leaves = new List<string>();
         static bool _missing;
 
@@ -105,7 +106,7 @@ namespace UILogic
         static void Fill(GComponent view, PreviewActor actor, bool editing)
         {
             CollectTags(actor, Leaves);
-            CollectResources(actor, editing, Ids, Currents, Maxes);
+            CollectResources(actor, editing, Ids, Currents, Maxes, Deltas);
             var tags = view.GetChild("tags") as GList;
             var attrs = view.GetChild("attrs") as GList;
             const float pad = 8f;
@@ -125,16 +126,17 @@ namespace UILogic
                 var ids = Ids;
                 var currents = Currents;
                 var maxes = Maxes;
+                var deltas = Deltas;
                 attrs.itemRenderer = (index, obj) =>
                 {
                     var row = (GComponent)obj;
-                    row.SetSize(attrs.width, 18f);
-                    FillAttr(row, ids[index], currents[index], maxes[index]);
+                    row.SetSize(attrs.width, row.height);
+                    FillAttr(row, ids[index], currents[index], maxes[index], deltas[index]);
                 };
                 attrs.numItems = ids.Count;
                 attrs.ResizeToFit();
                 for (var i = 0; i < ids.Count && i < attrs.numChildren; i++)
-                    FillAttr(attrs.GetChildAt(i).asCom, ids[i], currents[i], maxes[i]);
+                    FillAttr(attrs.GetChildAt(i).asCom, ids[i], currents[i], maxes[i], deltas[i]);
             }
 
             var tagsHeight = tags == null || Leaves.Count == 0 ? 0f : tags.height;
@@ -170,7 +172,7 @@ namespace UILogic
             }
         }
 
-        static void FillAttr(GComponent row, ulong id, long current, long max)
+        static void FillAttr(GComponent row, ulong id, long current, long max, long delta)
         {
             if (row == null)
                 return;
@@ -180,34 +182,58 @@ namespace UILogic
             var name = ProjectSession.AttributeName(id, new AttributeId(id).LocalId);
             var resource = IsResource(id);
             var number = row.GetChild("value") as GTextField;
+            var change = row.GetChild("delta") as GTextField;
             if (title != null)
                 title.text = resource || number != null ? name : name + "  " + current;
+            PaintDelta(change, delta);
+            if (change != null)
+                change.SetXY(row.width - change.width, change.y);
+            var barX = track != null ? track.x : number != null ? number.x : 0f;
+            var barRight = change != null ? change.x : row.width;
+            var barW = Mathf.Max(0f, barRight - barX);
             if (number != null)
             {
                 number.visible = !resource;
                 number.text = current.ToString();
+                number.SetXY(barX, number.y);
+                number.SetSize(barW, number.height);
             }
 
             if (track != null)
                 track.visible = resource;
             if (fill != null)
                 fill.visible = resource;
-            if (!resource)
+            if (!resource || track == null)
                 return;
-            var barX = 76f;
-            var barW = Mathf.Max(8f, row.width - barX);
             var ratio = max <= 0 ? 0f : Mathf.Clamp01((float)(current / (double)max));
-            if (track != null)
-            {
-                track.SetXY(barX, 5f);
-                track.SetSize(barW, 8f);
-            }
-
+            track.SetSize(barW, track.height);
             if (fill != null)
             {
-                fill.SetXY(barX, 5f);
-                fill.SetSize(barW * ratio, 8f);
+                fill.SetXY(track.x, track.y);
+                fill.SetSize(barW * ratio, track.height);
             }
+        }
+
+        static void PaintDelta(GTextField change, long delta)
+        {
+            if (change == null)
+                return;
+            if (delta > 0)
+            {
+                change.text = "+" + delta;
+                change.color = new Color32(0x3D, 0xB8, 0x6A, 0xFF);
+                return;
+            }
+
+            if (delta < 0)
+            {
+                change.text = delta.ToString();
+                change.color = new Color32(0xF0, 0x61, 0x5A, 0xFF);
+                return;
+            }
+
+            change.text = "0";
+            change.color = new Color32(0xB0, 0xAC, 0xA6, 0xFF);
         }
 
         static void Place(GComponent view, PreviewActor actor, GComponent parent, Camera camera)
@@ -254,11 +280,12 @@ namespace UILogic
             return cut < 0 ? path : path.Substring(cut + 1);
         }
 
-        static void CollectResources(PreviewActor actor, bool editing, List<ulong> ids, List<long> currents, List<long> maxes)
+        static void CollectResources(PreviewActor actor, bool editing, List<ulong> ids, List<long> currents, List<long> maxes, List<long> deltas)
         {
             ids.Clear();
             currents.Clear();
             maxes.Clear();
+            deltas.Clear();
             if (actor.Unit == null)
             {
                 for (var i = 0; i < actor.InitialValues.Count; i++)
@@ -282,16 +309,40 @@ namespace UILogic
                     SampleOf(actor, id, out var current, out var max);
                     currents.Add(current);
                     maxes.Add(IsResource(id) ? max : current);
+                    var before = InitialRaw(actor, id);
+                    if (TryRaw(actor.Previous, id, out var prior))
+                        before = prior;
+                    deltas.Add(current - before);
                     continue;
                 }
 
-                var raw = 0L;
-                if (actor.Unit != null && HasValue(actor.Unit.Values, id))
-                    raw = UnitCatalogs.Raw(actor.Unit, id);
-                raw = Override(actor.InitialValues, id, raw);
+                var raw = InitialRaw(actor, id);
                 currents.Add(raw);
                 maxes.Add(ResourceMax(actor, id));
+                deltas.Add(0);
             }
+        }
+
+        static long InitialRaw(PreviewActor actor, ulong id)
+        {
+            var raw = 0L;
+            if (actor.Unit != null && HasValue(actor.Unit.Values, id))
+                raw = UnitCatalogs.Raw(actor.Unit, id);
+            return Override(actor.InitialValues, id, raw);
+        }
+
+        static bool TryRaw(List<EditorUnitValue> values, ulong id, out long raw)
+        {
+            for (var i = 0; i < values.Count; i++)
+            {
+                if (values[i].AttributeId != id)
+                    continue;
+                raw = values[i].Raw;
+                return true;
+            }
+
+            raw = 0;
+            return false;
         }
 
         static void SampleOf(PreviewActor actor, ulong id, out long current, out long max)

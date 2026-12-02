@@ -3,15 +3,15 @@
 using FairyGUI;
 using FairyGUI.Utils;
 
-namespace PackageAtrribute
+namespace PackageCommon
 {
     public partial class UI_ButtonRadio : GButton
     {
-        public const string PackageName = "PackageAtrribute";
+        public const string PackageName = "PackageCommon";
         public const string ResName = "ButtonRadio";
         public GGraph m_ring;
         public GGraph m_dot;
-        public const string URL = "ui://m5lrgzhjg8bt4";
+        public const string URL = "ui://cmn4p8n2g8bt4";
 
         public static UI_ButtonRadio CreateInstance()
         {

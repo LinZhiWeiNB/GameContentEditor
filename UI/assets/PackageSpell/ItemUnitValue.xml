@@ -2,7 +2,7 @@
 <component size="288,64">
   <displayList>
     <text id="n0_uval" name="title" xy="0,0" size="156,28" fontSize="13" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="属性"/>
-    <component id="n3_uval" name="track" src="g8bt0" fileName="ButtonCheck.xml" pkg="m5lrgzhj" xy="160,0" size="128,28">
+    <component id="n3_uval" name="track" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="160,0" size="128,28">
       <Button title="跟踪显示"/>
     </component>
     <text id="n4_uval" name="currentLabel" xy="0,34" size="36,28" fontSize="12" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="当前"/>

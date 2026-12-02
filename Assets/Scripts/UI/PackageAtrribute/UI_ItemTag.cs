@@ -49,7 +49,7 @@ namespace PackageAtrribute
 
         public GGraph m_bg;
         public GGraph m_bar;
-        public UI_ButtonGhost m_fold;
+        public PackageCommon.UI_ButtonGhost m_fold;
         public GGraph m_inputBg;
         public GTextInput m_input;
         public const string URL = "ui://m5lrgzhjg8bte";
@@ -67,7 +67,7 @@ namespace PackageAtrribute
             m_cInput = GetControllerAt(2);
             m_bg = (GGraph)GetChildAt(0);
             m_bar = (GGraph)GetChildAt(1);
-            m_fold = (UI_ButtonGhost)GetChildAt(2);
+            m_fold = (PackageCommon.UI_ButtonGhost)GetChildAt(2);
             m_inputBg = (GGraph)GetChildAt(4);
             m_input = (GTextInput)GetChildAt(5);
         }

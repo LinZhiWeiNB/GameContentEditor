@@ -12,7 +12,7 @@ namespace PackageLaunch
         public GGraph m_bg;
         public GTextField m_title;
         public GTextField m_meta;
-        public UI_ButtonSecondary m_enter;
+        public PackageCommon.UI_ButtonSecondary m_enter;
         public const string URL = "ui://mskevjh6lpi01";
 
         public static UI_ItemRecent CreateInstance()
@@ -27,7 +27,7 @@ namespace PackageLaunch
             m_bg = (GGraph)GetChildAt(0);
             m_title = (GTextField)GetChildAt(1);
             m_meta = (GTextField)GetChildAt(2);
-            m_enter = (UI_ButtonSecondary)GetChildAt(3);
+            m_enter = (PackageCommon.UI_ButtonSecondary)GetChildAt(3);
         }
     }
 }

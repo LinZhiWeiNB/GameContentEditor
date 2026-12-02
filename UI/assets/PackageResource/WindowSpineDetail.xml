@@ -23,30 +23,30 @@
     <text id="n2_spn18" name="title" xy="386,194" size="240,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="编辑详情">
       <relation target="n1_spn18" sidePair="left-left,top-top"/>
     </text>
-    <component id="n3_spn18" name="btnMotion" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="386,228" size="72,28">
+    <component id="n3_spn18" name="btnMotion" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="386,228" size="72,28">
       <relation target="n1_spn18" sidePair="left-left,top-top"/>
       <Button title="动作" checked="true" controller="cPage" page="0"/>
     </component>
-    <component id="n4_spn18" name="btnLook" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="466,228" size="72,28">
+    <component id="n4_spn18" name="btnLook" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="466,228" size="72,28">
       <relation target="n1_spn18" sidePair="left-left,top-top"/>
       <Button title="外观" controller="cPage" page="1"/>
     </component>
-    <component id="n5_spn18" name="btnAddTrigger" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="994,228" size="120,28">
+    <component id="n5_spn18" name="btnAddTrigger" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="994,228" size="120,28">
       <gearDisplay controller="cPage" pages="0"/>
       <relation target="n1_spn18" sidePair="right-right,top-top"/>
       <Button title="添加触发器"/>
     </component>
-    <component id="n6_spn18" name="btnAddGroup" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="1122,228" size="92,28">
+    <component id="n6_spn18" name="btnAddGroup" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1122,228" size="92,28">
       <gearDisplay controller="cPage" pages="0"/>
       <relation target="n1_spn18" sidePair="right-right,top-top"/>
       <Button title="添加群组"/>
     </component>
-    <component id="n7_spn18" name="btnAddSlot" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="1022,228" size="92,28">
+    <component id="n7_spn18" name="btnAddSlot" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1022,228" size="92,28">
       <gearDisplay controller="cPage" pages="1"/>
       <relation target="n1_spn18" sidePair="right-right,top-top"/>
       <Button title="新增槽位"/>
     </component>
-    <component id="n8_spn18" name="btnAddSkin" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="1122,228" size="92,28">
+    <component id="n8_spn18" name="btnAddSkin" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1122,228" size="92,28">
       <gearDisplay controller="cPage" pages="1"/>
       <relation target="n1_spn18" sidePair="right-right,top-top"/>
       <Button title="添加皮肤"/>
@@ -71,11 +71,11 @@
       <gearDisplay controller="cPage" pages="1"/>
       <relation target="n1_spn18" sidePair="left-left,top-top"/>
     </list>
-    <component id="n14_spn18" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="m5lrgzhj" xy="1038,676" size="72,28">
+    <component id="n14_spn18" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="1038,676" size="72,28">
       <relation target="n1_spn18" sidePair="right-right,bottom-bottom"/>
       <Button title="取消"/>
     </component>
-    <component id="n15_spn18" name="btnDone" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="1118,676" size="88,28">
+    <component id="n15_spn18" name="btnDone" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="1118,676" size="88,28">
       <relation target="n1_spn18" sidePair="right-right,bottom-bottom"/>
       <Button title="完成"/>
     </component>

@@ -3,17 +3,17 @@
 using FairyGUI;
 using FairyGUI.Utils;
 
-namespace PackageAtrribute
+namespace PackageCommon
 {
     public partial class UI_ButtonToggle : GButton
     {
-        public const string PackageName = "PackageAtrribute";
+        public const string PackageName = "PackageCommon";
         public const string ResName = "ButtonToggle";
         public GGraph m_trackOff;
         public GGraph m_trackOn;
         public GGraph m_knobOff;
         public GGraph m_knobOn;
-        public const string URL = "ui://m5lrgzhjg8bt6";
+        public const string URL = "ui://cmn4p8n2g8bt6";
 
         public static UI_ButtonToggle CreateInstance()
         {

@@ -11,7 +11,7 @@ namespace PackageResource
         public const string ResName = "ItemNameRow";
         public GGraph m_inputBg;
         public GTextInput m_input;
-        public PackageAtrribute.UI_ButtonGhost m_btnDelete;
+        public PackageCommon.UI_ButtonGhost m_btnDelete;
         public GList m_cells;
         public const string URL = "ui://res4p8n2spn13";
 
@@ -26,7 +26,7 @@ namespace PackageResource
 
             m_inputBg = (GGraph)GetChildAt(0);
             m_input = (GTextInput)GetChildAt(1);
-            m_btnDelete = (PackageAtrribute.UI_ButtonGhost)GetChildAt(2);
+            m_btnDelete = (PackageCommon.UI_ButtonGhost)GetChildAt(2);
             m_cells = (GList)GetChildAt(3);
         }
     }

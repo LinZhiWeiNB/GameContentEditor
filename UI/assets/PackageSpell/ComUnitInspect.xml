@@ -5,14 +5,14 @@
     <graph id="n0_unit" name="cardTags" xy="0,0" size="304,204" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
     <graph id="n10_unit" name="cardValues" xy="0,212" size="304,330" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
     <text id="n1_unit" name="labelTags" xy="8,8" size="176,28" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="起始标签"/>
-    <component id="n2_unit" name="btnAddTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="192,8" size="104,28">
+    <component id="n2_unit" name="btnAddTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="192,8" size="104,28">
       <gearDisplay controller="cMode" pages="0"/>
       <Button title="添加"/>
     </component>
     <text id="n3_unit" name="empty" xy="8,48" size="288,24" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="没有标签"/>
     <list id="n4_unit" name="tags" xy="8,48" size="288,156" overflow="scroll" defaultItem="ui://skl4p8n2utag1" autoClearItems="true"/>
     <text id="n6_unit" name="labelPreset" xy="8,212" size="120,28" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="属性预设"/>
-    <component id="n7_unit" name="btnPreset" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="136,212" size="160,28">
+    <component id="n7_unit" name="btnPreset" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="136,212" size="160,28">
       <Button title="选择"/>
     </component>
     <text id="n8_unit" name="valueEmpty" xy="8,248" size="288,24" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="选择单位预设后编辑默认值"/>

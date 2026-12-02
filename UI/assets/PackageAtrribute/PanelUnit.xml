@@ -6,15 +6,15 @@
     <graph id="n0_g8btc" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
-    <component id="n301_g8btc" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="16,16" size="88,36">
+    <component id="n301_g8btc" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>
     <text id="n150_g8btc" name="pgTitle" xy="116,18" size="140,32" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="单位预设"/>
-    <component id="n158_g8btc" name="btnAdd" src="g8bt3" fileName="ButtonPrimary.xml" xy="264,16" size="120,36">
+    <component id="n158_g8btc" name="btnAdd" src="g8bt3" pkg="cmn4p8n2" fileName="ButtonPrimary.xml" xy="264,16" size="120,36">
       <Button title="新增预设"/>
     </component>
     <graph id="n140_g8btc" name="pLeft" xy="16,68" size="300,816" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <component id="n170_g8btc" name="toggleOthers" src="g8bt0" fileName="ButtonCheck.xml" xy="32,84" size="268,28">
+    <component id="n170_g8btc" name="toggleOthers" src="g8bt0" pkg="cmn4p8n2" fileName="ButtonCheck.xml" xy="32,84" size="268,28">
       <Button checked="true" title="显示其他数据源" controller="cOthers" page="0"/>
     </component>
     <text id="n171_g8btc" name="modSection" xy="32,124" size="268,22" fontSize="12" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="当前数据源"/>
@@ -41,7 +41,7 @@
     <text id="n161_g8btc" name="pgName" xy="360,112" size="456,36" group="n221_g8btc" fontSize="15" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="英雄" singleLine="true" input="true"/>
     <graph id="n176_g8btc" name="cardAttrs" xy="332,192" size="1252,692" group="n221_g8btc" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n164_g8btc" name="pgHead" xy="348,208" size="240,28" group="n221_g8btc" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="属性"/>
-    <component id="n166_g8btc" name="btnAddAttribute" src="g8bt5" fileName="ButtonSecondary.xml" xy="1424,204" size="140,36" group="n221_g8btc">
+    <component id="n166_g8btc" name="btnAddAttribute" src="g8bt5" pkg="cmn4p8n2" fileName="ButtonSecondary.xml" xy="1424,204" size="140,36" group="n221_g8btc">
       <Button title="新增属性"/>
     </component>
     <list id="n165_g8btc" name="included" xy="348,252" size="1220,612" group="n221_g8btc" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://unt4p8n2mnu08" autoClearItems="true"/>

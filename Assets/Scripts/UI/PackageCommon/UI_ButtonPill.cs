@@ -3,15 +3,15 @@
 using FairyGUI;
 using FairyGUI.Utils;
 
-namespace PackageAtrribute
+namespace PackageCommon
 {
     public partial class UI_ButtonPill : GButton
     {
-        public const string PackageName = "PackageAtrribute";
+        public const string PackageName = "PackageCommon";
         public const string ResName = "ButtonPill";
         public GGraph m_bgIdle;
         public GGraph m_bgOn;
-        public const string URL = "ui://m5lrgzhjg8bt2";
+        public const string URL = "ui://cmn4p8n2g8bt2";
 
         public static UI_ButtonPill CreateInstance()
         {

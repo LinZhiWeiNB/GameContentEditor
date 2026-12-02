@@ -29,9 +29,9 @@ namespace PackageSpell
         }
 
         public GTextField m_title;
-        public PackageAtrribute.UI_ButtonCheck m_castLink;
-        public PackageAtrribute.UI_ButtonGhost m_btnEdit;
-        public PackageAtrribute.UI_ButtonGhost m_btnRemove;
+        public PackageCommon.UI_ButtonCheck m_castLink;
+        public PackageCommon.UI_ButtonGhost m_btnEdit;
+        public PackageCommon.UI_ButtonGhost m_btnRemove;
         public const string URL = "ui://skl4p8n2utag1";
 
         public static UI_ItemUnitTag CreateInstance()
@@ -45,9 +45,9 @@ namespace PackageSpell
 
             m_cMode = GetControllerAt(0);
             m_title = (GTextField)GetChildAt(0);
-            m_castLink = (PackageAtrribute.UI_ButtonCheck)GetChildAt(1);
-            m_btnEdit = (PackageAtrribute.UI_ButtonGhost)GetChildAt(2);
-            m_btnRemove = (PackageAtrribute.UI_ButtonGhost)GetChildAt(3);
+            m_castLink = (PackageCommon.UI_ButtonCheck)GetChildAt(1);
+            m_btnEdit = (PackageCommon.UI_ButtonGhost)GetChildAt(2);
+            m_btnRemove = (PackageCommon.UI_ButtonGhost)GetChildAt(3);
         }
     }
 }

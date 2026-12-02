@@ -31,7 +31,7 @@ namespace PackageResource
         public GGraph m_inputBg;
         public GTextInput m_input;
         public GTextField m_label;
-        public PackageAtrribute.UI_ButtonGhost m_btnDelete;
+        public PackageCommon.UI_ButtonGhost m_btnDelete;
         public const string URL = "ui://res4p8n2spn14";
 
         public static UI_ItemGroupHead CreateInstance()
@@ -47,7 +47,7 @@ namespace PackageResource
             m_inputBg = (GGraph)GetChildAt(0);
             m_input = (GTextInput)GetChildAt(1);
             m_label = (GTextField)GetChildAt(2);
-            m_btnDelete = (PackageAtrribute.UI_ButtonGhost)GetChildAt(3);
+            m_btnDelete = (PackageCommon.UI_ButtonGhost)GetChildAt(3);
         }
     }
 }

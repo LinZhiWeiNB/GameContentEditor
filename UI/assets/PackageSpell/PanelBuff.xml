@@ -1,30 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component size="1600,900">
   <controller name="cSection" pages="0,策略,1,时长,2,互斥,3,标签,4,效果,5,触发" selected="0"/>
+  <controller name="cInstant" pages="0,否,1,是" selected="0"/>
   <displayList>
     <graph id="n0_pbf02" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
-    <component id="n1_pbf02" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="16,16" size="88,36">
+    <component id="n1_pbf02" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>
     <text id="n2_pbf02" name="title" xy="112,16" size="420,28" fontSize="18" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="Buff"/>
-    <component id="n4_pbf02" name="tabPolicy" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="16,64" size="88,28">
+    <component id="n4_pbf02" name="tabPolicy" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="16,64" size="88,28">
       <Button checked="true" title="策略" controller="cSection" page="0"/>
     </component>
-    <component id="n5_pbf02" name="tabDuration" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="112,64" size="88,28">
+    <component id="n5_pbf02" name="tabDuration" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="112,64" size="88,28">
+      <gearDisplay controller="cInstant" pages="0"/>
       <Button title="时长" controller="cSection" page="1"/>
     </component>
-    <component id="n6_pbf02" name="tabExclusive" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="208,64" size="88,28">
+    <component id="n6_pbf02" name="tabExclusive" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="208,64" size="88,28">
+      <gearDisplay controller="cInstant" pages="0"/>
       <Button title="互斥" controller="cSection" page="2"/>
     </component>
-    <component id="n7_pbf02" name="tabTags" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="304,64" size="88,28">
+    <component id="n7_pbf02" name="tabTags" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="304,64" size="88,28">
+      <gearXY controller="cInstant" pages="1" values="112,64" default="304,64"/>
       <Button title="标签" controller="cSection" page="3"/>
     </component>
-    <component id="n8_pbf02" name="tabEffects" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="400,64" size="88,28">
+    <component id="n8_pbf02" name="tabEffects" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="400,64" size="88,28">
+      <gearXY controller="cInstant" pages="1" values="208,64" default="400,64"/>
       <Button title="效果" controller="cSection" page="4"/>
     </component>
-    <component id="n9_pbf02" name="tabTriggers" src="g8bt2" fileName="ButtonPill.xml" pkg="m5lrgzhj" xy="496,64" size="88,28">
+    <component id="n9_pbf02" name="tabTriggers" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="496,64" size="88,28">
+      <gearDisplay controller="cInstant" pages="0"/>
       <Button title="触发" controller="cSection" page="5"/>
     </component>
     <component id="n10_pbf02" name="policy" src="cbf01" fileName="ComBuffPolicy.xml" xy="16,108" size="1568,776">
@@ -32,9 +38,11 @@
     </component>
     <component id="n11_pbf02" name="duration" src="cbf02" fileName="ComBuffDuration.xml" xy="16,108" size="1568,776">
       <gearDisplay controller="cSection" pages="1"/>
+      <gearDisplay2 controller="cInstant" pages="0"/>
     </component>
     <component id="n12_pbf02" name="exclusive" src="cbf03" fileName="ComBuffExclusive.xml" xy="16,108" size="1568,776">
       <gearDisplay controller="cSection" pages="2"/>
+      <gearDisplay2 controller="cInstant" pages="0"/>
     </component>
     <component id="n13_pbf02" name="tags" src="cbf04" fileName="ComBuffTags.xml" xy="16,108" size="1568,776">
       <gearDisplay controller="cSection" pages="3"/>
@@ -44,6 +52,7 @@
     </component>
     <component id="n15_pbf02" name="triggers" src="cbf06" fileName="ComBuffTriggers.xml" xy="16,108" size="1568,776">
       <gearDisplay controller="cSection" pages="5"/>
+      <gearDisplay2 controller="cInstant" pages="0"/>
     </component>
   </displayList>
 </component>

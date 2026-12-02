@@ -13,7 +13,7 @@
     <text id="n3_wblk1" name="hint" xy="544,378" size="512,96" fontSize="14" color="#ffb7b2a8" autoSize="none" text="">
       <relation target="n1_wblk1" sidePair="left-left,top-top"/>
     </text>
-    <component id="n4_wblk1" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="m5lrgzhj" xy="944,518" size="88,32">
+    <component id="n4_wblk1" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="944,518" size="88,32">
       <relation target="n1_wblk1" sidePair="right-right,bottom-bottom"/>
       <Button title="关闭"/>
     </component>

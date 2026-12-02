@@ -10,8 +10,8 @@ namespace PackageUnit
         public const string PackageName = "PackageUnit";
         public const string ResName = "ItemSpellRow";
         public GTextField m_title;
-        public PackageAtrribute.UI_ButtonSecondary m_btnEdit;
-        public PackageAtrribute.UI_ButtonGhost m_btnDelete;
+        public PackageCommon.UI_ButtonSecondary m_btnEdit;
+        public PackageCommon.UI_ButtonGhost m_btnDelete;
         public const string URL = "ui://unt4p8n2mnu08";
 
         public static UI_ItemSpellRow CreateInstance()
@@ -24,8 +24,8 @@ namespace PackageUnit
             base.ConstructFromXML(xml);
 
             m_title = (GTextField)GetChildAt(0);
-            m_btnEdit = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(1);
-            m_btnDelete = (PackageAtrribute.UI_ButtonGhost)GetChildAt(2);
+            m_btnEdit = (PackageCommon.UI_ButtonSecondary)GetChildAt(1);
+            m_btnDelete = (PackageCommon.UI_ButtonGhost)GetChildAt(2);
         }
     }
 }

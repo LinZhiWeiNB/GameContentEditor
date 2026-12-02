@@ -18,10 +18,10 @@
     <graph id="n91_view" name="previewHit" xy="320,0" size="960,630" type="rect" lineSize="0" fillColor="#00ffffff">
       <relation target="" sidePair="rightext-right"/>
     </graph>
-    <component id="n92_view" name="btnResetCamera" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="332,586" size="128,32">
+    <component id="n92_view" name="btnResetCamera" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="332,586" size="128,32">
       <Button title="重置摄像机"/>
     </component>
-    <component id="n96_mode" name="btnPreviewMode" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="468,586" size="96,32" visible="false">
+    <component id="n96_mode" name="btnPreviewMode" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="468,586" size="96,32" visible="false">
       <Button title="编辑"/>
     </component>
     <component id="n98_mode" name="modeToggle" src="mode02" fileName="ModeToggle.xml" xy="468,586" size="196,32"/>

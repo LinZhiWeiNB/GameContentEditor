@@ -3,15 +3,15 @@
 using FairyGUI;
 using FairyGUI.Utils;
 
-namespace PackageAtrribute
+namespace PackageCommon
 {
     public partial class UI_ButtonCheck : GButton
     {
-        public const string PackageName = "PackageAtrribute";
+        public const string PackageName = "PackageCommon";
         public const string ResName = "ButtonCheck";
         public GGraph m_box;
         public GGraph m_mark;
-        public const string URL = "ui://m5lrgzhjg8bt0";
+        public const string URL = "ui://cmn4p8n2g8bt0";
 
         public static UI_ButtonCheck CreateInstance()
         {

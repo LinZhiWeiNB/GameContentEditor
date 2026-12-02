@@ -8,13 +8,6 @@ namespace PackageAtrribute
     {
         public static void BindAll()
         {
-            UIObjectFactory.SetPackageItemExtension(UI_ButtonCheck.URL, typeof(UI_ButtonCheck));
-            UIObjectFactory.SetPackageItemExtension(UI_ButtonGhost.URL, typeof(UI_ButtonGhost));
-            UIObjectFactory.SetPackageItemExtension(UI_ButtonPill.URL, typeof(UI_ButtonPill));
-            UIObjectFactory.SetPackageItemExtension(UI_ButtonPrimary.URL, typeof(UI_ButtonPrimary));
-            UIObjectFactory.SetPackageItemExtension(UI_ButtonRadio.URL, typeof(UI_ButtonRadio));
-            UIObjectFactory.SetPackageItemExtension(UI_ButtonSecondary.URL, typeof(UI_ButtonSecondary));
-            UIObjectFactory.SetPackageItemExtension(UI_ButtonToggle.URL, typeof(UI_ButtonToggle));
             UIObjectFactory.SetPackageItemExtension(UI_PanelAttribute.URL, typeof(UI_PanelAttribute));
             UIObjectFactory.SetPackageItemExtension(UI_ItemAttr.URL, typeof(UI_ItemAttr));
             UIObjectFactory.SetPackageItemExtension(UI_ItemUnit.URL, typeof(UI_ItemUnit));

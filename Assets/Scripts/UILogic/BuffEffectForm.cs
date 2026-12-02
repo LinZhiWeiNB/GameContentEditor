@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using FairyGUI;
+using GameContentEditor;
 using Google.Protobuf;
 using RebornFrame.Spell;
 
@@ -18,6 +20,8 @@ namespace UILogic
         readonly GTextInput _order;
         readonly GTextField _tag;
         readonly GTextField _custom;
+        readonly GTextInput _formula;
+        readonly GTextField _formulaHint;
         readonly Func<bool> _allowGrant;
         readonly Action _committed;
         readonly List<AttributeDefinitionConfig> _attributes = new List<AttributeDefinitionConfig>();
@@ -38,12 +42,48 @@ namespace UILogic
             _order = (GTextInput)view.GetChild("inputOrder");
             _tag = (GTextField)view.GetChild("valueTag");
             _custom = (GTextField)view.GetChild("valueCustom");
+            _formula = view.GetChild("inputFormula") as GTextInput;
+            _formulaHint = view.GetChild("formulaHint") as GTextField;
             _kindBox.onChanged.Add(OnKind);
             _attribute.onChanged.Add(OnAttribute);
             _channel.onChanged.Add(OnChannel);
             _value.onFocusOut.Add(OnValue);
             _order.onFocusOut.Add(OnOrder);
             ((GButton)view.GetChild("btnTag")).onClick.Set(PickTag);
+            if (_formula != null)
+            {
+                _formula.onFocusOut.Add(OnFormula);
+            }
+
+            var formulaAttribute = view.GetChild("btnFormulaAttribute") as GButton;
+            if (formulaAttribute != null)
+            {
+                formulaAttribute.onClick.Set(InsertAttribute);
+            }
+
+            var formulaTag = view.GetChild("btnFormulaTag") as GButton;
+            if (formulaTag != null)
+            {
+                formulaTag.onClick.Set(InsertTag);
+            }
+
+            var formulaElement = view.GetChild("btnFormulaElement") as GButton;
+            if (formulaElement != null)
+            {
+                formulaElement.onClick.Set(InsertElement);
+            }
+
+            var formulaBuff = view.GetChild("btnFormulaBuff") as GButton;
+            if (formulaBuff != null)
+            {
+                formulaBuff.onClick.Set(InsertBuff);
+            }
+
+            var formulaSymbols = view.GetChild("btnFormulaSymbols") as GButton;
+            if (formulaSymbols != null)
+            {
+                formulaSymbols.onClick.Set(ShowFormulaSymbols);
+            }
         }
 
         public void Show(BuffEffectConfig effect)
@@ -63,6 +103,11 @@ namespace UILogic
                 page = 5;
             }
 
+            if (page >= _kind.pageCount)
+            {
+                page = 5;
+            }
+
             _kind.selectedIndex = page;
             FillKind();
             FillAttribute();
@@ -70,6 +115,9 @@ namespace UILogic
             FillNumbers();
             FillTag();
             FillCustom();
+            FillFormula();
+            ApplyTools();
+            PlaceLibraryFormula();
             _suppress = false;
         }
 
@@ -81,7 +129,8 @@ namespace UILogic
             }
 
             _effect.EffectId = id;
-            _effect.Version = LibraryBuff.BuiltinPayloadVersion;
+            var imported = BuffEffectLibrary.Find(id);
+            _effect.Version = imported == null ? LibraryBuff.BuiltinPayloadVersion : imported.Version;
             _effect.Parameters = DefaultPayload(id);
             _committed();
         }
@@ -102,7 +151,8 @@ namespace UILogic
                 }
 
                 modifier.Attribute = id;
-                if (BuffRules.TryParseBits(_value.text, BuffRules.Fractional(id, modifier.Channel), out var bits))
+                if (!FormulaValue()
+                    && BuffRules.TryParseBits(_value.text, BuffRules.Fractional(modifier.Channel), out var bits))
                 {
                     modifier.ValueBits = bits;
                 }
@@ -117,12 +167,27 @@ namespace UILogic
                 }
 
                 current.Attribute = id;
-                if (BuffRules.TryParseBits(_value.text, BuffRules.Fractional(id, -1), out var bits))
+                if (!FormulaValue() && BuffRules.TryParseBits(_value.text, false, out var bits))
                 {
                     current.DeltaBits = bits;
                 }
 
                 Write(current);
+            }
+            else if (TryImported(out var attribute, out var number, out var tag, out var formula)
+                && BuffEffectLibrary.HasTool(BuffEffectLibrary.Find(_effect.EffectId), EditorToolType.Attribute))
+            {
+                if (attribute == id)
+                {
+                    return;
+                }
+
+                if (!BuffRules.TryParseBits(_value.text, false, out var bits))
+                {
+                    bits = number;
+                }
+
+                WriteImported(id, bits, tag, formula);
             }
             else
             {
@@ -145,7 +210,7 @@ namespace UILogic
             }
 
             modifier.Channel = channel;
-            if (BuffRules.TryParseBits(_value.text, BuffRules.Fractional(modifier.Attribute, channel), out var bits))
+            if (!FormulaValue() && BuffRules.TryParseBits(_value.text, BuffRules.Fractional(channel), out var bits))
             {
                 modifier.ValueBits = bits;
             }
@@ -162,9 +227,15 @@ namespace UILogic
             }
 
             var effect = new BuffEffectId(_effect.EffectId);
+            if (FormulaValue()
+                && (effect == LibraryBuff.AddModifierEffect || effect == LibraryBuff.RequestCurrentValueEffect))
+            {
+                return;
+            }
+
             if (effect == LibraryBuff.AddModifierEffect && TryModifier(out var modifier))
             {
-                if (!BuffRules.TryParseBits(_value.text, BuffRules.Fractional(modifier.Attribute, modifier.Channel), out var bits))
+                if (!BuffRules.TryParseBits(_value.text, BuffRules.Fractional(modifier.Channel), out var bits))
                 {
                     _committed();
                     return;
@@ -183,7 +254,7 @@ namespace UILogic
 
             if (effect == LibraryBuff.RequestCurrentValueEffect && TryCurrent(out var current))
             {
-                if (!BuffRules.TryParseBits(_value.text, BuffRules.Fractional(current.Attribute, -1), out var bits))
+                if (!BuffRules.TryParseBits(_value.text, false, out var bits))
                 {
                     _committed();
                     return;
@@ -196,6 +267,25 @@ namespace UILogic
 
                 current.DeltaBits = bits;
                 Write(current);
+                _committed();
+                return;
+            }
+
+            if (TryImported(out var attribute, out var number, out var tag, out var formula)
+                && BuffEffectLibrary.HasTool(BuffEffectLibrary.Find(_effect.EffectId), EditorToolType.InputField))
+            {
+                if (!BuffRules.TryParseBits(_value.text, false, out var next))
+                {
+                    _committed();
+                    return;
+                }
+
+                if (number == next)
+                {
+                    return;
+                }
+
+                WriteImported(attribute, next, tag, formula);
                 _committed();
             }
         }
@@ -246,6 +336,11 @@ namespace UILogic
                 {
                     Write(new RemoveTagBuffEffectConfig { Tag = id });
                 }
+                else if (TryImported(out var attribute, out var number, out _, out var formula)
+                    && BuffEffectLibrary.HasTool(BuffEffectLibrary.Find(_effect.EffectId), EditorToolType.Tag))
+                {
+                    WriteImported(attribute, number, id, formula);
+                }
                 else
                 {
                     return;
@@ -268,7 +363,19 @@ namespace UILogic
             }
 
             Add(LibraryBuff.RemoveTagEffect.Value, "移除标签");
-            if (Page(_effect) == 5)
+            var imported = new List<BuffEffectLibrary.EffectInfo>();
+            BuffEffectLibrary.Collect(imported);
+            var listed = false;
+            for (var i = 0; i < imported.Count; i++)
+            {
+                Add(imported[i].Id, imported[i].Label);
+                if (imported[i].Id == _effect.EffectId)
+                {
+                    listed = true;
+                }
+            }
+
+            if (!listed && Page(_effect) >= 5)
             {
                 Add(_effect.EffectId, "自定义");
             }
@@ -347,8 +454,13 @@ namespace UILogic
                 bits = current.DeltaBits;
                 attribute = current.Attribute;
             }
+            else if (TryImported(out var importedAttribute, out var importedNumber, out _, out _))
+            {
+                bits = importedNumber;
+                attribute = importedAttribute;
+            }
 
-            _value.text = BuffRules.FormatBits(bits, BuffRules.Fractional(attribute, channel));
+            _value.text = BuffRules.FormatBits(bits, BuffRules.Fractional(channel));
             _hint.text = BuffRules.ValueHint(attribute, channel);
             _order.text = order.ToString();
         }
@@ -364,12 +476,24 @@ namespace UILogic
             {
                 tag = remove.Tag;
             }
+            else
+            {
+                TryImported(out _, out _, out tag, out _);
+            }
 
             _tag.text = BuffRules.Tag(tag);
         }
 
         void FillCustom()
         {
+            var imported = BuffEffectLibrary.Find(_effect.EffectId);
+            if (imported != null)
+            {
+                _custom.text = imported.Label + " · 版本 " + imported.Version
+                    + "\n参数按原样保留。改成内置类型会换掉参数。";
+                return;
+            }
+
             var id = new BuffEffectId(_effect.EffectId);
             _custom.text = id + " · 版本 " + _effect.Version + "\n参数按原样保留。改成内置类型会换掉参数。";
         }
@@ -384,6 +508,11 @@ namespace UILogic
             if (TryCurrent(out var current))
             {
                 return current.Attribute;
+            }
+
+            if (TryImported(out var attribute, out _, out _, out _))
+            {
+                return attribute;
             }
 
             return 0;
@@ -418,6 +547,12 @@ namespace UILogic
                 return 4;
             }
 
+            var imported = BuffEffectLibrary.Find(effect.EffectId);
+            if (imported != null && imported.Tools != null && imported.Tools.Length > 0)
+            {
+                return 6;
+            }
+
             return 5;
         }
 
@@ -431,11 +566,12 @@ namespace UILogic
                 {
                     Channel = (int)AttributeModifierChannel.BaseAdd,
                     ModifierLocalId = 1,
+                    Formula = "0",
                 };
             }
             else if (effect == LibraryBuff.RequestCurrentValueEffect)
             {
-                message = new RequestCurrentValueBuffEffectConfig();
+                message = new RequestCurrentValueBuffEffectConfig { Formula = "0" };
             }
             else if (effect == LibraryBuff.GrantTagEffect)
             {
@@ -447,6 +583,12 @@ namespace UILogic
             }
             else
             {
+                var imported = BuffEffectLibrary.Find(id);
+                if (imported != null && imported.Tools != null && imported.Tools.Length > 0)
+                {
+                    return BuffEffectLibrary.WriteTools(imported.Tools, 0, 0, 0, "");
+                }
+
                 return ByteString.Empty;
             }
 
@@ -546,6 +688,486 @@ namespace UILogic
             catch (Exception)
             {
                 return false;
+            }
+        }
+
+        bool TryImported(out ulong attribute, out long number, out ulong tag, out string formula)
+        {
+            attribute = 0;
+            number = 0;
+            tag = 0;
+            formula = "";
+            var imported = _effect == null ? null : BuffEffectLibrary.Find(_effect.EffectId);
+            if (imported == null || imported.Tools == null || imported.Tools.Length == 0)
+            {
+                return false;
+            }
+
+            BuffEffectLibrary.ReadTools(
+                imported.Tools,
+                _effect.Parameters,
+                out attribute,
+                out number,
+                out tag,
+                out formula);
+            return true;
+        }
+
+        void WriteImported(ulong attribute, long number, ulong tag, string formula)
+        {
+            var imported = BuffEffectLibrary.Find(_effect.EffectId);
+            if (imported == null)
+            {
+                return;
+            }
+
+            _effect.Version = imported.Version;
+            _effect.Parameters = BuffEffectLibrary.WriteTools(imported.Tools, attribute, number, tag, formula);
+        }
+
+        void FillFormula()
+        {
+            if (_formula == null)
+            {
+                return;
+            }
+
+            var text = LibraryFormula();
+            if (text == null && TryImported(out _, out _, out _, out var formula))
+            {
+                text = formula ?? "";
+            }
+
+            text ??= "";
+
+            _formula.text = text;
+            ShowFormulaHint(text);
+        }
+
+        void OnFormula()
+        {
+            if (_suppress || _effect == null || _formula == null)
+            {
+                return;
+            }
+
+            if (FormulaValue() && TryModifier(out var modifier))
+            {
+                var modifierText = _formula.text ?? "";
+                ShowFormulaHint(modifierText);
+                if (modifierText == (modifier.Formula ?? ""))
+                {
+                    return;
+                }
+
+                modifier.Formula = modifierText;
+                Write(modifier);
+                _committed();
+                return;
+            }
+
+            if (FormulaValue() && TryCurrent(out var current))
+            {
+                var currentText = _formula.text ?? "";
+                ShowFormulaHint(currentText);
+                if (currentText == (current.Formula ?? ""))
+                {
+                    return;
+                }
+
+                current.Formula = currentText;
+                Write(current);
+                _committed();
+                return;
+            }
+
+            if (!TryImported(out var attribute, out var number, out var tag, out var formula)
+                || !BuffEffectLibrary.HasTool(BuffEffectLibrary.Find(_effect.EffectId), EditorToolType.Formula))
+            {
+                return;
+            }
+
+            var text = _formula.text ?? "";
+            ShowFormulaHint(text);
+            if (text == (formula ?? ""))
+            {
+                return;
+            }
+
+            WriteImported(attribute, number, tag, text);
+            _committed();
+        }
+
+        void ShowFormulaHint(string text)
+        {
+            if (_formulaHint == null)
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                _formulaHint.text = "先写单位：目标或来源。层数、原层数、剩余、原剩余是这条 Buff 的数。";
+                return;
+            }
+
+            _formulaHint.text = FormulaProgram.TryCompile(text, out _, out var error)
+                ? "运行时按定点计算。"
+                : error;
+        }
+
+        void InsertAttribute()
+        {
+            PickUnit(unit =>
+            {
+                BuffRules.CollectAttributes(_attributes);
+                var items = new List<string>();
+                var ids = new List<ulong>();
+                for (var i = 0; i < _attributes.Count; i++)
+                {
+                    var id = _attributes[i].Id;
+                    items.Add(BuffRules.Attribute(id));
+                    ids.Add(id);
+                }
+
+                PanelPickList.Show(new PanelPickList.Request
+                {
+                    Title = "插入属性",
+                    Hint = "插到公式光标处。",
+                    Items = items,
+                    OnPick = chosen =>
+                    {
+                        var index = items.IndexOf(chosen);
+                        if (index < 0)
+                        {
+                            return;
+                        }
+
+                        InsertAttributeValue(unit, _attributes[index]);
+                    },
+                });
+            });
+        }
+
+        void InsertAttributeValue(string unit, AttributeDefinitionConfig definition)
+        {
+            var id = new AttributeId(definition.Id);
+            switch ((AttributeBehavior)definition.Behavior)
+            {
+                case AttributeBehavior.Resource:
+                    PanelPickList.Show(new PanelPickList.Request
+                    {
+                        Title = "资源取值",
+                        Hint = "当前值是现在的数量。最大值再选基础或最终。",
+                        Items = new List<string> { "当前值", "最大值" },
+                        OnPick = chosen =>
+                        {
+                            if (chosen == "最大值")
+                            {
+                                PickResourceMax(unit, id);
+                                return;
+                            }
+
+                            Insert(AttributeToken(unit, id, "当前"));
+                        },
+                    });
+                    return;
+                case AttributeBehavior.Numeric:
+                    PanelPickList.Show(new PanelPickList.Request
+                    {
+                        Title = "数值取值",
+                        Hint = "基础值是基础阶段的结果，最终值是算完后的结果。",
+                        Items = new List<string> { "基础值", "最终值" },
+                        OnPick = chosen => Insert(AttributeToken(unit, id, chosen == "基础值" ? "基础" : "最终")),
+                    });
+                    return;
+                default:
+                    Insert(AttributeToken(unit, id, null));
+                    return;
+            }
+        }
+
+        void PickResourceMax(string unit, AttributeId id)
+        {
+            PanelPickList.Show(new PanelPickList.Request
+            {
+                Title = "最大值",
+                Hint = "基础最大值是基础阶段，最终最大值是算完后的上限。",
+                Items = new List<string> { "基础最大值", "最终最大值" },
+                OnPick = chosen => Insert(AttributeToken(unit, id, chosen == "基础最大值" ? "基础最大" : "最终最大")),
+            });
+        }
+
+        static string AttributeToken(string unit, AttributeId id, string mode)
+        {
+            var token = "属性(" + unit + ", " + id.AuthorId + ":" + id.LocalId;
+            if (!string.IsNullOrEmpty(mode))
+            {
+                token += ", " + mode;
+            }
+
+            return token + ")";
+        }
+
+        void PickUnit(Action<string> next)
+        {
+            PanelPickList.Show(new PanelPickList.Request
+            {
+                Title = "选择单位",
+                Hint = "目标是效果作用的单位，来源是给出这个 Buff 的单位。",
+                Items = new List<string> { "目标", "来源" },
+                OnPick = next,
+            });
+        }
+
+        static void ShowFormulaSymbols()
+        {
+            PanelBlank.Show(
+                "数学符号",
+                "+ 加    - 减    * 乘    / 除\n( ) 括号里先算\n% 百分号，120% 是 1.2\n减号写在数字前面表示负数");
+        }
+
+        void InsertTag()
+        {
+            PickUnit(unit =>
+            {
+                PanelTagPick.Show(id =>
+                {
+                    var tag = new TagId(id);
+                    Insert("标签(" + unit + ", " + tag.AuthorId + ":" + tag.LocalId + ")");
+                });
+            });
+        }
+
+        void InsertBuff()
+        {
+            PanelPickList.Show(new PanelPickList.Request
+            {
+                Title = "Buff 数值",
+                Hint = "来自这次效果。剩余是剩余步数。",
+                Items = new List<string> { "层数", "原层数", "剩余", "原剩余" },
+                OnPick = Insert,
+            });
+        }
+
+        void InsertElement()
+        {
+            FormulaElements.CollectLoaded();
+            var names = new List<string>();
+            FormulaElements.CopyNames(names);
+            PanelPickList.Show(new PanelPickList.Request
+            {
+                Title = "插入元素",
+                Hint = "项目里标了 FormulaElement 的静态方法。",
+                Items = names,
+                OnPick = chosen => Insert(chosen + "("),
+            });
+        }
+
+        void Insert(string token)
+        {
+            if (_formula == null || string.IsNullOrEmpty(token))
+            {
+                return;
+            }
+
+            _formula.ReplaceSelection(token);
+            OnFormula();
+        }
+
+        string LibraryFormula()
+        {
+            if (!FormulaValue())
+            {
+                return null;
+            }
+
+            if (TryModifier(out var modifier))
+            {
+                return string.IsNullOrEmpty(modifier.Formula)
+                    ? BuffRules.FormatBits(modifier.ValueBits, BuffRules.Fractional(modifier.Channel))
+                    : modifier.Formula;
+            }
+
+            if (TryCurrent(out var current))
+            {
+                return string.IsNullOrEmpty(current.Formula)
+                    ? BuffRules.FormatBits(current.DeltaBits, false)
+                    : current.Formula;
+            }
+
+            return null;
+        }
+
+        bool FormulaValue()
+        {
+            return _formula != null && DeclaresFormula();
+        }
+
+        bool DeclaresFormula()
+        {
+            if (_effect == null)
+            {
+                return false;
+            }
+
+            var id = new BuffEffectId(_effect.EffectId);
+            Type type = null;
+            if (id == LibraryBuff.AddModifierEffect)
+            {
+                type = typeof(AddModifierBuffEffect);
+            }
+            else if (id == LibraryBuff.RequestCurrentValueEffect)
+            {
+                type = typeof(RequestCurrentValueBuffEffect);
+            }
+
+            if (type == null)
+            {
+                return BuffEffectLibrary.HasTool(BuffEffectLibrary.Find(_effect.EffectId), EditorToolType.Formula);
+            }
+
+            var fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public);
+            for (var i = 0; i < fields.Length; i++)
+            {
+                var tool = fields[i].GetCustomAttribute<EditorToolAttribute>();
+                if (tool != null && tool.Type == EditorToolType.Formula)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        void PlaceLibraryFormula()
+        {
+            if (!FormulaValue())
+            {
+                return;
+            }
+
+            var page = _kind.selectedIndex;
+            if (page != 1 && page != 2)
+            {
+                return;
+            }
+
+            ShowChild("labelValue", false);
+            ShowChild("bgValue", false);
+            ShowChild("inputValue", false);
+            ShowChild("valueHint", false);
+            ShowChild("labelFormula", true);
+            ShowChild("bgFormula", true);
+            ShowChild("inputFormula", true);
+            ShowChild("btnFormulaSymbols", true);
+            ShowChild("btnFormulaAttribute", true);
+            ShowChild("btnFormulaTag", true);
+            ShowChild("btnFormulaElement", true);
+            ShowChild("btnFormulaBuff", true);
+            ShowChild("formulaHint", true);
+            var y = page == 1 ? 238f : 164f;
+            Place("labelFormula", 16f, y);
+            Place("bgFormula", 16f, y + 26f);
+            Place("inputFormula", 28f, y + 26f);
+            Place("btnFormulaSymbols", 16f, y + 124f);
+            Place("btnFormulaAttribute", 16f, y + 156f);
+            Place("btnFormulaTag", 112f, y + 156f);
+            Place("btnFormulaElement", 208f, y + 156f);
+            Place("btnFormulaBuff", 304f, y + 156f);
+            Place("formulaHint", 16f, y + 194f);
+            if (page == 1)
+            {
+                Place("labelOrder", 16f, y + 250f);
+                Place("bgOrder", 16f, y + 276f);
+                Place("inputOrder", 28f, y + 276f);
+            }
+        }
+
+        void ApplyTools()
+        {
+            if (_kind.selectedIndex != 6 || _effect == null)
+            {
+                return;
+            }
+
+            var imported = BuffEffectLibrary.Find(_effect.EffectId);
+            var attribute = BuffEffectLibrary.HasTool(imported, EditorToolType.Attribute);
+            var input = BuffEffectLibrary.HasTool(imported, EditorToolType.InputField);
+            var tag = BuffEffectLibrary.HasTool(imported, EditorToolType.Tag);
+            var formula = BuffEffectLibrary.HasTool(imported, EditorToolType.Formula);
+            ShowChild("labelAttribute", attribute);
+            ShowChild("comboAttribute", attribute);
+            ShowChild("labelValue", input);
+            ShowChild("bgValue", input);
+            ShowChild("inputValue", input);
+            ShowChild("valueHint", input);
+            ShowChild("labelTag", tag);
+            ShowChild("valueTag", tag);
+            ShowChild("btnTag", tag);
+            ShowChild("labelFormula", formula);
+            ShowChild("bgFormula", formula);
+            ShowChild("inputFormula", formula);
+            ShowChild("btnFormulaSymbols", formula);
+            ShowChild("btnFormulaAttribute", formula);
+            ShowChild("btnFormulaTag", formula);
+            ShowChild("btnFormulaElement", formula);
+            ShowChild("btnFormulaBuff", formula);
+            ShowChild("formulaHint", formula);
+            var y = 90f;
+            if (attribute)
+            {
+                Place("labelAttribute", 16f, y);
+                Place("comboAttribute", 16f, y + 26f);
+                y += 80f;
+            }
+
+            if (input)
+            {
+                Place("labelValue", 16f, y);
+                Place("bgValue", 16f, y + 26f);
+                Place("inputValue", 28f, y + 26f);
+                Place("valueHint", 16f, y + 62f);
+                y += 120f;
+            }
+
+            if (tag)
+            {
+                Place("labelTag", 16f, y);
+                Place("valueTag", 16f, y + 26f);
+                Place("btnTag", 416f, y + 26f);
+                y += 80f;
+            }
+
+            if (formula)
+            {
+                Place("labelFormula", 16f, y);
+                Place("bgFormula", 16f, y + 26f);
+                Place("inputFormula", 28f, y + 26f);
+                Place("btnFormulaSymbols", 16f, y + 124f);
+                Place("btnFormulaAttribute", 16f, y + 156f);
+                Place("btnFormulaTag", 112f, y + 156f);
+                Place("btnFormulaElement", 208f, y + 156f);
+                Place("btnFormulaBuff", 304f, y + 156f);
+                Place("formulaHint", 16f, y + 194f);
+            }
+        }
+
+        void ShowChild(string name, bool visible)
+        {
+            var child = _view.GetChild(name);
+            if (child != null)
+            {
+                child.visible = visible;
+            }
+        }
+
+        void Place(string name, float x, float y)
+        {
+            var child = _view.GetChild(name);
+            if (child != null)
+            {
+                child.SetXY(x, y);
             }
         }
 

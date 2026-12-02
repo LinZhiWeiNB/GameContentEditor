@@ -10,7 +10,7 @@ namespace PackageSpell
         public const string PackageName = "PackageSpell";
         public const string ResName = "ItemUnitValue";
         public GTextField m_title;
-        public PackageAtrribute.UI_ButtonCheck m_track;
+        public PackageCommon.UI_ButtonCheck m_track;
         public GTextField m_currentLabel;
         public GGraph m_bg;
         public GTextInput m_input;
@@ -29,7 +29,7 @@ namespace PackageSpell
             base.ConstructFromXML(xml);
 
             m_title = (GTextField)GetChildAt(0);
-            m_track = (PackageAtrribute.UI_ButtonCheck)GetChildAt(1);
+            m_track = (PackageCommon.UI_ButtonCheck)GetChildAt(1);
             m_currentLabel = (GTextField)GetChildAt(2);
             m_bg = (GGraph)GetChildAt(3);
             m_input = (GTextInput)GetChildAt(4);

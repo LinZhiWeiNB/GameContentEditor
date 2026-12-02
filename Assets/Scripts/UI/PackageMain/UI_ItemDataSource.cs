@@ -33,7 +33,7 @@ namespace PackageMain
         public GTextField m_kind;
         public GTextField m_state;
         public GTextField m_path;
-        public PackageAtrribute.UI_ButtonGhost m_remove;
+        public PackageCommon.UI_ButtonGhost m_remove;
         public const string URL = "ui://mov3ykknmni02";
 
         public static UI_ItemDataSource CreateInstance()
@@ -51,7 +51,7 @@ namespace PackageMain
             m_kind = (GTextField)GetChildAt(2);
             m_state = (GTextField)GetChildAt(3);
             m_path = (GTextField)GetChildAt(4);
-            m_remove = (PackageAtrribute.UI_ButtonGhost)GetChildAt(5);
+            m_remove = (PackageCommon.UI_ButtonGhost)GetChildAt(5);
         }
     }
 }

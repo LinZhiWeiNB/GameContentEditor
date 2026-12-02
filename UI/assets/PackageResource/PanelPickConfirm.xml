@@ -13,11 +13,11 @@
     <text id="n3_rcfm1" name="hint" xy="614,380" size="372,64" fontSize="13" color="#ff8d887e" autoSize="none" text="">
       <relation target="n1_rcfm1" sidePair="left-left,top-top"/>
     </text>
-    <component id="n4_rcfm1" name="btnPlace" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="614,456" size="180,36">
+    <component id="n4_rcfm1" name="btnPlace" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="614,456" size="180,36">
       <relation target="n1_rcfm1" sidePair="left-left,top-top"/>
       <Button title="删除"/>
     </component>
-    <component id="n5_rcfm1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="806,456" size="180,36">
+    <component id="n5_rcfm1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="806,456" size="180,36">
       <relation target="n1_rcfm1" sidePair="left-left,top-top"/>
       <Button title="取消"/>
     </component>

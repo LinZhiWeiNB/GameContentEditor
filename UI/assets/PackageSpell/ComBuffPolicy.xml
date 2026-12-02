@@ -1,36 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component size="1568,776">
+  <controller name="cInstant" pages="0,否,1,是" selected="0"/>
   <displayList>
-    <graph id="n16_cbf01" name="cardStack" xy="8,8" size="452,336" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n17_cbf01" name="cardTiming" xy="504,8" size="452,336" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n18_cbf01" name="cardNote" xy="8,364" size="1480,112" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n16_cbf01" name="cardStack" xy="8,8" size="452,336" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <gearSize controller="cInstant" pages="1" values="452,96,1,1" default="452,336,1,1"/>
+    </graph>
+    <graph id="n17_cbf01" name="cardTiming" xy="504,8" size="452,336" group="n20_cbf01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n18_cbf01" name="cardNote" xy="8,364" size="1480,112" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <gearXY controller="cInstant" pages="1" values="8,120" default="8,364"/>
+      <gearSize controller="cInstant" pages="1" values="1480,88,1,1" default="1480,112,1,1"/>
+    </graph>
     <text id="n0_cbf01" name="labelPolicy" xy="24,24" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时长策略"/>
     <component id="n1_cbf01" name="comboPolicy" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,50" size="420,32">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n2_cbf01" name="labelIdentity" xy="24,106" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="叠层身份"/>
-    <component id="n3_cbf01" name="comboIdentity" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,132" size="420,32">
+    <text id="n2_cbf01" name="labelIdentity" xy="24,106" size="420,22" group="n20_cbf01" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="叠层身份"/>
+    <component id="n3_cbf01" name="comboIdentity" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,132" size="420,32" group="n20_cbf01">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n4_cbf01" name="labelStacks" xy="24,188" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="叠层上限"/>
-    <graph id="n5_cbf01" name="bgStacks" xy="24,214" size="420,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n6_cbf01" name="inputStacks" xy="36,214" size="396,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="1" restrict="[0-9]"/>
-    <text id="n7_cbf01" name="labelOverflow" xy="24,270" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="满层之后"/>
-    <component id="n8_cbf01" name="comboOverflow" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,296" size="420,32">
+    <text id="n4_cbf01" name="labelStacks" xy="24,188" size="420,22" group="n20_cbf01" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="叠层上限"/>
+    <graph id="n5_cbf01" name="bgStacks" xy="24,214" size="420,32" group="n20_cbf01" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n6_cbf01" name="inputStacks" xy="36,214" size="396,32" group="n20_cbf01" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="1" restrict="[0-9]"/>
+    <text id="n7_cbf01" name="labelOverflow" xy="24,270" size="420,22" group="n20_cbf01" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="满层之后"/>
+    <component id="n8_cbf01" name="comboOverflow" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,296" size="420,32" group="n20_cbf01">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n9_cbf01" name="labelMode" xy="520,24" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="剩余步数"/>
-    <component id="n10_cbf01" name="comboMode" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="520,50" size="420,32">
+    <text id="n9_cbf01" name="labelMode" xy="520,24" size="420,22" group="n20_cbf01" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="剩余步数"/>
+    <component id="n10_cbf01" name="comboMode" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="520,50" size="420,32" group="n20_cbf01">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n11_cbf01" name="labelRefresh" xy="520,106" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="加层刷新"/>
-    <component id="n12_cbf01" name="comboRefresh" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="520,132" size="420,32">
+    <text id="n11_cbf01" name="labelRefresh" xy="520,106" size="420,22" group="n20_cbf01" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="加层刷新"/>
+    <component id="n12_cbf01" name="comboRefresh" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="520,132" size="420,32" group="n20_cbf01">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n13_cbf01" name="labelPeriod" xy="520,188" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="周期重置"/>
-    <component id="n14_cbf01" name="comboPeriod" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="520,214" size="420,32">
+    <text id="n13_cbf01" name="labelPeriod" xy="520,188" size="420,22" group="n20_cbf01" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="周期重置"/>
+    <component id="n14_cbf01" name="comboPeriod" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="520,214" size="420,32" group="n20_cbf01">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n15_cbf01" name="note" xy="24,380" size="1400,120" fontSize="13" color="#ff8d887e" autoSize="height" text="瞬时只执行创建效果，不留下实例。改成瞬时时，授予的标签、更新效果、结束效果和触发器会被清掉，创建效果里的授予标签也会去掉。周期重置只管周期触发器：再叠上一层时，保留会接着数，重置会拨回完整间隔。满层后只刷新时长，不会动这个倒计时。"/>
+    <group id="n20_cbf01" name="held" xy="24,8" size="932,320" advanced="true">
+      <gearDisplay controller="cInstant" pages="0"/>
+    </group>
+    <text id="n15_cbf01" name="note" xy="24,380" size="1400,80" fontSize="13" color="#ff8d887e" autoSize="height" text="周期重置只管周期触发器：再叠上一层时，保留会接着数，重置会拨回完整间隔。满层后只刷新时长，不会动这个倒计时。">
+      <gearXY controller="cInstant" pages="1" values="24,136" default="24,380"/>
+      <gearText controller="cInstant" pages="1" values="瞬时不留下实例，只执行创建效果。条件和免疫仍然生效。叠层、时长、互斥、授予标签和触发器都不参与，创建效果也不能授予标签。"/>
+    </text>
   </displayList>
 </component>

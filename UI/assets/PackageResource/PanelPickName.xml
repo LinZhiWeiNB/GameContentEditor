@@ -22,11 +22,11 @@
     <text id="n6_rnam1" name="inputPath" xy="626,550" size="348,36" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="新路径，例如 heroes/player">
       <relation target="n1_rnam1" sidePair="left-left,top-top"/>
     </text>
-    <component id="n7_rnam1" name="btnPlace" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="614,594" size="372,36">
+    <component id="n7_rnam1" name="btnPlace" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="614,594" size="372,36">
       <relation target="n1_rnam1" sidePair="left-left,top-top"/>
       <Button title="使用新路径"/>
     </component>
-    <component id="n8_rnam1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="614,638" size="372,36">
+    <component id="n8_rnam1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="614,638" size="372,36">
       <relation target="n1_rnam1" sidePair="left-left,top-top"/>
       <Button title="取消"/>
     </component>

@@ -16,7 +16,7 @@
     <list id="n4_rlst1" name="choices" xy="614,366" size="372,200" overflow="scroll" scrollBar="hidden" lineGap="8" defaultItem="ui://res4p8n2mnr05" autoClearItems="true" selectionMode="none">
       <relation target="n1_rlst1" sidePair="left-left,top-top"/>
     </list>
-    <component id="n5_rlst1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="614,582" size="372,36">
+    <component id="n5_rlst1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="614,582" size="372,36">
       <relation target="n1_rlst1" sidePair="left-left,top-top"/>
       <Button title="取消"/>
     </component>

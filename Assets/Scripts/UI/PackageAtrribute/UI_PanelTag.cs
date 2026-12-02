@@ -29,10 +29,10 @@ namespace PackageAtrribute
         }
 
         public GGraph m_bg;
-        public PackageLaunch.UI_ButtonGhost m_btnBack;
+        public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_modSource;
-        public UI_ButtonPrimary m_btnAdd;
-        public UI_ButtonCheck m_toggleOthers;
+        public PackageCommon.UI_ButtonPrimary m_btnAdd;
+        public PackageCommon.UI_ButtonCheck m_toggleOthers;
         public GTextField m_status;
         public GGraph m_searchBg;
         public GTextInput m_search;
@@ -53,10 +53,10 @@ namespace PackageAtrribute
 
             m_cOthers = GetControllerAt(0);
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
+            m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_modSource = (GTextField)GetChildAt(2);
-            m_btnAdd = (UI_ButtonPrimary)GetChildAt(3);
-            m_toggleOthers = (UI_ButtonCheck)GetChildAt(4);
+            m_btnAdd = (PackageCommon.UI_ButtonPrimary)GetChildAt(3);
+            m_toggleOthers = (PackageCommon.UI_ButtonCheck)GetChildAt(4);
             m_status = (GTextField)GetChildAt(5);
             m_searchBg = (GGraph)GetChildAt(6);
             m_search = (GTextInput)GetChildAt(7);

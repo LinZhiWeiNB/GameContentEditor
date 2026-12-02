@@ -9,11 +9,10 @@ namespace UILogic
     sealed class BuffEffectSection
     {
         readonly BuffDefinitionConfig _buff;
+        readonly GComponent _view;
         readonly Action _commit;
         readonly Controller _phase;
         readonly GButton _add;
-        readonly GButton _update;
-        readonly GButton _removeTab;
         readonly GList _list;
         readonly GTextField _note;
         readonly BuffEffectForm _form;
@@ -23,11 +22,10 @@ namespace UILogic
         public BuffEffectSection(GComponent view, BuffDefinitionConfig buff, Action commit)
         {
             _buff = buff;
+            _view = view;
             _commit = commit;
             _phase = view.GetController("cPhase");
             _add = (GButton)view.GetChild("btnAdd");
-            _update = (GButton)view.GetChild("tabUpdate");
-            _removeTab = (GButton)view.GetChild("tabRemove");
             _list = (GList)view.GetChild("effects");
             _note = (GTextField)view.GetChild("note");
             _form = new BuffEffectForm((GComponent)view.GetChild("form"), () => !BuffRules.IsInstant(buff), commit);
@@ -42,12 +40,7 @@ namespace UILogic
         {
             _suppress = true;
             var instant = BuffRules.IsInstant(_buff);
-            _update.touchable = !instant;
-            _update.grayed = instant;
-            _removeTab.touchable = !instant;
-            _removeTab.grayed = instant;
-            _add.touchable = !instant || _phase.selectedIndex == 0;
-            _add.grayed = instant && _phase.selectedIndex != 0;
+            BuffInstant.Apply(_view, instant);
             if (instant && _phase.selectedIndex != 0)
             {
                 _phase.selectedIndex = 0;

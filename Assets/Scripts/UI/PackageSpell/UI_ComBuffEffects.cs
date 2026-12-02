@@ -32,12 +32,31 @@ namespace PackageSpell
             return (EcPhase)m_cPhase.selectedIndex;
         }
 
+        public Controller m_cInstant;
+
+        public enum EcInstant
+        {
+            /// <summary>
+            /// null
+            /// <summary>
+            否 = 0,
+            /// <summary>
+            /// null
+            /// <summary>
+            是 = 1,
+        }
+
+        public EcInstant GetSelectedIndexEcInstant()
+        {
+            return (EcInstant)m_cInstant.selectedIndex;
+        }
+
         public GGraph m_cardList;
-        public PackageAtrribute.UI_ButtonPill m_tabCreate;
-        public PackageAtrribute.UI_ButtonPill m_tabUpdate;
-        public PackageAtrribute.UI_ButtonPill m_tabRemove;
-        public PackageAtrribute.UI_ButtonPrimary m_btnAdd;
-        public PackageAtrribute.UI_ButtonSecondary m_btnRemove;
+        public PackageCommon.UI_ButtonPill m_tabCreate;
+        public PackageCommon.UI_ButtonPill m_tabUpdate;
+        public PackageCommon.UI_ButtonPill m_tabRemove;
+        public PackageCommon.UI_ButtonPrimary m_btnAdd;
+        public PackageCommon.UI_ButtonSecondary m_btnRemove;
         public GList m_effects;
         public UI_ComBuffEffectForm m_form;
         public GTextField m_note;
@@ -53,12 +72,13 @@ namespace PackageSpell
             base.ConstructFromXML(xml);
 
             m_cPhase = GetControllerAt(0);
+            m_cInstant = GetControllerAt(1);
             m_cardList = (GGraph)GetChildAt(0);
-            m_tabCreate = (PackageAtrribute.UI_ButtonPill)GetChildAt(1);
-            m_tabUpdate = (PackageAtrribute.UI_ButtonPill)GetChildAt(2);
-            m_tabRemove = (PackageAtrribute.UI_ButtonPill)GetChildAt(3);
-            m_btnAdd = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(4);
-            m_btnRemove = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(5);
+            m_tabCreate = (PackageCommon.UI_ButtonPill)GetChildAt(1);
+            m_tabUpdate = (PackageCommon.UI_ButtonPill)GetChildAt(2);
+            m_tabRemove = (PackageCommon.UI_ButtonPill)GetChildAt(3);
+            m_btnAdd = (PackageCommon.UI_ButtonPrimary)GetChildAt(4);
+            m_btnRemove = (PackageCommon.UI_ButtonSecondary)GetChildAt(5);
             m_effects = (GList)GetChildAt(6);
             m_form = (UI_ComBuffEffectForm)GetChildAt(7);
             m_note = (GTextField)GetChildAt(8);

@@ -1,5 +1,6 @@
 using FairyGUI;
 using PackageAtrribute;
+using PackageCommon;
 using PackageLaunch;
 using PackageMain;
 using PackageResource;
@@ -14,6 +15,7 @@ public class AppInit : IDataInit
 {
     public override void LoadLaunchUI(string sceneName)
     {
+        PackageCommonBinder.BindAll();
         PackageLaunchBinder.BindAll();
         PackageMainBinder.BindAll();
         PackageAtrributeBinder.BindAll();
@@ -35,6 +37,7 @@ public class AppInit : IDataInit
                 main.cullingMask &= ~mask;
         }
 
+        FGUIPanelManager.Instance.LoadPackage("PackageCommon", 6);
         FGUIPanelManager.Instance.ShowPanel<PanelLauncher>(UI_WindowLauncher.PackageName, UI_WindowLauncher.ResName);
     }
     public override void Awake()

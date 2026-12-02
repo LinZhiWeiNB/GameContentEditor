@@ -31,11 +31,11 @@ namespace PackageSpell
         public GGraph m_cardTags;
         public GGraph m_cardValues;
         public GTextField m_labelTags;
-        public PackageAtrribute.UI_ButtonSecondary m_btnAddTag;
+        public PackageCommon.UI_ButtonSecondary m_btnAddTag;
         public GTextField m_empty;
         public GList m_tags;
         public GTextField m_labelPreset;
-        public PackageAtrribute.UI_ButtonSecondary m_btnPreset;
+        public PackageCommon.UI_ButtonSecondary m_btnPreset;
         public GTextField m_valueEmpty;
         public GList m_values;
         public GTextField m_report;
@@ -54,11 +54,11 @@ namespace PackageSpell
             m_cardTags = (GGraph)GetChildAt(0);
             m_cardValues = (GGraph)GetChildAt(1);
             m_labelTags = (GTextField)GetChildAt(2);
-            m_btnAddTag = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(3);
+            m_btnAddTag = (PackageCommon.UI_ButtonSecondary)GetChildAt(3);
             m_empty = (GTextField)GetChildAt(4);
             m_tags = (GList)GetChildAt(5);
             m_labelPreset = (GTextField)GetChildAt(6);
-            m_btnPreset = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(7);
+            m_btnPreset = (PackageCommon.UI_ButtonSecondary)GetChildAt(7);
             m_valueEmpty = (GTextField)GetChildAt(8);
             m_values = (GList)GetChildAt(9);
             m_report = (GTextField)GetChildAt(10);

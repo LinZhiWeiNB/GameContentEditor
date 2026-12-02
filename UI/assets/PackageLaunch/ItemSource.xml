@@ -14,7 +14,7 @@
       <gearLook controller="cState" pages="2" values="1,0,0,1" default="1,0,0,0"/>
       <relation target="" sidePair="width-width"/>
     </text>
-    <component id="n4_lpi04" name="remove" src="lpb03" fileName="ButtonGhost.xml" xy="692,10" size="88,32">
+    <component id="n4_lpi04" name="remove" src="g8bt1" pkg="cmn4p8n2" fileName="ButtonGhost.xml" xy="692,10" size="88,32">
       <relation target="" sidePair="right-right"/>
       <Button title="删除"/>
     </component>

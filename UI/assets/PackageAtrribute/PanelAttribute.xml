@@ -9,29 +9,29 @@
     <graph id="n0_g8bt7" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
-    <component id="n303_g8bt7" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="16,16" size="88,36">
+    <component id="n303_g8bt7" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>
     <text id="n40_g8bt7" name="modSource" xy="116,18" size="64,32" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="属性"/>
-    <component id="n304_g8bt7" name="btnAdd" src="g8bt3" fileName="ButtonPrimary.xml" xy="188,16" size="120,36">
+    <component id="n304_g8bt7" name="btnAdd" src="g8bt3" pkg="cmn4p8n2" fileName="ButtonPrimary.xml" xy="188,16" size="120,36">
       <Button title="新增属性"/>
     </component>
     <graph id="n4_g8bt7" name="leftBg" xy="16,68" size="300,816" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n5_g8bt7" name="searchBg" xy="32,84" size="268,32" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <text id="n6_g8bt7" name="search" xy="44,84" size="244,32" fontSize="13" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="搜索名称或属性 ID"/>
-    <component id="n7_g8bt7" name="filterAll" src="g8bt2" fileName="ButtonPill.xml" xy="32,128" size="60,28">
+    <component id="n7_g8bt7" name="filterAll" src="g8bt2" pkg="cmn4p8n2" fileName="ButtonPill.xml" xy="32,128" size="60,28">
       <Button checked="true" title="全部" controller="cFilter" page="0"/>
     </component>
-    <component id="n8_g8bt7" name="filterResource" src="g8bt2" fileName="ButtonPill.xml" xy="98,128" size="60,28">
+    <component id="n8_g8bt7" name="filterResource" src="g8bt2" pkg="cmn4p8n2" fileName="ButtonPill.xml" xy="98,128" size="60,28">
       <Button title="资源" controller="cFilter" page="1"/>
     </component>
-    <component id="n9_g8bt7" name="filterNumeric" src="g8bt2" fileName="ButtonPill.xml" xy="164,128" size="60,28">
+    <component id="n9_g8bt7" name="filterNumeric" src="g8bt2" pkg="cmn4p8n2" fileName="ButtonPill.xml" xy="164,128" size="60,28">
       <Button title="数值" controller="cFilter" page="2"/>
     </component>
-    <component id="n10_g8bt7" name="filterMarker" src="g8bt2" fileName="ButtonPill.xml" xy="230,128" size="60,28">
+    <component id="n10_g8bt7" name="filterMarker" src="g8bt2" pkg="cmn4p8n2" fileName="ButtonPill.xml" xy="230,128" size="60,28">
       <Button title="标记" controller="cFilter" page="3"/>
     </component>
-    <component id="n11_g8bt7" name="toggleOthers" src="g8bt0" fileName="ButtonCheck.xml" xy="32,168" size="268,28">
+    <component id="n11_g8bt7" name="toggleOthers" src="g8bt0" pkg="cmn4p8n2" fileName="ButtonCheck.xml" xy="32,168" size="268,28">
       <Button checked="true" title="显示其他数据源" controller="cOthers" page="0"/>
     </component>
     <text id="n42_g8bt7" name="modSection" xy="32,208" size="268,22" fontSize="12" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="当前数据源"/>
@@ -53,7 +53,7 @@
     </group>
     <graph id="n310_g8bt7" name="cardIdentity" xy="332,68" size="1252,188" group="n221_g8bt7" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n100_g8bt7" name="mTitle" xy="348,84" size="700,28" group="n221_g8bt7" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="符文强度"/>
-    <component id="n102_g8bt7" name="mDelete" src="g8bt1" fileName="ButtonGhost.xml" xy="1456,80" size="108,32" group="n221_g8bt7">
+    <component id="n102_g8bt7" name="mDelete" src="g8bt1" pkg="cmn4p8n2" fileName="ButtonGhost.xml" xy="1456,80" size="108,32" group="n221_g8bt7">
       <gearDisplay controller="cEdit" pages="0"/>
       <Button title="删除"/>
     </component>
@@ -70,24 +70,24 @@
     <text id="n110_g8bt7" name="mIdHint" xy="1064,161" size="360,22" group="n221_g8bt7" fontSize="13" color="#ffe06a6a" vAlign="middle" autoSize="none" singleLine="true" text=""/>
     <graph id="n311_g8bt7" name="cardType" xy="332,272" size="1252,292" group="n221_g8bt7" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n111_g8bt7" name="mTypeLabel" xy="348,288" size="120,24" group="n221_g8bt7" fontSize="16" color="#ffe8e6e3" autoSize="none" bold="true" singleLine="true" text="类型"/>
-    <component id="n112_g8bt7" name="mTypeResource" src="g8bt4" fileName="ButtonRadio.xml" xy="348,324" size="860,28" group="n221_g8bt7">
+    <component id="n112_g8bt7" name="mTypeResource" src="g8bt4" pkg="cmn4p8n2" fileName="ButtonRadio.xml" xy="348,324" size="860,28" group="n221_g8bt7">
       <gearLook controller="cEdit" pages="1" values="1,0,1,0" default="1,0,0,1"/>
       <Button checked="true" title="资源" controller="cType" page="0"/>
     </component>
     <text id="n113_g8bt7" name="mTypeResourceDesc" xy="376,356" size="820,36" group="n221_g8bt7" fontSize="13" color="#ffb7b2a8" autoSize="height" text="会消耗、也会回复，并且有上限。例如生命、魔法。效果改变的是上限；剩下多少由伤害和治疗来改。"/>
-    <component id="n114_g8bt7" name="mTypeNumeric" src="g8bt4" fileName="ButtonRadio.xml" xy="348,404" size="860,28" group="n221_g8bt7">
+    <component id="n114_g8bt7" name="mTypeNumeric" src="g8bt4" pkg="cmn4p8n2" fileName="ButtonRadio.xml" xy="348,404" size="860,28" group="n221_g8bt7">
       <gearLook controller="cEdit" pages="1" values="1,0,1,0" default="1,0,0,1"/>
       <Button title="数值" controller="cType" page="1"/>
     </component>
     <text id="n115_g8bt7" name="mTypeNumericDesc" xy="376,436" size="820,22" group="n221_g8bt7" fontSize="13" color="#ffb7b2a8" autoSize="none" singleLine="true" text="一个直接算出来的数。例如攻击、移动速度。效果改的就是这个结果。"/>
-    <component id="n116_g8bt7" name="mTypeMarker" src="g8bt4" fileName="ButtonRadio.xml" xy="348,472" size="860,28" group="n221_g8bt7">
+    <component id="n116_g8bt7" name="mTypeMarker" src="g8bt4" pkg="cmn4p8n2" fileName="ButtonRadio.xml" xy="348,472" size="860,28" group="n221_g8bt7">
       <gearLook controller="cEdit" pages="1" values="1,0,1,0" default="1,0,0,1"/>
       <Button title="标记" controller="cType" page="2"/>
     </component>
     <text id="n117_g8bt7" name="mTypeMarkerDesc" xy="376,504" size="820,36" group="n221_g8bt7" fontSize="13" color="#ffb7b2a8" autoSize="height" text="一个会被整段换掉的状态。例如眩晕、无敌。效果只能覆盖它，不能做加减或百分比。"/>
     <graph id="n312_g8bt7" name="cardScale" xy="332,580" size="1252,140" group="n252_g8bt7" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n118_g8bt7" name="mConstraint" xy="348,596" size="120,24" group="n252_g8bt7" fontSize="16" color="#ffe8e6e3" autoSize="none" bold="true" singleLine="true" text="约束"/>
-    <component id="n119_g8bt7" name="mScale" src="g8bt6" fileName="ButtonToggle.xml" xy="348,636" group="n252_g8bt7">
+    <component id="n119_g8bt7" name="mScale" src="g8bt6" pkg="cmn4p8n2" fileName="ButtonToggle.xml" xy="348,636" group="n252_g8bt7">
       <gearLook controller="cEdit" pages="1" values="1,0,1,0" default="1,0,0,1"/>
       <Button checked="true"/>
     </component>
@@ -98,7 +98,7 @@
     </group>
     <graph id="n313_g8bt7" name="cardNonNeg" xy="332,580" size="1252,140" group="n253_g8bt7" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n122_g8bt7" name="mConstraint2" xy="348,596" size="120,24" group="n253_g8bt7" fontSize="16" color="#ffe8e6e3" autoSize="none" bold="true" singleLine="true" text="约束"/>
-    <component id="n123_g8bt7" name="mNonNeg" src="g8bt6" fileName="ButtonToggle.xml" xy="348,636" group="n253_g8bt7">
+    <component id="n123_g8bt7" name="mNonNeg" src="g8bt6" pkg="cmn4p8n2" fileName="ButtonToggle.xml" xy="348,636" group="n253_g8bt7">
       <gearLook controller="cEdit" pages="1" values="1,0,1,0" default="1,0,0,1"/>
       <Button checked="true"/>
     </component>

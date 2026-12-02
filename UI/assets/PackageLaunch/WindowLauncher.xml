@@ -9,10 +9,10 @@
     </graph>
     <text id="n2_lpw01" name="brand" xy="69,241" size="420,54" fontSize="40" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="游戏内容编辑器"/>
     <text id="n3_lpw01" name="brandDesc" xy="69,321" size="420,276" fontSize="16" color="#b7b2a8" autoSize="none" text="一站式游戏内容编辑中心&#xA;&#xA;·面向游戏开发者或UGC创作者&#xA;&#xA;·资源管理&#xA;&#xA;·技能编辑&#xA;&#xA;·单位编辑&#xA;&#xA;·多语言编辑"/>
-    <component id="n4_lpw01" name="btnNew" src="lpb01" fileName="ButtonPrimary.xml" xy="584,48" size="140,40">
+    <component id="n4_lpw01" name="btnNew" src="g8bt3" pkg="cmn4p8n2" fileName="ButtonPrimary.xml" xy="584,48" size="140,40">
       <Button title="新建项目"/>
     </component>
-    <component id="n5_lpw01" name="btnOpen" src="lpb02" fileName="ButtonSecondary.xml" xy="740,48" size="140,40">
+    <component id="n5_lpw01" name="btnOpen" src="g8bt5" pkg="cmn4p8n2" fileName="ButtonSecondary.xml" xy="740,48" size="140,40">
       <Button title="打开项目"/>
     </component>
     <graph id="n8_lpw01" name="cardRecent" xy="568,108" size="968,256" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>

@@ -45,6 +45,12 @@ namespace UILogic
             _otherList.onClickItem.Add(OnClickOther);
             ((GButton)_view.GetChild("btnAdd")).onClick.Set(AddBuff);
             ((GButton)_view.GetChild("btnDelete")).onClick.Set(DeleteBuff);
+            var copy = _view.GetChild("btnCopy") as GButton;
+            if (copy != null)
+            {
+                copy.onClick.Set(CopyBuff);
+            }
+
             ((GButton)_view.GetChild("btnEdit")).onClick.Set(EditBuff);
             DeleteGesture.Bind(this, DeleteBuff);
             Reload();
@@ -323,6 +329,26 @@ namespace UILogic
             ClearSelection();
         }
 
+        void CopyBuff()
+        {
+            var row = FindShown();
+            if (row == null || row.Buff == null || !ProjectSession.IsOpen || ProjectSession.OwnModule == null)
+            {
+                return;
+            }
+
+            var copy = row.Buff.Clone();
+            copy.Id = BuffId.Combine(ProjectSession.AuthorId, NextLocalId()).Value;
+            BuffRules.Normalize(copy);
+            ProjectSession.OwnModule.Buffs.Add(copy);
+            ProjectSession.Save();
+            _selectedId = copy.Id;
+            _selectedOwned = true;
+            _hasSelection = true;
+            Reload();
+            OpenEditor(copy.Id);
+        }
+
         void EditBuff()
         {
             var row = FindShown();
@@ -341,6 +367,11 @@ namespace UILogic
             _selectedOwned = true;
             _hasSelection = true;
             Reload();
+            OpenEditor(buff.Id);
+        }
+
+        void OpenEditor(ulong id)
+        {
             if (!PanelLayer.Published("PackageSpell", "PanelBuff"))
             {
                 UnityEngine.Debug.LogWarning("PackageSpell 里还没有 PanelBuff，先在 FairyGUI 发布技能包。");
@@ -350,7 +381,7 @@ namespace UILogic
             FGUIPanelManager.Instance.ShowPanel<PanelBuff>(
                 "PackageSpell",
                 "PanelBuff",
-                new object[] { buff.Id },
+                new object[] { id },
                 ShowTypeEnum.HideCurrent);
         }
 
@@ -384,15 +415,20 @@ namespace UILogic
         {
             var author = ProjectSession.AuthorId;
             var floor = author == 0 ? LibraryBuff.ReservedLocalIdCount : 1u;
-            var highest = floor - 1;
+            var used = new HashSet<uint>();
             Note(ProjectSession.OwnModule);
             for (var i = 0; i < ProjectSession.Sources.Count; i++)
             {
                 Note(ProjectSession.Sources[i].Module);
             }
 
-            var next = highest + 1;
-            return next < floor ? floor : next;
+            var candidate = floor;
+            while (used.Contains(candidate) && candidate < uint.MaxValue)
+            {
+                candidate++;
+            }
+
+            return candidate;
 
             void Note(SpellModuleData module)
             {
@@ -409,9 +445,9 @@ namespace UILogic
                     }
 
                     var id = new BuffId(module.Buffs[i].Id);
-                    if (id.AuthorId == author && id.LocalId > highest)
+                    if (id.AuthorId == author)
                     {
-                        highest = id.LocalId;
+                        used.Add(id.LocalId);
                     }
                 }
             }

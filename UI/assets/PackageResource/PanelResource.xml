@@ -14,7 +14,7 @@
     <graph id="n2_mnr01" name="split" xy="480,0" size="1,900" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="height-height"/>
     </graph>
-    <component id="n3_mnr01" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="16,16" size="88,36">
+    <component id="n3_mnr01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>
     <text id="n4_mnr01" name="title" xy="112,20" size="200,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="资源"/>
@@ -32,10 +32,10 @@
       <gearDisplay controller="cMessage" pages="1,2"/>
       <gearColor controller="cMessage" pages="2" values="#ffe06a6a" default="#ff8d887e"/>
     </text>
-    <component id="n9_mnr01" name="btnImport" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="16,852" size="220,36">
+    <component id="n9_mnr01" name="btnImport" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="16,852" size="220,36">
       <Button title="导入"/>
     </component>
-    <component id="n10_mnr01" name="btnDelete" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="244,852" size="220,36">
+    <component id="n10_mnr01" name="btnDelete" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="244,852" size="220,36">
       <gearLook controller="cOwn" pages="1" values="1,0,1,0" default="1,0,0,1"/>
       <Button title="删除"/>
     </component>
@@ -59,7 +59,7 @@
     </text>
     <graph id="n51_mnr01" name="folderBg" xy="668,192" size="640,36" group="n30_mnr01" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <text id="n21_mnr01" name="inputFolder" xy="680,192" size="616,36" group="n30_mnr01" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="heroes" singleLine="true" input="true" prompt="heroes/player"/>
-    <component id="n22_mnr01" name="btnMove" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="1320,192" size="120,36" group="n30_mnr01">
+    <component id="n22_mnr01" name="btnMove" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1320,192" size="120,36" group="n30_mnr01">
       <Button title="移动"/>
     </component>
     <text id="n23_mnr01" name="folderHint" xy="668,232" size="860,22" group="n30_mnr01" fontSize="12" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="用 / 分成多层，例如 heroes/player。留空就放在该类型的根目录下。"/>

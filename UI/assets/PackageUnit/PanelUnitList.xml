@@ -12,7 +12,7 @@
     <graph id="n2_mnu01" name="split" xy="480,0" size="1,900" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="height-height"/>
     </graph>
-    <component id="n3_mnu01" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="16,16" size="88,36">
+    <component id="n3_mnu01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>
     <text id="n4_mnu01" name="title" xy="112,20" size="200,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="单位"/>
@@ -23,14 +23,14 @@
         <property target="meta" propertyId="0" value="属性 2  ·  技能 1"/>
       </item>
     </list>
-    <component id="n8_mnu01" name="btnAdd" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="16,848" size="144,36">
+    <component id="n8_mnu01" name="btnAdd" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="16,848" size="144,36">
       <Button title="新增"/>
     </component>
-    <component id="n9_mnu01" name="btnDelete" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="168,848" size="144,36">
+    <component id="n9_mnu01" name="btnDelete" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="168,848" size="144,36">
       <gearLook controller="cDetail" pages="0" values="1,0,1,0" default="1,0,0,1"/>
       <Button title="删除"/>
     </component>
-    <component id="n10_mnu01" name="btnCopy" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="320,848" size="144,36">
+    <component id="n10_mnu01" name="btnCopy" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="320,848" size="144,36">
       <gearLook controller="cDetail" pages="0" values="1,0,1,0" default="1,0,0,1"/>
       <Button title="复制"/>
     </component>
@@ -44,7 +44,7 @@
     <graph id="n54_mnu01" name="cardPassive" xy="496,496" size="1088,120" group="n40_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n55_mnu01" name="cardSpine" xy="496,624" size="1088,252" group="n30_mnu01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n12_mnu01" name="basicTitle" xy="512,28" size="140,32" group="n40_mnu01" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="基础信息"/>
-    <component id="n13_mnu01" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="660,26" size="120,36" group="n40_mnu01">
+    <component id="n13_mnu01" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="660,26" size="120,36" group="n40_mnu01">
       <Button title="编辑"/>
     </component>
     <text id="n14_mnu01" name="labelId" xy="512,76" size="140,28" group="n40_mnu01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标识"/>
@@ -63,7 +63,7 @@
     <text id="n26_mnu01" name="previewLabel" xy="512,660" size="120,22" group="n30_mnu01" fontSize="13" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="预览"/>
     <graph id="n27_mnu01" name="preview" xy="512,688" size="1056,176" group="n30_mnu01" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <component id="n43_mnu01" name="spinePreview" src="spn17" fileName="SpinePreview.xml" pkg="res4p8n2" xy="512,688" size="1056,176" group="n30_mnu01" visible="false"/>
-    <component id="n42_mnu01" name="btnOpenResource" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="1432,700" size="120,32" group="n30_mnu01">
+    <component id="n42_mnu01" name="btnOpenResource" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1432,700" size="120,32" group="n30_mnu01">
       <Button title="打开资源"/>
     </component>
     <group id="n30_mnu01" name="spineInfo" xy="512,628" size="1056,236" group="n40_mnu01" advanced="true">

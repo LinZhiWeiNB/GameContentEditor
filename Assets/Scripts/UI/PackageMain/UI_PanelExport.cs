@@ -52,7 +52,7 @@ namespace PackageMain
         }
 
         public GGraph m_bg;
-        public PackageLaunch.UI_ButtonGhost m_btnBack;
+        public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
         public GTextField m_version;
         public GTextField m_error;
@@ -60,7 +60,7 @@ namespace PackageMain
         public GTextField m_labelLocation;
         public GGraph m_bgLocation;
         public GTextInput m_inputLocation;
-        public PackageAtrribute.UI_ButtonSecondary m_btnLocation;
+        public PackageCommon.UI_ButtonSecondary m_btnLocation;
         public GTextField m_labelModDir;
         public GGraph m_bgModDir;
         public GTextInput m_inputModDir;
@@ -76,7 +76,7 @@ namespace PackageMain
         public GGraph m_bgDir;
         public GTextInput m_inputDir;
         public GGroup m_modFields;
-        public PackageAtrribute.UI_ButtonPrimary m_btnExport;
+        public PackageCommon.UI_ButtonPrimary m_btnExport;
         public const string URL = "ui://mov3ykknmne01";
 
         public static UI_PanelExport CreateInstance()
@@ -91,7 +91,7 @@ namespace PackageMain
             m_cRole = GetControllerAt(0);
             m_cResult = GetControllerAt(1);
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
+            m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
             m_version = (GTextField)GetChildAt(3);
             m_error = (GTextField)GetChildAt(4);
@@ -99,7 +99,7 @@ namespace PackageMain
             m_labelLocation = (GTextField)GetChildAt(6);
             m_bgLocation = (GGraph)GetChildAt(7);
             m_inputLocation = (GTextInput)GetChildAt(8);
-            m_btnLocation = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(9);
+            m_btnLocation = (PackageCommon.UI_ButtonSecondary)GetChildAt(9);
             m_labelModDir = (GTextField)GetChildAt(10);
             m_bgModDir = (GGraph)GetChildAt(11);
             m_inputModDir = (GTextInput)GetChildAt(12);
@@ -115,7 +115,7 @@ namespace PackageMain
             m_bgDir = (GGraph)GetChildAt(22);
             m_inputDir = (GTextInput)GetChildAt(23);
             m_modFields = (GGroup)GetChildAt(24);
-            m_btnExport = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(25);
+            m_btnExport = (PackageCommon.UI_ButtonPrimary)GetChildAt(25);
         }
     }
 }

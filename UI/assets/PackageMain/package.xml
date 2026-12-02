@@ -9,6 +9,7 @@
     <component id="mnp01" name="PanelProjectSettings.xml" path="/" exported="true"/>
     <component id="plg01" name="PanelPlugins.xml" path="/" exported="true"/>
     <component id="plg02" name="ItemPlugin.xml" path="/" exported="true"/>
+    <component id="bfx01" name="PanelBuffEffects.xml" path="/" exported="true"/>
   </resources>
   <publish name="" genCode="true"/>
 </packageDescription>

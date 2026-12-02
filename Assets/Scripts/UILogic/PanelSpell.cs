@@ -5,6 +5,7 @@ using System.Text;
 using FairyGUI;
 using Google.Protobuf;
 using PackageAtrribute;
+using PackageCommon;
 using PackageSpell;
 using RebornFrame.GameData;
 using RebornFrame.Spell;
@@ -268,6 +269,7 @@ namespace UILogic
             DeleteGesture.Bind(this, OnDeletePressed);
             if (!_entered || !SkillSelected()) return;
             ApplyInspector();
+            RunPreviewSim();
         }
 
         public override void OnClose()
@@ -1532,7 +1534,7 @@ namespace UILogic
                     match.value = key.Match >= 1 && key.Match <= 4 ? key.Match.ToString() : "3";
                 RenderTagRows();
                 RenderLineRows(ListOf(SkillRoot(), "conditions"), null);
-                RenderLineRows(ListOf(SkillRoot(), "buffs"), key.Buffs);
+                RenderBuffRows();
             }
             else if (track.Kind == TrackKind.Spine)
             {
@@ -2447,7 +2449,7 @@ namespace UILogic
                 addCondition.onClick.Set(() => PanelBlank.Show("添加条件", "条件功能还没定。"));
             var addBuff = Btn(SkillRoot(), "btnAddBuff");
             if (addBuff != null)
-                addBuff.onClick.Set(() => PanelBlank.Show("添加 Buff", "Buff 选择还没定。"));
+                addBuff.onClick.Set(OpenBuffPick);
         }
 
         bool SkillSelected()
@@ -2497,6 +2499,113 @@ namespace UILogic
                 }
             };
             list.numItems = tags.Count;
+        }
+
+        void RenderBuffRows()
+        {
+            var list = ListOf(SkillRoot(), "buffs");
+            if (list == null || !SkillSelected()) return;
+            list.defaultItem = UI_ItemSpellTag.URL;
+            var buffs = Current().Buffs;
+            list.itemRenderer = (index, obj) =>
+            {
+                var row = (UI_ItemSpellTag)obj;
+                var id = buffs[index];
+                var captured = index;
+                row.SetSize(list.width, 72f);
+                row.m_title.singleLine = false;
+                row.m_title.SetXY(0f, 0f);
+                row.m_title.SetSize(list.width, 40f);
+                row.m_title.text = BuffLabel(id);
+                row.m_btnEdit.SetXY(list.width - 112f, 44f);
+                row.m_btnEdit.onClick.Set(() => EditBuff(id));
+                row.m_btnRemove.SetXY(list.width - 56f, 44f);
+                row.m_btnRemove.onClick.Set(() => RemoveBuff(captured));
+            };
+            list.numItems = buffs.Count;
+        }
+
+        void OpenBuffPick()
+        {
+            if (!SkillSelected()) return;
+            PanelLayer.Dismiss<PanelBlank>();
+            var keys = new List<string>();
+            var titles = new List<string>();
+            var seen = new HashSet<ulong>();
+            AddBuffChoices(ProjectSession.OwnModule, null, seen, keys, titles);
+            for (var i = 0; i < ProjectSession.Sources.Count; i++)
+            {
+                var source = ProjectSession.Sources[i];
+                AddBuffChoices(source.Module, ProjectSession.KindLabel(source), seen, keys, titles);
+            }
+
+            PanelUnitPick.Show("选择 Buff", keys, titles, UseBuff);
+        }
+
+        static void AddBuffChoices(
+            SpellModuleData module,
+            string source,
+            HashSet<ulong> seen,
+            List<string> keys,
+            List<string> titles)
+        {
+            if (module == null) return;
+            for (var i = 0; i < module.Buffs.Count; i++)
+            {
+                var buff = module.Buffs[i];
+                if (buff == null || buff.Id == 0 || !seen.Add(buff.Id)) continue;
+                var title = new BuffId(buff.Id) + " · " + BuffRules.Policy(buff.DurationPolicy);
+                if (!string.IsNullOrEmpty(source))
+                    title += " · " + source;
+                keys.Add(buff.Id.ToString());
+                titles.Add(title);
+            }
+        }
+
+        void UseBuff(string key)
+        {
+            if (!SkillSelected() || !ulong.TryParse(key, out var id) || id == 0) return;
+            var buffs = Current().Buffs;
+            if (buffs.Contains(id)) return;
+            buffs.Add(id);
+            ApplyInspector();
+            RecordLogic();
+        }
+
+        void EditBuff(ulong id)
+        {
+            if (id == 0 || !ProjectSession.IsOpen) return;
+            var buff = ProjectSession.EnsureOwnBuff(id);
+            if (buff == null) return;
+            if (!PanelLayer.Published("PackageSpell", "PanelBuff"))
+            {
+                Debug.LogWarning("PackageSpell 里还没有 PanelBuff，先在 FairyGUI 发布技能包。");
+                return;
+            }
+
+            CloseDialogs();
+            RecordLogic();
+            FGUIPanelManager.Instance.ShowPanel<PanelBuff>(
+                "PackageSpell",
+                "PanelBuff",
+                new object[] { buff.Id },
+                ShowTypeEnum.HideCurrent);
+        }
+
+        static string BuffLabel(ulong id)
+        {
+            var buff = ProjectSession.FindBuff(ProjectSession.OwnModule, id);
+            if (buff == null)
+            {
+                for (var i = 0; i < ProjectSession.Sources.Count; i++)
+                {
+                    buff = ProjectSession.FindBuff(ProjectSession.Sources[i].Module, id);
+                    if (buff != null) break;
+                }
+            }
+
+            if (buff == null) return FormatId(id);
+            return new BuffId(buff.Id) + " · " + BuffRules.Policy(buff.DurationPolicy);
         }
 
         void RenderLineRows(GList list, List<ulong> ids)
@@ -2592,6 +2701,7 @@ namespace UILogic
         void CloseDialogs()
         {
             PanelLayer.Dismiss<PanelTagPick>();
+            PanelLayer.Dismiss<PanelUnitPick>();
             PanelLayer.Dismiss<PanelBlank>();
         }
 
@@ -3014,7 +3124,7 @@ namespace UILogic
             var frame = Mathf.FloorToInt(PreviewTime() * LogicRate() + 0.0001f);
             if (frame < 0) frame = 0;
             if (frame >= _samples.Count) frame = _samples.Count - 1;
-            SpellPreviewStage.ApplyFrame(_samples[frame]);
+            SpellPreviewStage.ApplyFrame(_samples[frame], frame > 0 ? _samples[frame - 1] : null);
             var actor = SpellPreviewStage.Selected;
             if (actor != null && _cInspect != null
                 && _cInspect.selectedIndex != InspectSkill

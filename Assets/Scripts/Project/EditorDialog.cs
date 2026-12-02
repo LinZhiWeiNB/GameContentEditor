@@ -45,6 +45,15 @@ namespace GameContentEditor
 #endif
         }
 
+        public static string OpenEffectAssembly(string title)
+        {
+#if UNITY_EDITOR
+            return UnityEditor.EditorUtility.OpenFilePanel(title, "", "dll");
+#else
+            return "";
+#endif
+        }
+
         public static string OpenAudioFile(string title)
         {
 #if UNITY_EDITOR

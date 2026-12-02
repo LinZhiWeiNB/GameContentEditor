@@ -10,14 +10,14 @@ namespace PackageMain
         public const string PackageName = "PackageMain";
         public const string ResName = "PanelPlugins";
         public GGraph m_bg;
-        public PackageLaunch.UI_ButtonGhost m_btnBack;
+        public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
         public GTextField m_message;
         public GGraph m_cardList;
         public GList m_list;
         public GTextField m_hint;
-        public PackageAtrribute.UI_ButtonPrimary m_btnImport;
-        public PackageAtrribute.UI_ButtonSecondary m_btnDelete;
+        public PackageCommon.UI_ButtonPrimary m_btnImport;
+        public PackageCommon.UI_ButtonSecondary m_btnDelete;
         public const string URL = "ui://mov3ykknplg01";
 
         public static UI_PanelPlugins CreateInstance()
@@ -30,14 +30,14 @@ namespace PackageMain
             base.ConstructFromXML(xml);
 
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
+            m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
             m_message = (GTextField)GetChildAt(3);
             m_cardList = (GGraph)GetChildAt(4);
             m_list = (GList)GetChildAt(5);
             m_hint = (GTextField)GetChildAt(6);
-            m_btnImport = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(7);
-            m_btnDelete = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(8);
+            m_btnImport = (PackageCommon.UI_ButtonPrimary)GetChildAt(7);
+            m_btnDelete = (PackageCommon.UI_ButtonSecondary)GetChildAt(8);
         }
     }
 }

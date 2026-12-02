@@ -20,17 +20,17 @@ namespace UILogic
                 return false;
             }
 
-            var changed = false;
+            var changed = RepairFixedValues(buff);
             switch ((BuffDurationPolicy)buff.DurationPolicy)
             {
                 case BuffDurationPolicy.Instant:
-                    changed = ForceInstant(buff);
+                    changed |= ForceInstant(buff);
                     break;
                 case BuffDurationPolicy.Duration:
-                    changed = EnsureDuration(buff);
+                    changed |= EnsureDuration(buff);
                     break;
                 default:
-                    changed = ClampStacks(buff, 1);
+                    changed |= ClampStacks(buff, 1);
                     break;
             }
 
@@ -49,6 +49,36 @@ namespace UILogic
             if (buff.DurationSteps != 0)
             {
                 buff.DurationSteps = 0;
+                changed = true;
+            }
+
+            if (buff.Identity == 0)
+            {
+                buff.Identity = (int)BuffStackIdentity.PerTarget;
+                changed = true;
+            }
+
+            if (buff.Overflow == 0)
+            {
+                buff.Overflow = (int)BuffStackOverflow.Reject;
+                changed = true;
+            }
+
+            if (buff.DurationMode == 0)
+            {
+                buff.DurationMode = (int)BuffDurationMode.Shared;
+                changed = true;
+            }
+
+            if (buff.RefreshPolicy == 0)
+            {
+                buff.RefreshPolicy = (int)BuffRefreshPolicy.KeepRemain;
+                changed = true;
+            }
+
+            if (buff.PeriodReset == 0)
+            {
+                buff.PeriodReset = (int)BuffPeriodResetPolicy.Keep;
                 changed = true;
             }
 
@@ -316,6 +346,12 @@ namespace UILogic
                 return "移除标签";
             }
 
+            var imported = BuffEffectLibrary.Find(effect.EffectId);
+            if (imported != null)
+            {
+                return imported.Label;
+            }
+
             return "自定义 " + id;
         }
 
@@ -332,13 +368,19 @@ namespace UILogic
                 if (id == LibraryBuff.AddModifierEffect)
                 {
                     var message = AddModifierBuffEffectConfig.Parser.ParseFrom(effect.Parameters);
-                    return Attribute(message.Attribute) + " · " + Channel(message.Channel) + " · " + FormatBits(message.ValueBits, Fractional(message.Attribute, message.Channel));
+                    return Attribute(message.Attribute) + " · " + Channel(message.Channel) + " · "
+                        + (string.IsNullOrEmpty(message.Formula)
+                            ? FormatBits(message.ValueBits, Fractional(message.Channel))
+                            : message.Formula);
                 }
 
                 if (id == LibraryBuff.RequestCurrentValueEffect)
                 {
                     var message = RequestCurrentValueBuffEffectConfig.Parser.ParseFrom(effect.Parameters);
-                    return Attribute(message.Attribute) + " · " + FormatBits(message.DeltaBits, Fractional(message.Attribute, -1));
+                    return Attribute(message.Attribute) + " · "
+                        + (string.IsNullOrEmpty(message.Formula)
+                            ? FormatBits(message.DeltaBits, false)
+                            : message.Formula);
                 }
 
                 if (id == LibraryBuff.GrantTagEffect)
@@ -414,31 +456,20 @@ namespace UILogic
             return true;
         }
 
-        public static bool Fractional(ulong attribute, int channel)
+        public static bool Fractional(int channel)
         {
-            if (channel == (int)AttributeModifierChannel.BasePercent
-                || channel == (int)AttributeModifierChannel.ExtraPercent)
-            {
-                return true;
-            }
-
-            return KindOf(attribute) == AttributeValueKind.Fixed64;
+            return channel == (int)AttributeModifierChannel.BasePercent
+                || channel == (int)AttributeModifierChannel.ExtraPercent;
         }
 
         public static string ValueHint(ulong attribute, int channel)
         {
-            if (channel == (int)AttributeModifierChannel.BasePercent
-                || channel == (int)AttributeModifierChannel.ExtraPercent)
+            if (Fractional(channel))
             {
                 return "小数。0.25 表示增加 25%。";
             }
 
             var kind = KindOf(attribute);
-            if (kind == AttributeValueKind.Fixed64)
-            {
-                return "定点小数。";
-            }
-
             if (kind == AttributeValueKind.Bool)
             {
                 return "0 或 1。";
@@ -559,6 +590,120 @@ namespace UILogic
             }
 
             buff.MaxStacks = next;
+            return true;
+        }
+
+        public static bool RepairFixedValues(BuffDefinitionConfig buff)
+        {
+            return buff != null && UnscaleFixedValues(buff);
+        }
+
+        static bool UnscaleFixedValues(BuffDefinitionConfig buff)
+        {
+            var changed = Unscale(buff.CreateEffects);
+            changed |= Unscale(buff.UpdateEffects);
+            changed |= Unscale(buff.RemoveEffects);
+            for (var i = 0; i < buff.PeriodicTriggers.Count; i++)
+            {
+                var trigger = buff.PeriodicTriggers[i];
+                if (trigger != null)
+                {
+                    changed |= Unscale(trigger.Effects);
+                }
+            }
+
+            for (var i = 0; i < buff.SignalTriggers.Count; i++)
+            {
+                var trigger = buff.SignalTriggers[i];
+                if (trigger != null)
+                {
+                    changed |= Unscale(trigger.Effects);
+                }
+            }
+
+            return changed;
+
+            static bool Unscale(RepeatedField<BuffEffectConfig> effects)
+            {
+                if (effects == null)
+                {
+                    return false;
+                }
+
+                var changed = false;
+                for (var i = 0; i < effects.Count; i++)
+                {
+                    changed |= UnscaleOne(effects[i]);
+                }
+
+                return changed;
+            }
+        }
+
+        static bool UnscaleOne(BuffEffectConfig effect)
+        {
+            if (effect == null || effect.Parameters == null || effect.Parameters.IsEmpty)
+            {
+                return false;
+            }
+
+            var id = new BuffEffectId(effect.EffectId);
+            try
+            {
+                if (id == LibraryBuff.AddModifierEffect)
+                {
+                    var message = AddModifierBuffEffectConfig.Parser.ParseFrom(effect.Parameters);
+                    if (Fractional(message.Channel) || KindOf(message.Attribute) != AttributeValueKind.Fixed64)
+                    {
+                        return false;
+                    }
+
+                    if (!TryUnscale(message.ValueBits, out var bits))
+                    {
+                        return false;
+                    }
+
+                    message.ValueBits = bits;
+                    effect.Parameters = ByteString.CopyFrom(message.ToByteArray());
+                    return true;
+                }
+
+                if (id == LibraryBuff.RequestCurrentValueEffect)
+                {
+                    var message = RequestCurrentValueBuffEffectConfig.Parser.ParseFrom(effect.Parameters);
+                    if (KindOf(message.Attribute) != AttributeValueKind.Fixed64)
+                    {
+                        return false;
+                    }
+
+                    if (!TryUnscale(message.DeltaBits, out var bits))
+                    {
+                        return false;
+                    }
+
+                    message.DeltaBits = bits;
+                    effect.Parameters = ByteString.CopyFrom(message.ToByteArray());
+                    return true;
+                }
+            }
+            catch (InvalidProtocolBufferException)
+            {
+                return false;
+            }
+
+            return false;
+        }
+
+        static bool TryUnscale(long bits, out long human)
+        {
+            const long scale = 4294967296L;
+            human = bits;
+            if (bits == 0 || bits % scale != 0)
+            {
+                return false;
+            }
+
+            human = bits / scale;
             return true;
         }
 

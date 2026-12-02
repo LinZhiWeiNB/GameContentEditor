@@ -9,6 +9,25 @@ namespace PackageSpell
     {
         public const string PackageName = "PackageSpell";
         public const string ResName = "ComBuffPolicy";
+        public Controller m_cInstant;
+
+        public enum EcInstant
+        {
+            /// <summary>
+            /// null
+            /// <summary>
+            否 = 0,
+            /// <summary>
+            /// null
+            /// <summary>
+            是 = 1,
+        }
+
+        public EcInstant GetSelectedIndexEcInstant()
+        {
+            return (EcInstant)m_cInstant.selectedIndex;
+        }
+
         public GGraph m_cardStack;
         public GGraph m_cardTiming;
         public GGraph m_cardNote;
@@ -27,6 +46,7 @@ namespace PackageSpell
         public PackageResource.UI_ComboValue m_comboRefresh;
         public GTextField m_labelPeriod;
         public PackageResource.UI_ComboValue m_comboPeriod;
+        public GGroup m_held;
         public GTextField m_note;
         public const string URL = "ui://skl4p8n2cbf01";
 
@@ -39,6 +59,7 @@ namespace PackageSpell
         {
             base.ConstructFromXML(xml);
 
+            m_cInstant = GetControllerAt(0);
             m_cardStack = (GGraph)GetChildAt(0);
             m_cardTiming = (GGraph)GetChildAt(1);
             m_cardNote = (GGraph)GetChildAt(2);
@@ -57,7 +78,8 @@ namespace PackageSpell
             m_comboRefresh = (PackageResource.UI_ComboValue)GetChildAt(15);
             m_labelPeriod = (GTextField)GetChildAt(16);
             m_comboPeriod = (PackageResource.UI_ComboValue)GetChildAt(17);
-            m_note = (GTextField)GetChildAt(18);
+            m_held = (GGroup)GetChildAt(18);
+            m_note = (GTextField)GetChildAt(19);
         }
     }
 }

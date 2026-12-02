@@ -10,11 +10,11 @@ namespace PackageLaunch
         public const string PackageName = "PackageLaunch";
         public const string ResName = "WindowOpenProject";
         public GGraph m_bg;
-        public UI_ButtonGhost m_btnBack;
+        public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
         public GGraph m_card;
         public GTextField m_lede;
-        public UI_ButtonPrimary m_btnPick;
+        public PackageCommon.UI_ButtonPrimary m_btnPick;
         public const string URL = "ui://mskevjh6lpw03";
 
         public static UI_WindowOpenProject CreateInstance()
@@ -27,11 +27,11 @@ namespace PackageLaunch
             base.ConstructFromXML(xml);
 
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (UI_ButtonGhost)GetChildAt(1);
+            m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
             m_card = (GGraph)GetChildAt(3);
             m_lede = (GTextField)GetChildAt(4);
-            m_btnPick = (UI_ButtonPrimary)GetChildAt(5);
+            m_btnPick = (PackageCommon.UI_ButtonPrimary)GetChildAt(5);
         }
     }
 }

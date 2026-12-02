@@ -14,7 +14,7 @@ namespace PackageResource
         public GTextField m_title;
         public GTextField m_hint;
         public GList m_choices;
-        public PackageAtrribute.UI_ButtonSecondary m_btnCancel;
+        public PackageCommon.UI_ButtonSecondary m_btnCancel;
         public const string URL = "ui://res4p8n2rlst1";
 
         public static UI_PanelPickList CreateInstance()
@@ -31,7 +31,7 @@ namespace PackageResource
             m_title = (GTextField)GetChildAt(2);
             m_hint = (GTextField)GetChildAt(3);
             m_choices = (GList)GetChildAt(4);
-            m_btnCancel = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(5);
+            m_btnCancel = (PackageCommon.UI_ButtonSecondary)GetChildAt(5);
         }
     }
 }

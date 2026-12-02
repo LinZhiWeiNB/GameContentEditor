@@ -13,7 +13,7 @@ namespace PackageSpell
         public GGraph m_card;
         public GTextField m_title;
         public GTextField m_hint;
-        public PackageAtrribute.UI_ButtonGhost m_btnCancel;
+        public PackageCommon.UI_ButtonGhost m_btnCancel;
         public const string URL = "ui://skl4p8n2pblk1";
 
         public static UI_PanelBlank CreateInstance()
@@ -29,7 +29,7 @@ namespace PackageSpell
             m_card = (GGraph)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
             m_hint = (GTextField)GetChildAt(3);
-            m_btnCancel = (PackageAtrribute.UI_ButtonGhost)GetChildAt(4);
+            m_btnCancel = (PackageCommon.UI_ButtonGhost)GetChildAt(4);
         }
     }
 }

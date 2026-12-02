@@ -1152,7 +1152,7 @@ namespace GameContentEditor
                 return true;
             }
 
-            var folders = new[] { SpineFolder, AnimationFolder, ParticlesFolder, AudioFolder, PluginsFolder };
+            var folders = new[] { SpineFolder, AnimationFolder, ParticlesFolder, AudioFolder, BuffEffectLibrary.Folder, PluginsFolder };
             var referencesFrom = Path.Combine(oldDirectory, ResourceReferences.FileName);
             var referencesTo = Path.Combine(newDirectory, ResourceReferences.FileName);
             if (File.Exists(referencesFrom) && File.Exists(referencesTo))

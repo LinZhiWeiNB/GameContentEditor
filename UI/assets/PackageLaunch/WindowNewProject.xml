@@ -8,7 +8,7 @@
     <graph id="n50_lpw02" name="cardProject" xy="384,76" size="832,164" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n51_lpw02" name="cardRole" xy="384,248" size="832,204" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n52_lpw02" name="cardMod" xy="384,452" size="832,440" group="n40_lpw02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <component id="n1_lpw02" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" xy="48,24" size="88,36">
+    <component id="n1_lpw02" name="btnBack" src="g8bt1" pkg="cmn4p8n2" fileName="ButtonGhost.xml" xy="48,24" size="88,36">
       <Button title="返回"/>
     </component>
     <text id="n2_lpw02" name="title" xy="400,28" size="240,36" fontSize="22" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="新建项目"/>
@@ -18,7 +18,7 @@
     <text id="n6_lpw02" name="labelFolder" xy="400,168" size="200,24" fontSize="14" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="项目文件夹"/>
     <graph id="n7_lpw02" name="bgFolder" xy="400,196" size="640,36" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <text id="n8_lpw02" name="inputFolder" xy="412,196" size="616,36" fontSize="15" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="/SpellProjects/Runes" input="true"/>
-    <component id="n9_lpw02" name="btnFolder" src="lpb02" fileName="ButtonSecondary.xml" xy="1052,194" size="148,40">
+    <component id="n9_lpw02" name="btnFolder" src="g8bt5" pkg="cmn4p8n2" fileName="ButtonSecondary.xml" xy="1052,194" size="148,40">
       <Button title="选择文件夹"/>
     </component>
     <text id="n11_lpw02" name="labelRole" xy="400,256" size="200,28" fontSize="16" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="身份"/>
@@ -48,13 +48,13 @@
         <property target="path" propertyId="0" value="/SpellProjects/Heroes"/>
       </item>
     </list>
-    <component id="n42_lpw02" name="btnAddSource" src="lpb02" fileName="ButtonSecondary.xml" xy="1052,643" size="148,36" group="n40_lpw02">
+    <component id="n42_lpw02" name="btnAddSource" src="g8bt5" pkg="cmn4p8n2" fileName="ButtonSecondary.xml" xy="1052,643" size="148,36" group="n40_lpw02">
       <Button title="添加数据源"/>
     </component>
     <group id="n40_lpw02" name="modFields" xy="400,453" size="800,422" advanced="true">
       <gearDisplay controller="cRole" pages="1"/>
     </group>
-    <component id="n41_lpw02" name="btnCreate" src="lpb01" fileName="ButtonPrimary.xml" xy="1040,26" size="160,40">
+    <component id="n41_lpw02" name="btnCreate" src="g8bt3" pkg="cmn4p8n2" fileName="ButtonPrimary.xml" xy="1040,26" size="160,40">
       <Button title="创建并进入"/>
     </component>
     <text id="n43_jrlk" name="folderHint" xy="601,170" size="800,22" fontSize="13" color="#ff3300" autoSize="none" singleLine="true" text=""/>

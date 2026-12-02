@@ -56,7 +56,7 @@ namespace PackageMain
         }
 
         public GGraph m_bg;
-        public PackageLaunch.UI_ButtonGhost m_btnBack;
+        public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
         public GTextField m_message;
         public GGraph m_cardProject;
@@ -69,7 +69,7 @@ namespace PackageMain
         public GTextField m_labelFolder;
         public GGraph m_bgFolder;
         public GTextField m_folder;
-        public PackageAtrribute.UI_ButtonSecondary m_btnMigrate;
+        public PackageCommon.UI_ButtonSecondary m_btnMigrate;
         public GTextField m_folderHint;
         public GTextField m_labelLogic;
         public GGraph m_bgLogic;
@@ -77,16 +77,16 @@ namespace PackageMain
         public GTextField m_logicHint;
         public GTextField m_pluginTitle;
         public GTextField m_pluginHint;
-        public PackageAtrribute.UI_ButtonCheck m_checkParticles;
-        public PackageAtrribute.UI_ButtonCheck m_checkVfx;
-        public PackageAtrribute.UI_ButtonCheck m_checkSpine;
-        public PackageAtrribute.UI_ButtonCheck m_checkAnimation;
+        public PackageCommon.UI_ButtonCheck m_checkParticles;
+        public PackageCommon.UI_ButtonCheck m_checkVfx;
+        public PackageCommon.UI_ButtonCheck m_checkSpine;
+        public PackageCommon.UI_ButtonCheck m_checkAnimation;
         public GTextField m_labelSources;
-        public PackageAtrribute.UI_ButtonSecondary m_btnAddSource;
+        public PackageCommon.UI_ButtonSecondary m_btnAddSource;
         public GTextField m_sourceHint;
         public GList m_sources;
         public GGroup m_modFields;
-        public PackageAtrribute.UI_ButtonPrimary m_btnSave;
+        public PackageCommon.UI_ButtonPrimary m_btnSave;
         public const string URL = "ui://mov3ykknmnp01";
 
         public static UI_PanelProjectSettings CreateInstance()
@@ -101,7 +101,7 @@ namespace PackageMain
             m_cRole = GetControllerAt(0);
             m_cMessage = GetControllerAt(1);
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
+            m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
             m_message = (GTextField)GetChildAt(3);
             m_cardProject = (GGraph)GetChildAt(4);
@@ -114,7 +114,7 @@ namespace PackageMain
             m_labelFolder = (GTextField)GetChildAt(11);
             m_bgFolder = (GGraph)GetChildAt(12);
             m_folder = (GTextField)GetChildAt(13);
-            m_btnMigrate = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(14);
+            m_btnMigrate = (PackageCommon.UI_ButtonSecondary)GetChildAt(14);
             m_folderHint = (GTextField)GetChildAt(15);
             m_labelLogic = (GTextField)GetChildAt(16);
             m_bgLogic = (GGraph)GetChildAt(17);
@@ -122,16 +122,16 @@ namespace PackageMain
             m_logicHint = (GTextField)GetChildAt(19);
             m_pluginTitle = (GTextField)GetChildAt(20);
             m_pluginHint = (GTextField)GetChildAt(21);
-            m_checkParticles = (PackageAtrribute.UI_ButtonCheck)GetChildAt(22);
-            m_checkVfx = (PackageAtrribute.UI_ButtonCheck)GetChildAt(23);
-            m_checkSpine = (PackageAtrribute.UI_ButtonCheck)GetChildAt(24);
-            m_checkAnimation = (PackageAtrribute.UI_ButtonCheck)GetChildAt(25);
+            m_checkParticles = (PackageCommon.UI_ButtonCheck)GetChildAt(22);
+            m_checkVfx = (PackageCommon.UI_ButtonCheck)GetChildAt(23);
+            m_checkSpine = (PackageCommon.UI_ButtonCheck)GetChildAt(24);
+            m_checkAnimation = (PackageCommon.UI_ButtonCheck)GetChildAt(25);
             m_labelSources = (GTextField)GetChildAt(26);
-            m_btnAddSource = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(27);
+            m_btnAddSource = (PackageCommon.UI_ButtonSecondary)GetChildAt(27);
             m_sourceHint = (GTextField)GetChildAt(28);
             m_sources = (GList)GetChildAt(29);
             m_modFields = (GGroup)GetChildAt(30);
-            m_btnSave = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(31);
+            m_btnSave = (PackageCommon.UI_ButtonPrimary)GetChildAt(31);
         }
     }
 }

@@ -66,7 +66,7 @@
         "com.unity.entities": "1.5.0",
         "com.unity.burst": "1.8.29"
       },
-      "hash": "26332b66f942fce4db0634efca7266c0bed78b10"
+      "hash": "6fdbf51ad17e4fc0cb2c2983d40bde6fc37c09fa"
     },
     "com.reborn.spell.animation": {
       "version": "git@github.com:LinZhiWeiNB/RebornFrameSpellAnimation.git",

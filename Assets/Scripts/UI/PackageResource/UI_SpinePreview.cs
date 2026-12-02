@@ -10,7 +10,7 @@ namespace PackageResource
         public const string PackageName = "PackageResource";
         public const string ResName = "SpinePreview";
         public GGraph m_holder;
-        public PackageAtrribute.UI_ButtonSecondary m_btnEdit;
+        public PackageCommon.UI_ButtonSecondary m_btnEdit;
         public UI_ItemChoiceRow m_rowGroup;
         public UI_ItemChoiceRow m_rowTrigger;
         public GList m_slots;
@@ -26,7 +26,7 @@ namespace PackageResource
             base.ConstructFromXML(xml);
 
             m_holder = (GGraph)GetChildAt(0);
-            m_btnEdit = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(1);
+            m_btnEdit = (PackageCommon.UI_ButtonSecondary)GetChildAt(1);
             m_rowGroup = (UI_ItemChoiceRow)GetChildAt(2);
             m_rowTrigger = (UI_ItemChoiceRow)GetChildAt(3);
             m_slots = (GList)GetChildAt(4);

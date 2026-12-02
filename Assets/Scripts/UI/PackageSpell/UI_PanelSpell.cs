@@ -16,8 +16,8 @@ namespace PackageSpell
         public GGraph m_vSplitR;
         public GGraph m_hSplit;
         public GGraph m_previewHit;
-        public PackageAtrribute.UI_ButtonSecondary m_btnResetCamera;
-        public PackageAtrribute.UI_ButtonSecondary m_btnPreviewMode;
+        public PackageCommon.UI_ButtonSecondary m_btnResetCamera;
+        public PackageCommon.UI_ButtonSecondary m_btnPreviewMode;
         public UI_ModeToggle m_modeToggle;
         public GGraph m_previewBorder;
         public const string URL = "ui://skl4p8n2mns01";
@@ -38,8 +38,8 @@ namespace PackageSpell
             m_vSplitR = (GGraph)GetChildAt(4);
             m_hSplit = (GGraph)GetChildAt(5);
             m_previewHit = (GGraph)GetChildAt(6);
-            m_btnResetCamera = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(7);
-            m_btnPreviewMode = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(8);
+            m_btnResetCamera = (PackageCommon.UI_ButtonSecondary)GetChildAt(7);
+            m_btnPreviewMode = (PackageCommon.UI_ButtonSecondary)GetChildAt(8);
             m_modeToggle = (UI_ModeToggle)GetChildAt(9);
             m_previewBorder = (GGraph)GetChildAt(10);
         }

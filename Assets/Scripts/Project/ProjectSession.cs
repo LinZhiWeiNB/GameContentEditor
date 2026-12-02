@@ -158,6 +158,7 @@ namespace GameContentEditor
             }
 
             RecentProjects.Touch(ArchivePath, archive.Name, archive.AuthorId);
+            BuffEffectLibrary.LoadProject();
             return true;
         }
 

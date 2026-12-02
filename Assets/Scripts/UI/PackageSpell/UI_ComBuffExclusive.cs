@@ -13,8 +13,8 @@ namespace PackageSpell
         public GGraph m_cardNote;
         public GTextField m_labelGroup;
         public GTextField m_valueGroup;
-        public PackageAtrribute.UI_ButtonSecondary m_btnPick;
-        public PackageAtrribute.UI_ButtonSecondary m_btnClear;
+        public PackageCommon.UI_ButtonSecondary m_btnPick;
+        public PackageCommon.UI_ButtonSecondary m_btnClear;
         public GTextField m_labelPriority;
         public GGraph m_bgPriority;
         public GTextInput m_inputPriority;
@@ -34,8 +34,8 @@ namespace PackageSpell
             m_cardNote = (GGraph)GetChildAt(1);
             m_labelGroup = (GTextField)GetChildAt(2);
             m_valueGroup = (GTextField)GetChildAt(3);
-            m_btnPick = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(4);
-            m_btnClear = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(5);
+            m_btnPick = (PackageCommon.UI_ButtonSecondary)GetChildAt(4);
+            m_btnClear = (PackageCommon.UI_ButtonSecondary)GetChildAt(5);
             m_labelPriority = (GTextField)GetChildAt(6);
             m_bgPriority = (GGraph)GetChildAt(7);
             m_inputPriority = (GTextInput)GetChildAt(8);

@@ -19,11 +19,11 @@
     <text id="n5_rpth1" name="inputPath" xy="626,426" size="348,36" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="目录名">
       <relation target="n1_rpth1" sidePair="left-left,top-top"/>
     </text>
-    <component id="n6_rpth1" name="btnPlace" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="614,470" size="180,36">
+    <component id="n6_rpth1" name="btnPlace" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="614,470" size="180,36">
       <relation target="n1_rpth1" sidePair="left-left,top-top"/>
       <Button title="确定"/>
     </component>
-    <component id="n7_rpth1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="806,470" size="180,36">
+    <component id="n7_rpth1" name="btnCancel" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="806,470" size="180,36">
       <relation target="n1_rpth1" sidePair="left-left,top-top"/>
       <Button title="取消"/>
     </component>

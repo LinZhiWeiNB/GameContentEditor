@@ -5,10 +5,10 @@
     <graph id="n9_cbf03" name="cardNote" xy="8,240" size="1480,96" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <text id="n0_cbf03" name="labelGroup" xy="24,24" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="互斥组"/>
     <text id="n1_cbf03" name="valueGroup" xy="24,50" size="640,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="不互斥"/>
-    <component id="n2_cbf03" name="btnPick" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="24,98" size="120,36">
+    <component id="n2_cbf03" name="btnPick" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="24,98" size="120,36">
       <Button title="选择"/>
     </component>
-    <component id="n3_cbf03" name="btnClear" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="156,98" size="120,36">
+    <component id="n3_cbf03" name="btnClear" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="156,98" size="120,36">
       <Button title="清除"/>
     </component>
     <text id="n4_cbf03" name="labelPriority" xy="24,158" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="优先级"/>

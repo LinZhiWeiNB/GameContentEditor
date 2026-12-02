@@ -8,6 +8,7 @@ namespace PackageMain
     {
         public static void BindAll()
         {
+            UIObjectFactory.SetPackageItemExtension(UI_PanelBuffEffects.URL, typeof(UI_PanelBuffEffects));
             UIObjectFactory.SetPackageItemExtension(UI_ButtonModule.URL, typeof(UI_ButtonModule));
             UIObjectFactory.SetPackageItemExtension(UI_PanelExport.URL, typeof(UI_PanelExport));
             UIObjectFactory.SetPackageItemExtension(UI_ItemContent.URL, typeof(UI_ItemContent));

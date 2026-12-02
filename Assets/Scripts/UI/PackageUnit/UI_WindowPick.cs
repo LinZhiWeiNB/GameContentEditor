@@ -16,7 +16,7 @@ namespace PackageUnit
         public GTextInput m_search;
         public GList m_choices;
         public GTextField m_empty;
-        public PackageAtrribute.UI_ButtonGhost m_btnCancel;
+        public PackageCommon.UI_ButtonGhost m_btnCancel;
         public const string URL = "ui://unt4p8n2mnu06";
 
         public static UI_WindowPick CreateInstance()
@@ -35,7 +35,7 @@ namespace PackageUnit
             m_search = (GTextInput)GetChildAt(4);
             m_choices = (GList)GetChildAt(5);
             m_empty = (GTextField)GetChildAt(6);
-            m_btnCancel = (PackageAtrribute.UI_ButtonGhost)GetChildAt(7);
+            m_btnCancel = (PackageCommon.UI_ButtonGhost)GetChildAt(7);
         }
     }
 }

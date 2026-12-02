@@ -68,8 +68,8 @@ namespace PackageSpell
 
         public GGraph m_cardClip;
         public GTextField m_labelClip;
-        public PackageAtrribute.UI_ButtonRadio m_clipByName;
-        public PackageAtrribute.UI_ButtonRadio m_clipByTrigger;
+        public PackageCommon.UI_ButtonRadio m_clipByName;
+        public PackageCommon.UI_ButtonRadio m_clipByTrigger;
         public GGroup m_clipNameGroup;
         public GTextField m_labelAnim;
         public GGraph m_bgAnim;
@@ -83,13 +83,13 @@ namespace PackageSpell
         public GTextInput m_inputSpeed;
         public GGraph m_cardEnd;
         public GTextField m_labelEnd;
-        public PackageAtrribute.UI_ButtonRadio m_endPause;
-        public PackageAtrribute.UI_ButtonRadio m_endLoop;
+        public PackageCommon.UI_ButtonRadio m_endPause;
+        public PackageCommon.UI_ButtonRadio m_endLoop;
         public GGroup m_endGroup;
-        public PackageAtrribute.UI_ButtonRadio m_pauseFirst;
-        public PackageAtrribute.UI_ButtonRadio m_pauseLast;
+        public PackageCommon.UI_ButtonRadio m_pauseFirst;
+        public PackageCommon.UI_ButtonRadio m_pauseLast;
         public GGroup m_pauseAt;
-        public PackageAtrribute.UI_ButtonCheck m_pingpong;
+        public PackageCommon.UI_ButtonCheck m_pingpong;
         public PackageResource.UI_ComboValue m_comboAnim;
         public PackageResource.UI_ComboValue m_comboTrigger;
         public const string URL = "ui://skl4p8n2spin1";
@@ -108,8 +108,8 @@ namespace PackageSpell
             m_cPauseAt = GetControllerAt(2);
             m_cardClip = (GGraph)GetChildAt(0);
             m_labelClip = (GTextField)GetChildAt(1);
-            m_clipByName = (PackageAtrribute.UI_ButtonRadio)GetChildAt(2);
-            m_clipByTrigger = (PackageAtrribute.UI_ButtonRadio)GetChildAt(3);
+            m_clipByName = (PackageCommon.UI_ButtonRadio)GetChildAt(2);
+            m_clipByTrigger = (PackageCommon.UI_ButtonRadio)GetChildAt(3);
             m_clipNameGroup = (GGroup)GetChildAt(4);
             m_labelAnim = (GTextField)GetChildAt(5);
             m_bgAnim = (GGraph)GetChildAt(6);
@@ -123,13 +123,13 @@ namespace PackageSpell
             m_inputSpeed = (GTextInput)GetChildAt(14);
             m_cardEnd = (GGraph)GetChildAt(15);
             m_labelEnd = (GTextField)GetChildAt(16);
-            m_endPause = (PackageAtrribute.UI_ButtonRadio)GetChildAt(17);
-            m_endLoop = (PackageAtrribute.UI_ButtonRadio)GetChildAt(18);
+            m_endPause = (PackageCommon.UI_ButtonRadio)GetChildAt(17);
+            m_endLoop = (PackageCommon.UI_ButtonRadio)GetChildAt(18);
             m_endGroup = (GGroup)GetChildAt(19);
-            m_pauseFirst = (PackageAtrribute.UI_ButtonRadio)GetChildAt(20);
-            m_pauseLast = (PackageAtrribute.UI_ButtonRadio)GetChildAt(21);
+            m_pauseFirst = (PackageCommon.UI_ButtonRadio)GetChildAt(20);
+            m_pauseLast = (PackageCommon.UI_ButtonRadio)GetChildAt(21);
             m_pauseAt = (GGroup)GetChildAt(22);
-            m_pingpong = (PackageAtrribute.UI_ButtonCheck)GetChildAt(23);
+            m_pingpong = (PackageCommon.UI_ButtonCheck)GetChildAt(23);
             m_comboAnim = (PackageResource.UI_ComboValue)GetChildAt(24);
             m_comboTrigger = (PackageResource.UI_ComboValue)GetChildAt(25);
         }

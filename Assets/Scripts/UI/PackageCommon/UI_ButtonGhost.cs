@@ -3,14 +3,14 @@
 using FairyGUI;
 using FairyGUI.Utils;
 
-namespace PackageAtrribute
+namespace PackageCommon
 {
     public partial class UI_ButtonGhost : GButton
     {
-        public const string PackageName = "PackageAtrribute";
+        public const string PackageName = "PackageCommon";
         public const string ResName = "ButtonGhost";
         public GGraph m_bg;
-        public const string URL = "ui://m5lrgzhjg8bt1";
+        public const string URL = "ui://cmn4p8n2g8bt1";
 
         public static UI_ButtonGhost CreateInstance()
         {

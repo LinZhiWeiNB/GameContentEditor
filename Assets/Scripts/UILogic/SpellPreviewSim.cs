@@ -87,6 +87,7 @@ namespace UILogic
                 startup.AddModuleData(WithoutPresentation(own));
                 AddMissingLayout(startup, seeds);
                 startup.Start(world);
+                BuffEffectLibrary.Install(world);
 
                 var manager = world.EntityManager;
                 var castMark = 0L;

@@ -37,6 +37,14 @@ namespace PackageSpell
             /// null
             /// <summary>
             自定义 = 5,
+            /// <summary>
+            /// null
+            /// <summary>
+            项目 = 6,
+            /// <summary>
+            /// null
+            /// <summary>
+            标签 = 7,
         }
 
         public EcKind GetSelectedIndexEcKind()
@@ -61,9 +69,18 @@ namespace PackageSpell
         public GTextInput m_inputOrder;
         public GTextField m_labelTag;
         public GTextField m_valueTag;
-        public PackageAtrribute.UI_ButtonSecondary m_btnTag;
+        public PackageCommon.UI_ButtonSecondary m_btnTag;
         public GTextField m_labelCustom;
         public GTextField m_valueCustom;
+        public GTextField m_labelFormula;
+        public GGraph m_bgFormula;
+        public GTextInput m_inputFormula;
+        public UI_ButtonTip m_btnFormulaSymbols;
+        public PackageCommon.UI_ButtonSecondary m_btnFormulaAttribute;
+        public PackageCommon.UI_ButtonSecondary m_btnFormulaTag;
+        public PackageCommon.UI_ButtonSecondary m_btnFormulaElement;
+        public PackageCommon.UI_ButtonSecondary m_btnFormulaBuff;
+        public GTextField m_formulaHint;
         public const string URL = "ui://skl4p8n2cbf07";
 
         public static UI_ComBuffEffectForm CreateInstance()
@@ -93,9 +110,18 @@ namespace PackageSpell
             m_inputOrder = (GTextInput)GetChildAt(14);
             m_labelTag = (GTextField)GetChildAt(15);
             m_valueTag = (GTextField)GetChildAt(16);
-            m_btnTag = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(17);
+            m_btnTag = (PackageCommon.UI_ButtonSecondary)GetChildAt(17);
             m_labelCustom = (GTextField)GetChildAt(18);
             m_valueCustom = (GTextField)GetChildAt(19);
+            m_labelFormula = (GTextField)GetChildAt(20);
+            m_bgFormula = (GGraph)GetChildAt(21);
+            m_inputFormula = (GTextInput)GetChildAt(22);
+            m_btnFormulaSymbols = (UI_ButtonTip)GetChildAt(23);
+            m_btnFormulaAttribute = (PackageCommon.UI_ButtonSecondary)GetChildAt(24);
+            m_btnFormulaTag = (PackageCommon.UI_ButtonSecondary)GetChildAt(25);
+            m_btnFormulaElement = (PackageCommon.UI_ButtonSecondary)GetChildAt(26);
+            m_btnFormulaBuff = (PackageCommon.UI_ButtonSecondary)GetChildAt(27);
+            m_formulaHint = (GTextField)GetChildAt(28);
         }
     }
 }

@@ -34,19 +34,19 @@ namespace PackageResource
         public GGraph m_cardSlots;
         public GGraph m_cardSkins;
         public GTextField m_title;
-        public PackageAtrribute.UI_ButtonPill m_btnMotion;
-        public PackageAtrribute.UI_ButtonPill m_btnLook;
-        public PackageAtrribute.UI_ButtonSecondary m_btnAddTrigger;
-        public PackageAtrribute.UI_ButtonSecondary m_btnAddGroup;
-        public PackageAtrribute.UI_ButtonSecondary m_btnAddSlot;
-        public PackageAtrribute.UI_ButtonSecondary m_btnAddSkin;
+        public PackageCommon.UI_ButtonPill m_btnMotion;
+        public PackageCommon.UI_ButtonPill m_btnLook;
+        public PackageCommon.UI_ButtonSecondary m_btnAddTrigger;
+        public PackageCommon.UI_ButtonSecondary m_btnAddGroup;
+        public PackageCommon.UI_ButtonSecondary m_btnAddSlot;
+        public PackageCommon.UI_ButtonSecondary m_btnAddSkin;
         public GList m_groupHeads;
         public GList m_triggers;
         public GList m_slots;
         public GList m_groupHeadsLook;
         public GList m_skins;
-        public PackageAtrribute.UI_ButtonGhost m_btnCancel;
-        public PackageAtrribute.UI_ButtonPrimary m_btnDone;
+        public PackageCommon.UI_ButtonGhost m_btnCancel;
+        public PackageCommon.UI_ButtonPrimary m_btnDone;
         public const string URL = "ui://res4p8n2spn18";
 
         public static UI_WindowSpineDetail CreateInstance()
@@ -65,19 +65,19 @@ namespace PackageResource
             m_cardSlots = (GGraph)GetChildAt(3);
             m_cardSkins = (GGraph)GetChildAt(4);
             m_title = (GTextField)GetChildAt(5);
-            m_btnMotion = (PackageAtrribute.UI_ButtonPill)GetChildAt(6);
-            m_btnLook = (PackageAtrribute.UI_ButtonPill)GetChildAt(7);
-            m_btnAddTrigger = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(8);
-            m_btnAddGroup = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(9);
-            m_btnAddSlot = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(10);
-            m_btnAddSkin = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(11);
+            m_btnMotion = (PackageCommon.UI_ButtonPill)GetChildAt(6);
+            m_btnLook = (PackageCommon.UI_ButtonPill)GetChildAt(7);
+            m_btnAddTrigger = (PackageCommon.UI_ButtonSecondary)GetChildAt(8);
+            m_btnAddGroup = (PackageCommon.UI_ButtonSecondary)GetChildAt(9);
+            m_btnAddSlot = (PackageCommon.UI_ButtonSecondary)GetChildAt(10);
+            m_btnAddSkin = (PackageCommon.UI_ButtonSecondary)GetChildAt(11);
             m_groupHeads = (GList)GetChildAt(12);
             m_triggers = (GList)GetChildAt(13);
             m_slots = (GList)GetChildAt(14);
             m_groupHeadsLook = (GList)GetChildAt(15);
             m_skins = (GList)GetChildAt(16);
-            m_btnCancel = (PackageAtrribute.UI_ButtonGhost)GetChildAt(17);
-            m_btnDone = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(18);
+            m_btnCancel = (PackageCommon.UI_ButtonGhost)GetChildAt(17);
+            m_btnDone = (PackageCommon.UI_ButtonPrimary)GetChildAt(18);
         }
     }
 }

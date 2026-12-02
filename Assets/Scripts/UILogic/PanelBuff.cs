@@ -10,6 +10,7 @@ namespace UILogic
     public class PanelBuff : FguiPanelBase
     {
         BuffDefinitionConfig _buff;
+        GComponent _view;
         BuffPolicySection _policy;
         BuffDurationSection _duration;
         BuffExclusiveSection _exclusive;
@@ -19,7 +20,8 @@ namespace UILogic
 
         public override void Start(object[] data)
         {
-            var view = FGUIComponent;
+            _view = FGUIComponent;
+            var view = _view;
             var id = data != null && data.Length > 0 && data[0] is ulong value ? value : 0UL;
             _buff = ProjectSession.FindBuff(ProjectSession.OwnModule, id);
             if (_buff == null)
@@ -61,6 +63,17 @@ namespace UILogic
 
         void Refresh()
         {
+            var instant = BuffRules.IsInstant(_buff);
+            BuffInstant.Apply(_view, instant);
+            if (instant)
+            {
+                var section = _view.GetController("cSection");
+                if (section != null && (section.selectedIndex == 1 || section.selectedIndex == 2 || section.selectedIndex == 5))
+                {
+                    section.selectedIndex = 0;
+                }
+            }
+
             _policy.Refresh();
             _duration.Refresh();
             _exclusive.Refresh();
@@ -108,7 +121,7 @@ namespace UILogic
         public void Refresh()
         {
             _suppress = true;
-            var instant = BuffRules.IsInstant(_buff);
+            BuffInstant.Apply(_view, BuffRules.IsInstant(_buff));
             BuffChoices.Enum(_policy, new[] { "瞬时", "计时", "永久" }, new[] { "1", "2", "3" }, _buff.DurationPolicy);
             BuffChoices.Enum(_identity, new[] { "同目标", "同目标同来源" }, new[] { "1", "2" }, _buff.Identity);
             BuffChoices.Enum(_overflow, new[] { "拒绝", "只刷新时长" }, new[] { "1", "2" }, _buff.Overflow);
@@ -116,8 +129,6 @@ namespace UILogic
             BuffChoices.Enum(_refresh, new[] { "保留剩余", "全部重置" }, new[] { "1", "2" }, _buff.RefreshPolicy);
             BuffChoices.Enum(_period, new[] { "保留倒计时", "拨回间隔" }, new[] { "1", "2" }, _buff.PeriodReset);
             _stacks.text = _buff.MaxStacks.ToString();
-            _stacks.touchable = !instant;
-            _stacks.grayed = instant;
             _suppress = false;
         }
 
@@ -385,14 +396,12 @@ namespace UILogic
         public void Refresh()
         {
             _suppress = true;
+            BuffInstant.Apply(_view, BuffRules.IsInstant(_buff));
             BuffChoices.Enum(
                 _requirement,
                 new[] { "无", "全部满足", "满足任意", "全部不满足" },
                 new[] { "0", "1", "2", "3" },
                 _buff.Requirement);
-            var instant = BuffRules.IsInstant(_buff);
-            _addGranted.touchable = !instant;
-            _addGranted.grayed = instant;
             _required.numItems = _buff.RequiredTags.Count;
             _immunity.numItems = _buff.ImmunityTags.Count;
             _granted.numItems = _buff.GrantedTags.Count;
@@ -494,6 +503,18 @@ namespace UILogic
             box.items = labels.ToArray();
             box.values = values.ToArray();
             box.value = id.ToString();
+        }
+    }
+
+    static class BuffInstant
+    {
+        public static void Apply(GComponent view, bool instant)
+        {
+            var controller = view == null ? null : view.GetController("cInstant");
+            if (controller != null)
+            {
+                controller.selectedIndex = instant ? 1 : 0;
+            }
         }
     }
 }

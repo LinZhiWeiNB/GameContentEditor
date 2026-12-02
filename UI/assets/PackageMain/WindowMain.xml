@@ -8,73 +8,64 @@
     <graph id="n1_mnw01" name="header" xy="0,0" size="1600,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128">
       <relation target="" sidePair="width-width"/>
     </graph>
-    <graph id="n70_mnw01" name="cardUnit" xy="32,88" size="1536,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
-      <relation target="" sidePair="width-width"/>
-    </graph>
-    <graph id="n71_mnw01" name="cardSkill" xy="32,176" size="1536,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
-      <relation target="" sidePair="width-width"/>
-    </graph>
-    <graph id="n72_mnw01" name="cardResource" xy="32,264" size="1536,72" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
-      <relation target="" sidePair="width-width"/>
-    </graph>
-    <graph id="n73_mnw01" name="cardProject" xy="32,352" size="1536,84" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
-      <relation target="" sidePair="width-width"/>
-    </graph>
-    <text id="n61_mnw01" name="brand" xy="48,18" size="640,36" group="n60_mnw01" fontSize="22" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="游戏内容编辑器"/>
-    <text id="n62_mnw01" name="projectName" xy="900,18" size="652,36" group="n60_mnw01" fontSize="14" color="#ff8d887e" align="right" vAlign="middle" autoSize="none" singleLine="true" text="当前项目">
+    <text id="n61_mnw01" name="brand" xy="48,18" size="640,36" group="n60_mnw01" fontSize="22" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="游戏内容编辑器"/>
+    <text id="n62_mnw01" name="projectName" xy="900,18" size="652,36" group="n60_mnw01" fontSize="14" color="#8d887e" align="right" vAlign="middle" autoSize="none" singleLine="true" text="当前项目">
       <relation target="" sidePair="right-right"/>
     </text>
     <graph id="n6_mnw01" name="divUnit" xy="0,72" size="1600,1" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="width-width"/>
     </graph>
-    <text id="n2_mnw01" name="unitTitle" xy="48,104" size="200,36" group="n60_mnw01" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="单位管理"/>
-    <component id="n3_mnw01" name="btnUnit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="268,104" size="120,36" group="n60_mnw01">
+    <text id="n2_mnw01" name="unitTitle" xy="48,104" size="200,36" group="n60_mnw01" fontSize="16" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="单位管理"/>
+    <component id="n3_mnw01" name="btnUnit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="268,104" size="120,36" group="n60_mnw01">
       <Button title="单位"/>
     </component>
-    <component id="n4_mnw01" name="btnUnitPreset" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="396,104" size="120,36" group="n60_mnw01">
+    <component id="n4_mnw01" name="btnUnitPreset" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="396,104" size="120,36" group="n60_mnw01">
       <Button title="单位预设"/>
     </component>
-    <component id="n5_mnw01" name="btnAttribute" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="524,104" size="120,36" group="n60_mnw01">
+    <component id="n5_mnw01" name="btnAttribute" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="524,104" size="120,36" group="n60_mnw01">
       <Button title="属性"/>
     </component>
     <graph id="n11_mnw01" name="divSkill" xy="48,168" size="1504,1" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="width-width"/>
     </graph>
-    <text id="n7_mnw01" name="skillTitle" xy="48,192" size="200,36" group="n60_mnw01" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="技能管理"/>
-    <component id="n8_mnw01" name="btnTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="268,192" size="120,36" group="n60_mnw01">
+    <text id="n7_mnw01" name="skillTitle" xy="48,192" size="200,36" group="n60_mnw01" fontSize="16" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="技能管理"/>
+    <component id="n8_mnw01" name="btnTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="268,192" size="120,36" group="n60_mnw01">
       <Button title="标签"/>
     </component>
-    <component id="n9_mnw01" name="btnSpell" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="396,192" size="120,36" group="n60_mnw01">
+    <component id="n9_mnw01" name="btnSpell" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="396,192" size="120,36" group="n60_mnw01">
       <Button title="技能"/>
     </component>
-    <component id="n10_mnw01" name="btnBuff" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="524,192" size="120,36" group="n60_mnw01">
+    <component id="n10_mnw01" name="btnBuff" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="524,192" size="120,36" group="n60_mnw01">
       <Button title="Buff"/>
     </component>
     <graph id="n14_mnw01" name="divResource" xy="48,256" size="1504,1" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="width-width"/>
     </graph>
-    <text id="n12_mnw01" name="resourceTitle" xy="48,280" size="200,36" group="n60_mnw01" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="资源管理"/>
-    <component id="n13_mnw01" name="btnResources" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="268,280" size="120,36" group="n60_mnw01">
+    <text id="n12_mnw01" name="resourceTitle" xy="48,280" size="200,36" group="n60_mnw01" fontSize="16" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="资源管理"/>
+    <component id="n13_mnw01" name="btnResources" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="268,280" size="120,36" group="n60_mnw01">
       <Button title="资源列表"/>
     </component>
-    <component id="n65_mnw01" name="btnPlugins" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="396,280" size="120,36" group="n60_mnw01">
+    <component id="n65_mnw01" name="btnPlugins" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="396,280" size="120,36" group="n60_mnw01">
       <Button title="插件"/>
+    </component>
+    <component id="n66_mnw01" name="btnBuffEffects" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="524,280" size="140,36" group="n60_mnw01">
+      <Button title="Buff效果"/>
     </component>
     <graph id="n63_mnw01" name="divProject" xy="48,344" size="1504,1" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="width-width"/>
     </graph>
-    <text id="n15_mnw01" name="projectTitle" xy="48,368" size="200,36" group="n60_mnw01" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="项目管理"/>
-    <component id="n16_mnw01" name="btnProject" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="268,368" size="120,36" group="n60_mnw01">
+    <text id="n15_mnw01" name="projectTitle" xy="48,368" size="200,36" group="n60_mnw01" fontSize="16" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="项目管理"/>
+    <component id="n16_mnw01" name="btnProject" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="268,368" size="120,36" group="n60_mnw01">
       <Button title="项目设置"/>
     </component>
-    <component id="n17_mnw01" name="btnExportSettings" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="396,368" size="120,36" group="n60_mnw01">
+    <component id="n17_mnw01" name="btnExportSettings" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="396,368" size="120,36" group="n60_mnw01">
       <Button title="导出设置"/>
     </component>
-    <component id="n18_mnw01" name="btnExportAll" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="524,368" size="120,36" group="n60_mnw01">
+    <component id="n18_mnw01" name="btnExportAll" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="524,368" size="120,36" group="n60_mnw01">
       <Button title="全部导出"/>
     </component>
-    <text id="n19_mnw01" name="exportStatus" xy="268,412" size="900,20" group="n60_mnw01" fontSize="13" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="">
-      <gearColor controller="cExport" pages="1,2" values="#ffb7d4a8|#ffe0b060"/>
+    <text id="n19_mnw01" name="exportStatus" xy="268,412" size="900,20" group="n60_mnw01" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="">
+      <gearColor controller="cExport" pages="1,2" values="#b7d4a8,#000000|#e0b060,#000000" default="#8d887e,#000000"/>
     </text>
     <graph id="n64_mnw01" name="divEnd" xy="48,444" size="1504,1" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="width-width"/>

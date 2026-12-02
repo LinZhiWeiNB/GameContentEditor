@@ -73,6 +73,20 @@ namespace UILogic
 
         void Export()
         {
+            if (ProjectSession.OwnModule != null)
+            {
+                var changed = false;
+                for (var i = 0; i < ProjectSession.OwnModule.Buffs.Count; i++)
+                {
+                    changed |= BuffRules.RepairFixedValues(ProjectSession.OwnModule.Buffs[i]);
+                }
+
+                if (changed)
+                {
+                    ProjectSession.Save();
+                }
+            }
+
             Remember();
             var error = _mod
                 ? ProjectExport.ExportMod(view.m_inputName.text, view.m_inputIntro.text, view.m_inputDir.text)

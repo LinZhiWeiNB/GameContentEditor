@@ -6,7 +6,7 @@
     <graph id="n0_mne01" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
-    <component id="n1_mne01" name="btnBack" src="lpb03" fileName="ButtonGhost.xml" pkg="mskevjh6" xy="48,24" size="88,36">
+    <component id="n1_mne01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="48,24" size="88,36">
       <Button title="返回"/>
     </component>
     <text id="n2_mne01" name="title" xy="400,28" size="280,36" fontSize="22" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="导出设置"/>
@@ -18,7 +18,7 @@
     <text id="n10_mne01" name="labelLocation" xy="400,140" size="200,24" group="n30_mne01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="导出位置"/>
     <graph id="n11_mne01" name="bgLocation" xy="400,168" size="640,36" group="n30_mne01" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <text id="n12_mne01" name="inputLocation" xy="412,168" size="616,36" group="n30_mne01" fontSize="15" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="选择要写出数据包的文件夹"/>
-    <component id="n13_mne01" name="btnLocation" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="1052,166" size="148,40" group="n30_mne01">
+    <component id="n13_mne01" name="btnLocation" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1052,166" size="148,40" group="n30_mne01">
       <Button title="选择文件夹"/>
     </component>
     <text id="n14_mne01" name="labelModDir" xy="400,220" size="200,24" group="n30_mne01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="模组目录"/>
@@ -40,7 +40,7 @@
     <group id="n31_mne01" name="modFields" xy="400,140" size="800,284" advanced="true">
       <gearDisplay controller="cRole" pages="1"/>
     </group>
-    <component id="n40_mne01" name="btnExport" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="1040,26" size="160,40">
+    <component id="n40_mne01" name="btnExport" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="1040,26" size="160,40">
       <Button title="导出"/>
     </component>
   </displayList>

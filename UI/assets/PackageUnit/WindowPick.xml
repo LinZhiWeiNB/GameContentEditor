@@ -22,7 +22,7 @@
     <text id="n6_mnu06" name="empty" xy="456,272" size="688,36" fontSize="14" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="没有匹配的条目。">
       <relation target="n1_mnu06" sidePair="left-left,top-top"/>
     </text>
-    <component id="n7_mnu06" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="m5lrgzhj" xy="1056,682" size="88,32">
+    <component id="n7_mnu06" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="1056,682" size="88,32">
       <relation target="n1_mnu06" sidePair="right-right,bottom-bottom"/>
       <Button title="取消"/>
     </component>

@@ -232,6 +232,7 @@ namespace UILogic
                 actor.Tags.AddRange(actor.DefaultTags);
                 actor.Buffs.Clear();
                 actor.Sampled.Clear();
+                actor.Previous.Clear();
                 actor.HasSample = false;
                 actor.ShowFrameMarks(false);
                 actor.SetPick(0);
@@ -315,7 +316,7 @@ namespace UILogic
             };
         }
 
-        public static void ApplyFrame(SpellPreviewSim.Frame frame)
+        public static void ApplyFrame(SpellPreviewSim.Frame frame, SpellPreviewSim.Frame previous)
         {
             if (_stage == null || frame == null)
                 return;
@@ -344,6 +345,10 @@ namespace UILogic
                 actor.Buffs.AddRange(unit.Buffs);
                 actor.Sampled.Clear();
                 actor.Sampled.AddRange(unit.Attributes);
+                actor.Previous.Clear();
+                var prior = PreviousUnit(previous, unit.StableId);
+                if (prior != null)
+                    actor.Previous.AddRange(prior.Attributes);
                 actor.HasSample = true;
             }
 
@@ -367,6 +372,19 @@ namespace UILogic
                 actor.ShowFrameMarks(true);
                 actor.SetPick(PickOf(frame, actor.StableId));
             }
+        }
+
+        static SpellPreviewSim.Unit PreviousUnit(SpellPreviewSim.Frame frame, ulong stableId)
+        {
+            if (frame == null)
+                return null;
+            for (var i = 0; i < frame.Units.Count; i++)
+            {
+                if (frame.Units[i].StableId == stableId)
+                    return frame.Units[i];
+            }
+
+            return null;
         }
 
         static int PickOf(SpellPreviewSim.Frame frame, ulong stableId)

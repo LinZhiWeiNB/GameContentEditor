@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="560,640">
-  <controller name="cKind" pages="0,未选,1,修改器,2,当前值,3,授予,4,移除,5,自定义" selected="0"/>
+<component size="560,860">
+  <controller name="cKind" pages="0,未选,1,修改器,2,当前值,3,授予,4,移除,5,自定义,6,项目,7,标签" selected="0"/>
   <displayList>
     <graph id="n19_cbf07" name="card" xy="0,0" size="560,640" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
       <relation target="" sidePair="width-width,height-height"/>
@@ -9,17 +9,17 @@
       <gearDisplay controller="cKind" pages="0"/>
     </text>
     <text id="n1_cbf07" name="labelKind" xy="16,16" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="类型">
-      <gearDisplay controller="cKind" pages="1,2,3,4,5"/>
+      <gearDisplay controller="cKind" pages="1,2,3,4,5,6,7"/>
     </text>
     <component id="n2_cbf07" name="comboKind" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="16,42" size="520,32">
-      <gearDisplay controller="cKind" pages="1,2,3,4,5"/>
+      <gearDisplay controller="cKind" pages="1,2,3,4,5,6,7"/>
       <ComboBox visibleItemCount="8"/>
     </component>
     <text id="n3_cbf07" name="labelAttribute" xy="16,90" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="属性">
-      <gearDisplay controller="cKind" pages="1,2"/>
+      <gearDisplay controller="cKind" pages="1,2,6"/>
     </text>
     <component id="n4_cbf07" name="comboAttribute" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="16,116" size="520,32">
-      <gearDisplay controller="cKind" pages="1,2"/>
+      <gearDisplay controller="cKind" pages="1,2,6"/>
       <ComboBox visibleItemCount="10"/>
     </component>
     <text id="n5_cbf07" name="labelChannel" xy="16,164" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="通道">
@@ -30,16 +30,16 @@
       <ComboBox visibleItemCount="8"/>
     </component>
     <text id="n7_cbf07" name="labelValue" xy="16,238" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="数值">
-      <gearDisplay controller="cKind" pages="1,2"/>
+      <gearDisplay controller="cKind" pages="6"/>
     </text>
     <graph id="n8_cbf07" name="bgValue" xy="16,264" size="520,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
-      <gearDisplay controller="cKind" pages="1,2"/>
+      <gearDisplay controller="cKind" pages="6"/>
     </graph>
     <text id="n9_cbf07" name="inputValue" xy="28,264" size="496,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="0">
-      <gearDisplay controller="cKind" pages="1,2"/>
+      <gearDisplay controller="cKind" pages="6"/>
     </text>
     <text id="n10_cbf07" name="valueHint" xy="16,300" size="520,36" fontSize="12" color="#ff8d887e" autoSize="none" text="">
-      <gearDisplay controller="cKind" pages="1,2"/>
+      <gearDisplay controller="cKind" pages="6"/>
     </text>
     <text id="n11_cbf07" name="labelOrder" xy="16,344" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="排序权重">
       <gearDisplay controller="cKind" pages="1"/>
@@ -51,13 +51,13 @@
       <gearDisplay controller="cKind" pages="1"/>
     </text>
     <text id="n14_cbf07" name="labelTag" xy="16,90" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标签">
-      <gearDisplay controller="cKind" pages="3,4"/>
+      <gearDisplay controller="cKind" pages="3,4,6,7"/>
     </text>
     <text id="n15_cbf07" name="valueTag" xy="16,116" size="390,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="未选择">
-      <gearDisplay controller="cKind" pages="3,4"/>
+      <gearDisplay controller="cKind" pages="3,4,6,7"/>
     </text>
-    <component id="n16_cbf07" name="btnTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="416,116" size="120,32">
-      <gearDisplay controller="cKind" pages="3,4"/>
+    <component id="n16_cbf07" name="btnTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="416,116" size="120,32">
+      <gearDisplay controller="cKind" pages="3,4,6,7"/>
       <Button title="选择"/>
     </component>
     <text id="n17_cbf07" name="labelCustom" xy="16,90" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="自定义效果">
@@ -65,6 +65,37 @@
     </text>
     <text id="n18_cbf07" name="valueCustom" xy="16,116" size="520,64" fontSize="14" color="#ffe8e6e3" autoSize="none" text="">
       <gearDisplay controller="cKind" pages="5"/>
+    </text>
+    <text id="n20_cbf07" name="labelFormula" xy="16,90" size="520,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="公式">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+    </text>
+    <graph id="n21_cbf07" name="bgFormula" xy="16,116" size="520,96" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+    </graph>
+    <text id="n22_cbf07" name="inputFormula" xy="28,116" size="496,96" fontSize="14" color="#ffe8e6e3" autoSize="none" text="" input="true" prompt="属性(目标, 0:1, 当前) * 层数">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+    </text>
+    <component id="n27_cbf07" name="btnFormulaSymbols" src="tip01" fileName="ButtonTip.xml" xy="16,214" size="18,28">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+    </component>
+    <component id="n23_cbf07" name="btnFormulaAttribute" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,246" size="88,32">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+      <Button title="属性"/>
+    </component>
+    <component id="n24_cbf07" name="btnFormulaTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="112,246" size="88,32">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+      <Button title="标签"/>
+    </component>
+    <component id="n25_cbf07" name="btnFormulaElement" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="208,246" size="88,32">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+      <Button title="元素"/>
+    </component>
+    <component id="n28_cbf07" name="btnFormulaBuff" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="304,246" size="88,32">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
+      <Button title="状态"/>
+    </component>
+    <text id="n26_cbf07" name="formulaHint" xy="16,284" size="520,48" fontSize="12" color="#ff8d887e" autoSize="none" text="先写单位：目标或来源。层数、原层数、剩余、原剩余是这条 Buff 的数。">
+      <gearDisplay controller="cKind" pages="1,2,6"/>
     </text>
   </displayList>
 </component>

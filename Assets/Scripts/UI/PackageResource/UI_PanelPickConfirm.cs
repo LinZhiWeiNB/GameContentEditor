@@ -13,8 +13,8 @@ namespace PackageResource
         public GGraph m_card;
         public GTextField m_title;
         public GTextField m_hint;
-        public PackageAtrribute.UI_ButtonPrimary m_btnPlace;
-        public PackageAtrribute.UI_ButtonSecondary m_btnCancel;
+        public PackageCommon.UI_ButtonPrimary m_btnPlace;
+        public PackageCommon.UI_ButtonSecondary m_btnCancel;
         public const string URL = "ui://res4p8n2rcfm1";
 
         public static UI_PanelPickConfirm CreateInstance()
@@ -30,8 +30,8 @@ namespace PackageResource
             m_card = (GGraph)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
             m_hint = (GTextField)GetChildAt(3);
-            m_btnPlace = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(4);
-            m_btnCancel = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(5);
+            m_btnPlace = (PackageCommon.UI_ButtonPrimary)GetChildAt(4);
+            m_btnCancel = (PackageCommon.UI_ButtonSecondary)GetChildAt(5);
         }
     }
 }

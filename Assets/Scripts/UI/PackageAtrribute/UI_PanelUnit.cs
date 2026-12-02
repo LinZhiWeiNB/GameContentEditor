@@ -48,11 +48,11 @@ namespace PackageAtrribute
         }
 
         public GGraph m_bg;
-        public PackageLaunch.UI_ButtonGhost m_btnBack;
+        public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_pgTitle;
-        public UI_ButtonPrimary m_btnAdd;
+        public PackageCommon.UI_ButtonPrimary m_btnAdd;
         public GGraph m_pLeft;
-        public UI_ButtonCheck m_toggleOthers;
+        public PackageCommon.UI_ButtonCheck m_toggleOthers;
         public GTextField m_modSection;
         public GList m_units;
         public GTextField m_otherSection;
@@ -65,7 +65,7 @@ namespace PackageAtrribute
         public GTextInput m_pgName;
         public GGraph m_cardAttrs;
         public GTextField m_pgHead;
-        public UI_ButtonSecondary m_btnAddAttribute;
+        public PackageCommon.UI_ButtonSecondary m_btnAddAttribute;
         public GList m_included;
         public GGroup m_detail;
         public const string URL = "ui://m5lrgzhjg8btc";
@@ -82,11 +82,11 @@ namespace PackageAtrribute
             m_cOthers = GetControllerAt(0);
             m_cInspect = GetControllerAt(1);
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
+            m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_pgTitle = (GTextField)GetChildAt(2);
-            m_btnAdd = (UI_ButtonPrimary)GetChildAt(3);
+            m_btnAdd = (PackageCommon.UI_ButtonPrimary)GetChildAt(3);
             m_pLeft = (GGraph)GetChildAt(4);
-            m_toggleOthers = (UI_ButtonCheck)GetChildAt(5);
+            m_toggleOthers = (PackageCommon.UI_ButtonCheck)GetChildAt(5);
             m_modSection = (GTextField)GetChildAt(6);
             m_units = (GList)GetChildAt(7);
             m_otherSection = (GTextField)GetChildAt(8);
@@ -99,7 +99,7 @@ namespace PackageAtrribute
             m_pgName = (GTextInput)GetChildAt(15);
             m_cardAttrs = (GGraph)GetChildAt(16);
             m_pgHead = (GTextField)GetChildAt(17);
-            m_btnAddAttribute = (UI_ButtonSecondary)GetChildAt(18);
+            m_btnAddAttribute = (PackageCommon.UI_ButtonSecondary)GetChildAt(18);
             m_included = (GList)GetChildAt(19);
             m_detail = (GGroup)GetChildAt(20);
         }

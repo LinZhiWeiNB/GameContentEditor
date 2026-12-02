@@ -11,7 +11,7 @@
     <text id="n2_spn14" name="label" xy="0,0" size="100,28" fontSize="13" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="正面">
       <gearDisplay controller="cEdit" pages="1"/>
     </text>
-    <component id="n3_spn14" name="btnDelete" src="g8bt1" fileName="ButtonGhost.xml" pkg="m5lrgzhj" xy="108,0" size="60,28">
+    <component id="n3_spn14" name="btnDelete" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="108,0" size="60,28">
       <Button title="删除"/>
     </component>
   </displayList>

@@ -44,15 +44,34 @@ namespace PackageSpell
             return (EcSection)m_cSection.selectedIndex;
         }
 
+        public Controller m_cInstant;
+
+        public enum EcInstant
+        {
+            /// <summary>
+            /// null
+            /// <summary>
+            否 = 0,
+            /// <summary>
+            /// null
+            /// <summary>
+            是 = 1,
+        }
+
+        public EcInstant GetSelectedIndexEcInstant()
+        {
+            return (EcInstant)m_cInstant.selectedIndex;
+        }
+
         public GGraph m_bg;
-        public PackageLaunch.UI_ButtonGhost m_btnBack;
+        public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
-        public PackageAtrribute.UI_ButtonPill m_tabPolicy;
-        public PackageAtrribute.UI_ButtonPill m_tabDuration;
-        public PackageAtrribute.UI_ButtonPill m_tabExclusive;
-        public PackageAtrribute.UI_ButtonPill m_tabTags;
-        public PackageAtrribute.UI_ButtonPill m_tabEffects;
-        public PackageAtrribute.UI_ButtonPill m_tabTriggers;
+        public PackageCommon.UI_ButtonPill m_tabPolicy;
+        public PackageCommon.UI_ButtonPill m_tabDuration;
+        public PackageCommon.UI_ButtonPill m_tabExclusive;
+        public PackageCommon.UI_ButtonPill m_tabTags;
+        public PackageCommon.UI_ButtonPill m_tabEffects;
+        public PackageCommon.UI_ButtonPill m_tabTriggers;
         public UI_ComBuffPolicy m_policy;
         public UI_ComBuffDuration m_duration;
         public UI_ComBuffExclusive m_exclusive;
@@ -71,15 +90,16 @@ namespace PackageSpell
             base.ConstructFromXML(xml);
 
             m_cSection = GetControllerAt(0);
+            m_cInstant = GetControllerAt(1);
             m_bg = (GGraph)GetChildAt(0);
-            m_btnBack = (PackageLaunch.UI_ButtonGhost)GetChildAt(1);
+            m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
-            m_tabPolicy = (PackageAtrribute.UI_ButtonPill)GetChildAt(3);
-            m_tabDuration = (PackageAtrribute.UI_ButtonPill)GetChildAt(4);
-            m_tabExclusive = (PackageAtrribute.UI_ButtonPill)GetChildAt(5);
-            m_tabTags = (PackageAtrribute.UI_ButtonPill)GetChildAt(6);
-            m_tabEffects = (PackageAtrribute.UI_ButtonPill)GetChildAt(7);
-            m_tabTriggers = (PackageAtrribute.UI_ButtonPill)GetChildAt(8);
+            m_tabPolicy = (PackageCommon.UI_ButtonPill)GetChildAt(3);
+            m_tabDuration = (PackageCommon.UI_ButtonPill)GetChildAt(4);
+            m_tabExclusive = (PackageCommon.UI_ButtonPill)GetChildAt(5);
+            m_tabTags = (PackageCommon.UI_ButtonPill)GetChildAt(6);
+            m_tabEffects = (PackageCommon.UI_ButtonPill)GetChildAt(7);
+            m_tabTriggers = (PackageCommon.UI_ButtonPill)GetChildAt(8);
             m_policy = (UI_ComBuffPolicy)GetChildAt(9);
             m_duration = (UI_ComBuffDuration)GetChildAt(10);
             m_exclusive = (UI_ComBuffExclusive)GetChildAt(11);

@@ -36,7 +36,7 @@ namespace PackageLaunch
         public GTextField m_title;
         public GTextField m_kind;
         public GTextField m_path;
-        public UI_ButtonGhost m_remove;
+        public PackageCommon.UI_ButtonGhost m_remove;
         public const string URL = "ui://mskevjh6lpi04";
 
         public static UI_ItemSource CreateInstance()
@@ -53,7 +53,7 @@ namespace PackageLaunch
             m_title = (GTextField)GetChildAt(1);
             m_kind = (GTextField)GetChildAt(2);
             m_path = (GTextField)GetChildAt(3);
-            m_remove = (UI_ButtonGhost)GetChildAt(4);
+            m_remove = (PackageCommon.UI_ButtonGhost)GetChildAt(4);
         }
     }
 }

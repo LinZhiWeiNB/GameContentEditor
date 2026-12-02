@@ -31,11 +31,11 @@
     <text id="n11_wtag1" name="inputName" xy="516,668" size="396,36" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="名称，/ 表示下一层">
       <relation target="n1_wtag1" sidePair="left-left,top-top"/>
     </text>
-    <component id="n14_wtag1" name="btnCreate" src="g8bt3" fileName="ButtonPrimary.xml" pkg="m5lrgzhj" xy="936,668" size="160,36">
+    <component id="n14_wtag1" name="btnCreate" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="936,668" size="160,36">
       <relation target="n1_wtag1" sidePair="left-left,top-top"/>
       <Button title="创建并使用"/>
     </component>
-    <component id="n15_wtag1" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="m5lrgzhj" xy="1008,720" size="88,32">
+    <component id="n15_wtag1" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="1008,720" size="88,32">
       <relation target="n1_wtag1" sidePair="right-right,bottom-bottom"/>
       <Button title="取消"/>
     </component>

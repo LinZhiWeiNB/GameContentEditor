@@ -16,8 +16,8 @@ namespace PackageResource
         public GList m_choices;
         public GGraph m_pathBg;
         public GTextInput m_inputPath;
-        public PackageAtrribute.UI_ButtonPrimary m_btnPlace;
-        public PackageAtrribute.UI_ButtonSecondary m_btnCancel;
+        public PackageCommon.UI_ButtonPrimary m_btnPlace;
+        public PackageCommon.UI_ButtonSecondary m_btnCancel;
         public const string URL = "ui://res4p8n2rnam1";
 
         public static UI_PanelPickName CreateInstance()
@@ -36,8 +36,8 @@ namespace PackageResource
             m_choices = (GList)GetChildAt(4);
             m_pathBg = (GGraph)GetChildAt(5);
             m_inputPath = (GTextInput)GetChildAt(6);
-            m_btnPlace = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(7);
-            m_btnCancel = (PackageAtrribute.UI_ButtonSecondary)GetChildAt(8);
+            m_btnPlace = (PackageCommon.UI_ButtonPrimary)GetChildAt(7);
+            m_btnCancel = (PackageCommon.UI_ButtonSecondary)GetChildAt(8);
         }
     }
 }

@@ -13,8 +13,8 @@ namespace PackageLaunch
         public GGraph m_side;
         public GTextField m_brand;
         public GTextField m_brandDesc;
-        public UI_ButtonPrimary m_btnNew;
-        public UI_ButtonSecondary m_btnOpen;
+        public PackageCommon.UI_ButtonPrimary m_btnNew;
+        public PackageCommon.UI_ButtonSecondary m_btnOpen;
         public GGraph m_cardRecent;
         public GTextField m_recentTitle;
         public GList m_recent;
@@ -33,8 +33,8 @@ namespace PackageLaunch
             m_side = (GGraph)GetChildAt(1);
             m_brand = (GTextField)GetChildAt(2);
             m_brandDesc = (GTextField)GetChildAt(3);
-            m_btnNew = (UI_ButtonPrimary)GetChildAt(4);
-            m_btnOpen = (UI_ButtonSecondary)GetChildAt(5);
+            m_btnNew = (PackageCommon.UI_ButtonPrimary)GetChildAt(4);
+            m_btnOpen = (PackageCommon.UI_ButtonSecondary)GetChildAt(5);
             m_cardRecent = (GGraph)GetChildAt(6);
             m_recentTitle = (GTextField)GetChildAt(7);
             m_recent = (GList)GetChildAt(8);

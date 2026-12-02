@@ -13,6 +13,7 @@ namespace PackageSpell
         public GTextField m_value;
         public GGraph m_track;
         public GGraph m_fill;
+        public GTextField m_delta;
         public const string URL = "ui://skl4p8n2iatr1";
 
         public static UI_ItemInfoAttr CreateInstance()
@@ -28,6 +29,7 @@ namespace PackageSpell
             m_value = (GTextField)GetChildAt(1);
             m_track = (GGraph)GetChildAt(2);
             m_fill = (GGraph)GetChildAt(3);
+            m_delta = (GTextField)GetChildAt(4);
         }
     }
 }

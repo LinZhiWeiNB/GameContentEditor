@@ -22,7 +22,7 @@
       <gearDisplay controller="cOn" pages="1"/>
       <relation target="n4_spn15" sidePair="rightext-left"/>
     </text>
-    <component id="n4_spn15" name="btnDelete" src="g8bt1" fileName="ButtonGhost.xml" pkg="m5lrgzhj" xy="176,4" size="60,28">
+    <component id="n4_spn15" name="btnDelete" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="176,4" size="60,28">
       <relation target="" sidePair="right-right"/>
       <Button title="删除"/>
     </component>

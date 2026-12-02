@@ -5,7 +5,7 @@
       <relation target="" sidePair="right-right,top-top,bottom-bottom"/>
       <relation target="" sidePair="width-width" percent="true"/>
     </graph>
-    <component id="n1_spn17" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="m5lrgzhj" xy="12,12" size="112,28">
+    <component id="n1_spn17" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="12,12" size="112,28">
       <relation target="" sidePair="left-left,top-top"/>
       <Button title="编辑详情"/>
     </component>

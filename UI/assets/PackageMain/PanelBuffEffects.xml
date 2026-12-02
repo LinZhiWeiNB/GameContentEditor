@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1600,900">
+  <displayList>
+    <graph id="n0_bfx01" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <component id="n1_bfx01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="48,24" size="88,36">
+      <Button title="返回"/>
+    </component>
+    <text id="n2_bfx01" name="title" xy="400,28" size="320,36" fontSize="22" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="Buff效果"/>
+    <text id="n3_bfx01" name="message" xy="400,72" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text=""/>
+    <graph id="n8_bfx01" name="cardList" xy="384,100" size="832,640" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <list id="n4_bfx01" name="list" xy="400,112" size="800,560" overflow="scroll" scrollBar="hidden" lineGap="8" defaultItem="ui://mov3ykknplg02" autoClearItems="true"/>
+    <text id="n5_bfx01" name="hint" xy="400,684" size="800,44" fontSize="13" color="#ff8d887e" autoSize="none" text="导入导出的 dll。同名程序集可以选择覆盖或另存。导入后出现在 Buff 效果的类型下拉框里。"/>
+    <component id="n6_bfx01" name="btnImport" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="880,26" size="148,40">
+      <Button title="导入"/>
+    </component>
+    <component id="n7_bfx01" name="btnDelete" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1036,26" size="148,40">
+      <Button title="删除"/>
+    </component>
+  </displayList>
+</component>

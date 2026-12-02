@@ -19,8 +19,8 @@ namespace PackageSpell
         public GTextField m_createWarn;
         public GGraph m_bgName;
         public GTextInput m_inputName;
-        public PackageAtrribute.UI_ButtonPrimary m_btnCreate;
-        public PackageAtrribute.UI_ButtonGhost m_btnCancel;
+        public PackageCommon.UI_ButtonPrimary m_btnCreate;
+        public PackageCommon.UI_ButtonGhost m_btnCancel;
         public const string URL = "ui://skl4p8n2ptag1";
 
         public static UI_PanelTagPick CreateInstance()
@@ -42,8 +42,8 @@ namespace PackageSpell
             m_createWarn = (GTextField)GetChildAt(7);
             m_bgName = (GGraph)GetChildAt(8);
             m_inputName = (GTextInput)GetChildAt(9);
-            m_btnCreate = (PackageAtrribute.UI_ButtonPrimary)GetChildAt(10);
-            m_btnCancel = (PackageAtrribute.UI_ButtonGhost)GetChildAt(11);
+            m_btnCreate = (PackageCommon.UI_ButtonPrimary)GetChildAt(10);
+            m_btnCancel = (PackageCommon.UI_ButtonGhost)GetChildAt(11);
         }
     }
 }

@@ -11,7 +11,7 @@
     <text id="n4_mni02" name="path" xy="16,30" size="1280,18" fontSize="12" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="/SpellProjects">
       <relation target="" sidePair="width-width"/>
     </text>
-    <component id="n5_mni02" name="remove" src="g8bt1" fileName="ButtonGhost.xml" pkg="m5lrgzhj" xy="1388,12" size="88,32">
+    <component id="n5_mni02" name="remove" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="1388,12" size="88,32">
       <gearDisplay controller="cRemove" pages="0"/>
       <relation target="" sidePair="right-right"/>
       <Button title="删除"/>

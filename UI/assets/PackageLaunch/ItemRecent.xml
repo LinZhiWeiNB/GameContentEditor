@@ -10,7 +10,7 @@
     <text id="n2_lpi01" name="meta" xy="20,42" size="720,24" fontSize="13" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="身份  ·  时间  ·  路径">
       <relation target="" sidePair="width-width"/>
     </text>
-    <component id="n3_lpi01" name="enter" src="lpb02" fileName="ButtonSecondary.xml" xy="776,22" size="136,40">
+    <component id="n3_lpi01" name="enter" src="g8bt5" pkg="cmn4p8n2" fileName="ButtonSecondary.xml" xy="776,22" size="136,40">
       <relation target="" sidePair="right-right"/>
       <Button title="进入"/>
     </component>
