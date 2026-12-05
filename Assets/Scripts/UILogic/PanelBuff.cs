@@ -1,6 +1,8 @@
 using System;
 using FairyGUI;
 using Google.Protobuf.Collections;
+using PackageCommon;
+using PackageResource;
 using PackageSpell;
 using RebornFrame.Spell;
 using GameContentEditor;
@@ -36,7 +38,7 @@ namespace UILogic
             }
 
             ((GButton)view.GetChild("btnBack")).onClick.Set(() => FGUIPanelManager.Instance.Back());
-            ((GTextField)view.GetChild("title")).text = "Buff " + new BuffId(_buff.Id);
+            ((GTextField)view.GetChild("title")).text = ProjectSession.BuffName(_buff.Id);
             _policy = new BuffPolicySection((GComponent)view.GetChild("policy"), _buff, Commit);
             _duration = new BuffDurationSection((GComponent)view.GetChild("duration"), _buff, Commit);
             _exclusive = new BuffExclusiveSection((GComponent)view.GetChild("exclusive"), _buff, Commit);
@@ -185,6 +187,7 @@ namespace UILogic
         readonly GComboBox _scope;
         readonly GComboBox _iterator;
         readonly GTextInput _clock;
+        readonly GButton _pickClock;
         bool _suppress;
 
         public BuffDurationSection(GComponent view, BuffDefinitionConfig buff, Action commit)
@@ -196,10 +199,36 @@ namespace UILogic
             _scope = (GComboBox)view.GetChild("comboScope");
             _iterator = (GComboBox)view.GetChild("comboIterator");
             _clock = (GTextInput)view.GetChild("inputClock");
+            SetLabel(view, "labelScope", "时钟");
+            SetLabel(view, "labelIterator", "匹配方式");
+            Hide(view, "labelClock");
+            _scope.visible = false;
+            var clockBg = view.GetChild("bgClock");
+            if (clockBg != null)
+            {
+                clockBg.SetXY(24, 132);
+                clockBg.SetSize(308, 32);
+            }
+
+            _clock.SetXY(36, 132);
+            _clock.SetSize(284, 32);
+            _clock.editable = false;
+            _pickClock = view.GetChild("btnPickClock") as GButton;
+            if (_pickClock == null)
+            {
+                var button = UI_ButtonSecondary.CreateInstance();
+                button.name = "btnPickClock";
+                button.title = "选择";
+                button.SetXY(344, 132);
+                button.SetSize(100, 32);
+                view.AddChild(button);
+                _pickClock = button;
+            }
+
             _steps.onFocusOut.Add(WriteSteps);
-            _scope.onChanged.Add(WriteScope);
-            _iterator.onChanged.Add(WriteIterator);
-            _clock.onFocusOut.Add(WriteClock);
+            _iterator.onChanged.Add(WriteMatch);
+            _pickClock.onClick.Set(PickClock);
+            _clock.onClick.Set(PickClock);
         }
 
         public void Refresh()
@@ -207,13 +236,14 @@ namespace UILogic
             _suppress = true;
             var enabled = (BuffDurationPolicy)_buff.DurationPolicy == BuffDurationPolicy.Duration;
             _steps.text = _buff.DurationSteps.ToString();
-            BuffChoices.Enum(_scope, new[] { "全局", "目标", "来源" }, new[] { "0", "1", "2" }, _buff.DurationScope);
-            BuffChoices.Iterator(_iterator, _buff.DurationIterator);
-            _clock.text = _buff.DurationIterator == 0 ? "" : new BuffIteratorId(_buff.DurationIterator).ToString();
+            var match = _buff.DurationMatch == 0 ? (int)TagMatch.Downward : _buff.DurationMatch;
+            BuffChoices.Enum(_iterator, new[] { "精确", "向上", "向下", "任意" }, new[] { "1", "2", "3", "4" }, match);
+            _clock.text = _buff.DurationClockTag == 0 ? "" : BuffRules.Tag(_buff.DurationClockTag);
+            _clock.promptText = "选择时钟 Tag";
             Enable(_steps, enabled);
-            Enable(_scope, enabled);
             Enable(_iterator, enabled);
             Enable(_clock, enabled);
+            Enable(_pickClock, enabled);
             _suppress = false;
         }
 
@@ -239,50 +269,41 @@ namespace UILogic
             _commit();
         }
 
-        void WriteScope()
+        void WriteMatch()
         {
-            if (_suppress || !int.TryParse(_scope.value, out var scope) || scope == _buff.DurationScope)
-            {
+            if (_suppress || !int.TryParse(_iterator.value, out var match) || match == _buff.DurationMatch)
                 return;
-            }
 
-            _buff.DurationScope = scope;
+            _buff.DurationMatch = match;
             _commit();
         }
 
-        void WriteIterator()
-        {
-            if (_suppress || !ulong.TryParse(_iterator.value, out var id) || id == _buff.DurationIterator)
-            {
-                return;
-            }
-
-            _buff.DurationIterator = id;
-            _commit();
-        }
-
-        void WriteClock()
+        void PickClock()
         {
             if (_suppress)
-            {
                 return;
-            }
 
-            var text = (_clock.text ?? "").Trim();
-            if (text.Length == 0)
+            PanelTagPick.Show(id =>
             {
+                if (id == _buff.DurationClockTag)
+                    return;
+                _buff.DurationClockTag = id;
                 _commit();
-                return;
-            }
+                Refresh();
+            });
+        }
 
-            if (!BuffRules.TryParsePair(text, out var id) || id == _buff.DurationIterator)
-            {
-                _commit();
-                return;
-            }
+        static void SetLabel(GComponent view, string name, string text)
+        {
+            if (view.GetChild(name) is GTextField label)
+                label.text = text;
+        }
 
-            _buff.DurationIterator = id;
-            _commit();
+        static void Hide(GComponent view, string name)
+        {
+            var child = view.GetChild(name);
+            if (child != null)
+                child.visible = false;
         }
 
         static void Enable(GObject field, bool enabled)
@@ -367,10 +388,15 @@ namespace UILogic
         readonly GComponent _view;
         readonly BuffDefinitionConfig _buff;
         readonly Action _commit;
-        readonly GComboBox _requirement;
+        readonly GComboBox _requirementMode;
+        readonly GComboBox _immunityMode;
+        readonly FormulaField _requirement;
+        readonly FormulaField _immunityFormula;
         readonly GList _required;
         readonly GList _immunity;
         readonly GList _granted;
+        readonly GButton _addRequired;
+        readonly GButton _addImmunity;
         readonly GButton _addGranted;
         bool _suppress;
 
@@ -379,44 +405,235 @@ namespace UILogic
             _view = view;
             _buff = buff;
             _commit = commit;
-            _requirement = (GComboBox)view.GetChild("comboRequirement");
-            _required = (GList)view.GetChild("listRequired");
-            _immunity = (GList)view.GetChild("listImmunity");
-            _granted = (GList)view.GetChild("listGranted");
-            _addGranted = (GButton)view.GetChild("btnAddGranted");
-            _requirement.onChanged.Add(WriteRequirement);
-            ((GButton)view.GetChild("btnAddRequired")).onClick.Set(() => Add(_buff.RequiredTags));
-            ((GButton)view.GetChild("btnAddImmunity")).onClick.Set(() => Add(_buff.ImmunityTags));
-            _addGranted.onClick.Set(() => Add(_buff.GrantedTags));
-            _required.itemRenderer = (index, obj) => Render(_buff.RequiredTags, index, obj);
-            _immunity.itemRenderer = (index, obj) => Render(_buff.ImmunityTags, index, obj);
-            _granted.itemRenderer = (index, obj) => Render(_buff.GrantedTags, index, obj);
+            var requirement = view.GetChild("requirement") as GComponent;
+            var immunity = view.GetChild("immunity") as GComponent;
+            var granted = view.GetChild("granted") as GComponent;
+            if (requirement != null && immunity != null && granted != null)
+            {
+                Text(requirement, "title", "施加条件");
+                Text(immunity, "title", "免疫条件");
+                Text(granted, "title", "授予标签");
+                _requirementMode = requirement.GetChild("combo") as GComboBox;
+                _immunityMode = immunity.GetChild("combo") as GComboBox;
+                _requirement = BindFormula(requirement, "formula", "buff-requirement:" + buff.Id, WriteRequirement);
+                _immunityFormula = BindFormula(immunity, "formula", "buff-immunity:" + buff.Id, WriteImmunity);
+                _required = requirement.GetChild("tags") as GList;
+                _immunity = immunity.GetChild("tags") as GList;
+                _granted = granted.GetChild("tags") as GList;
+                _addRequired = requirement.GetChild("btnAdd") as GButton;
+                _addImmunity = immunity.GetChild("btnAdd") as GButton;
+                _addGranted = granted.GetChild("btnAdd") as GButton;
+            }
+            else
+            {
+                Hide("cardRequirement");
+                Hide("labelRequirement");
+                Text(view, "labelRequired", "施加条件");
+                Text(view, "labelImmunity", "免疫条件");
+                Text(view, "labelGranted", "授予标签");
+                _requirementMode = ModeBox("comboRequirement", 24, 122);
+                _immunityMode = ModeBox("comboImmunity", 536, 122);
+                _requirement = BindFormula(view, "requirementFormula", "buff-requirement:" + buff.Id, WriteRequirement);
+                _immunityFormula = BindFormula(view, "immunityFormula", "buff-immunity:" + buff.Id, WriteImmunity);
+                _required = view.GetChild("listRequired") as GList;
+                _immunity = view.GetChild("listImmunity") as GList;
+                _granted = view.GetChild("listGranted") as GList;
+                _addRequired = view.GetChild("btnAddRequired") as GButton;
+                _addImmunity = view.GetChild("btnAddImmunity") as GButton;
+                _addGranted = view.GetChild("btnAddGranted") as GButton;
+                Place("btnAddRequired", 340, 122);
+                Place("listRequired", 24, 166, 472, 460);
+                Place("btnAddImmunity", 852, 122);
+                Place("listImmunity", 536, 166, 472, 460);
+                if (_requirement != null)
+                    _requirement.View.SetXY(24, 166);
+                if (_immunityFormula != null)
+                    _immunityFormula.View.SetXY(536, 166);
+            }
+            if (_addRequired != null)
+                _addRequired.onClick.Set(() => Add(_buff.RequirementTags));
+            if (_addImmunity != null)
+                _addImmunity.onClick.Set(() => Add(_buff.ImmunityTags));
+            if (_addGranted != null)
+                _addGranted.onClick.Set(() => Add(_buff.GrantedTags));
+            if (_required != null)
+                _required.itemRenderer = (index, obj) => Render(_buff.RequirementTags, index, obj);
+            if (_immunity != null)
+                _immunity.itemRenderer = (index, obj) => Render(_buff.ImmunityTags, index, obj);
+            if (_granted != null)
+                _granted.itemRenderer = (index, obj) => Render(_buff.GrantedTags, index, obj);
+            if (_requirementMode != null)
+                _requirementMode.onChanged.Add(WriteRequirementMode);
+            if (_immunityMode != null)
+                _immunityMode.onChanged.Add(WriteImmunityMode);
+            var note = view.GetChild("note") as GTextField;
+            if (note != null)
+                note.text = "施加和免疫都先选命中全部或命中任意。选自定义才用公式。施加大于 0 才创建，免疫大于 0 就拒绝。目标是被施加的单位，来源是给出效果的单位。授予的标签挂在这条实例上，实例结束时摘掉。";
         }
 
         public void Refresh()
         {
             _suppress = true;
             BuffInstant.Apply(_view, BuffRules.IsInstant(_buff));
-            BuffChoices.Enum(
-                _requirement,
-                new[] { "无", "全部满足", "满足任意", "全部不满足" },
-                new[] { "0", "1", "2", "3" },
-                _buff.Requirement);
-            _required.numItems = _buff.RequiredTags.Count;
-            _immunity.numItems = _buff.ImmunityTags.Count;
-            _granted.numItems = _buff.GrantedTags.Count;
+            var requirement = BuffGate.Requirement((BuffGateMode)_buff.RequirementMode, _buff.RequirementCondition);
+            var immunity = BuffGate.Immunity((BuffGateMode)_buff.ImmunityMode);
+            FillMode(_requirementMode, requirement);
+            FillMode(_immunityMode, immunity);
+            if (_requirement != null)
+                _requirement.SetText(FormulaField.Shown(_buff.RequirementCondition));
+            if (_immunityFormula != null)
+                _immunityFormula.SetText(string.IsNullOrWhiteSpace(_buff.ImmunityCondition) ? "0" : _buff.ImmunityCondition);
+            ShowGate(requirement, _addRequired, _required, _requirement);
+            ShowGate(immunity, _addImmunity, _immunity, _immunityFormula);
+            if (_required != null)
+                _required.numItems = _buff.RequirementTags.Count;
+            if (_immunity != null)
+                _immunity.numItems = _buff.ImmunityTags.Count;
+            if (_granted != null)
+                _granted.numItems = _buff.GrantedTags.Count;
             _suppress = false;
+        }
+
+        void WriteRequirementMode()
+        {
+            if (_suppress || _requirementMode == null)
+                return;
+            var mode = (int)ParseMode(_requirementMode.value);
+            if (mode == _buff.RequirementMode)
+            {
+                ShowGate((BuffGateMode)mode, _addRequired, _required, _requirement);
+                return;
+            }
+
+            _buff.RequirementMode = mode;
+            if ((BuffGateMode)mode == BuffGateMode.Custom && string.IsNullOrWhiteSpace(_buff.RequirementCondition))
+                _buff.RequirementCondition = FormulaField.DefaultCondition;
+            _commit();
+        }
+
+        void WriteImmunityMode()
+        {
+            if (_suppress || _immunityMode == null)
+                return;
+            var mode = (int)ParseMode(_immunityMode.value);
+            if (mode == _buff.ImmunityMode)
+            {
+                ShowGate((BuffGateMode)mode, _addImmunity, _immunity, _immunityFormula);
+                return;
+            }
+
+            _buff.ImmunityMode = mode;
+            if ((BuffGateMode)mode == BuffGateMode.Custom && string.IsNullOrWhiteSpace(_buff.ImmunityCondition))
+                _buff.ImmunityCondition = "0";
+            _commit();
         }
 
         void WriteRequirement()
         {
-            if (_suppress || !int.TryParse(_requirement.value, out var value) || value == _buff.Requirement)
-            {
+            if (_suppress || _requirement == null)
                 return;
+            var text = _requirement.Text ?? "";
+            if (text == (_buff.RequirementCondition ?? ""))
+                return;
+            _buff.RequirementCondition = text;
+            _buff.RequirementMode = (int)BuffGateMode.Custom;
+            _commit();
+        }
+
+        void WriteImmunity()
+        {
+            if (_suppress || _immunityFormula == null)
+                return;
+            var text = _immunityFormula.Text ?? "";
+            if (text == (_buff.ImmunityCondition ?? ""))
+                return;
+            _buff.ImmunityCondition = text;
+            _buff.ImmunityMode = (int)BuffGateMode.Custom;
+            _commit();
+        }
+
+        static void ShowGate(BuffGateMode mode, GButton add, GList tags, FormulaField formula)
+        {
+            var custom = mode == BuffGateMode.Custom;
+            if (add != null)
+                add.visible = !custom;
+            if (tags != null)
+                tags.visible = !custom;
+            if (formula != null && formula.View != null)
+                formula.View.visible = custom;
+        }
+
+        static void FillMode(GComboBox box, BuffGateMode mode)
+        {
+            if (box == null)
+                return;
+            box.items = new[] { "命中全部", "命中任意", "自定义" };
+            box.values = new[] { "2", "1", "3" };
+            box.value = ((int)mode).ToString();
+        }
+
+        static BuffGateMode ParseMode(string value)
+        {
+            return value == "2" ? BuffGateMode.All : value == "3" ? BuffGateMode.Custom : BuffGateMode.Any;
+        }
+
+        GComboBox ModeBox(string name, float x, float y)
+        {
+            var box = _view.GetChild(name) as GComboBox;
+            if (box == null)
+            {
+                var created = UI_ComboValue.CreateInstance();
+                created.name = name;
+                created.SetSize(300, 32);
+                _view.AddChild(created);
+                box = created;
             }
 
-            _buff.Requirement = value;
-            _commit();
+            box.SetXY(x, y);
+            return box;
+        }
+
+        FormulaField BindFormula(GComponent root, string name, string key, Action changed)
+        {
+            var view = root.GetChild(name) as GComponent;
+            if (view == null)
+            {
+                view = UI_ItemFieldFormula.CreateInstance();
+                view.name = name;
+                view.SetSize(472, 244);
+                root.AddChild(view);
+            }
+
+            var field = FormulaField.Bind(view, key);
+            if (field == null)
+                return null;
+            field.SetTitle("公式");
+            field.SetPrompt("标签(目标, 0:1)");
+            field.Changed = changed;
+            return field;
+        }
+
+        void Place(string name, float x, float y, float width = -1f, float height = -1f)
+        {
+            var child = _view.GetChild(name);
+            if (child == null)
+                return;
+            child.SetXY(x, y);
+            if (width >= 0f)
+                child.SetSize(width, height);
+        }
+
+        static void Text(GComponent root, string name, string value)
+        {
+            if (root != null && root.GetChild(name) is GTextField field)
+                field.text = value;
+        }
+
+        void Hide(string name)
+        {
+            var child = _view.GetChild(name);
+            if (child != null)
+                child.visible = false;
         }
 
         void Add(RepeatedField<ulong> tags)

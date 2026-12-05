@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="528,90">
+  <displayList>
+    <text id="n0_fld02" name="title" xy="0,0" size="528,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="数值">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <graph id="n1_fld02" name="bg" xy="0,26" size="528,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <text id="n2_fld02" name="input" xy="12,26" size="504,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="0">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <text id="n3_fld02" name="hint" xy="0,62" size="528,28" fontSize="12" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="">
+      <relation target="" sidePair="width-width"/>
+    </text>
+  </displayList>
+</component>

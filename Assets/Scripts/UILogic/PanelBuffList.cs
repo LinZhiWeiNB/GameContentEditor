@@ -28,6 +28,8 @@ namespace UILogic
         ulong _selectedId;
         bool _selectedOwned;
         bool _hasSelection;
+        GTextInput _nameInput;
+        bool _fillingName;
 
         public override void Start(object[] data)
         {
@@ -38,6 +40,7 @@ namespace UILogic
             var search = (GTextInput)_view.GetChild("search");
             search.text = "";
             search.onChanged.Add(Refresh);
+            BindName();
             ((GButton)_view.GetChild("toggleOthers")).onChanged.Add(OnToggleOthers);
             _ownList.itemRenderer = RenderOwn;
             _otherList.itemRenderer = RenderOther;
@@ -157,8 +160,10 @@ namespace UILogic
             }
 
             var id = new BuffId(row.Buff.Id).ToString();
+            var name = ProjectSession.BuffName(row.Buff.Id);
             var policy = BuffRules.Policy(row.Buff.DurationPolicy);
             return id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
+                   || name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
                    || policy.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
                    || (row.Source ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
@@ -176,8 +181,8 @@ namespace UILogic
         void Render(Row row, UI_ItemSpell item)
         {
             var id = new BuffId(row.Buff.Id);
-            item.title = id.ToString();
-            var meta = BuffRules.Policy(row.Buff.DurationPolicy) + " · 上限 " + row.Buff.MaxStacks;
+            item.title = ProjectSession.BuffName(row.Buff.Id);
+            var meta = id + " · " + BuffRules.Policy(row.Buff.DurationPolicy) + " · 上限 " + row.Buff.MaxStacks;
             if (!row.Owned && !string.IsNullOrEmpty(row.Source))
             {
                 meta += " · " + row.Source;
@@ -227,7 +232,8 @@ namespace UILogic
         {
             var buff = row.Buff;
             _view.GetController("cDetail").selectedIndex = 1;
-            ((GTextField)_view.GetChild("basicTitle")).text = new BuffId(buff.Id).ToString();
+            ((GTextField)_view.GetChild("basicTitle")).text = ProjectSession.BuffName(buff.Id);
+            FillName(buff.Id);
             Set("valueId", new BuffId(buff.Id).ToString());
             Set("valueSource", row.Owned ? "当前项目" : row.Source);
             Set("note", Note(row));
@@ -241,7 +247,7 @@ namespace UILogic
             Set("valueDuration", BuffRules.Duration(buff));
             Set("valueExclusive", BuffRules.Exclusive(buff));
             Set("valueRequire", BuffRules.Requirement(buff));
-            Set("valueImmunity", BuffRules.JoinTags(buff.ImmunityTags));
+            Set("valueImmunity", BuffRules.Immunity(buff));
             Set("valueGranted", BuffRules.JoinTags(buff.GrantedTags));
             Set("valueEffects", BuffRules.Effects(buff));
             Set("valueTriggers", BuffRules.Triggers(buff));
@@ -268,6 +274,41 @@ namespace UILogic
             _selectedOwned = false;
             _view.GetController("cDetail").selectedIndex = 0;
             PaintDelete(null);
+            FillName(0);
+        }
+
+        void BindName()
+        {
+            _nameInput = _view.GetChild("inputName") as GTextInput;
+            if (_nameInput == null)
+            {
+                return;
+            }
+
+            _nameInput.onFocusOut.Add(CommitName);
+        }
+
+        void FillName(ulong id)
+        {
+            if (_nameInput == null)
+            {
+                return;
+            }
+
+            _fillingName = true;
+            _nameInput.text = id == 0 ? "" : ProjectSession.BuffRemark(id);
+            _fillingName = false;
+        }
+
+        void CommitName()
+        {
+            if (_fillingName || _nameInput == null || !_hasSelection)
+            {
+                return;
+            }
+
+            ProjectSession.SetBuffName(_selectedId, _nameInput.text);
+            Reload();
         }
 
         void PaintDelete(Row row)
@@ -301,6 +342,10 @@ namespace UILogic
                 DurationMode = (int)BuffDurationMode.Shared,
                 RefreshPolicy = (int)BuffRefreshPolicy.KeepRemain,
                 PeriodReset = (int)BuffPeriodResetPolicy.Keep,
+                RequirementMode = (int)BuffGateMode.Any,
+                RequirementCondition = FormulaField.DefaultCondition,
+                ImmunityMode = (int)BuffGateMode.Any,
+                ImmunityCondition = "0",
             };
             ProjectSession.OwnModule.Buffs.Add(buff);
             ProjectSession.Save();
@@ -339,6 +384,7 @@ namespace UILogic
 
             var copy = row.Buff.Clone();
             copy.Id = BuffId.Combine(ProjectSession.AuthorId, NextLocalId()).Value;
+            ProjectSession.CarryBuffName(row.Buff.Id, copy.Id);
             BuffRules.Normalize(copy);
             ProjectSession.OwnModule.Buffs.Add(copy);
             ProjectSession.Save();

@@ -18,9 +18,8 @@ namespace PackageSpell
         public PackageResource.UI_ComboValue m_comboMatch;
         public GList m_tags;
         public GGraph m_cardConditions;
-        public GTextField m_labelConditions;
-        public PackageCommon.UI_ButtonSecondary m_btnAddCondition;
-        public GList m_conditions;
+        public UI_ItemFieldFormula m_ownerCondition;
+        public UI_ItemFieldFormula m_condition;
         public GGraph m_cardBuffs;
         public GTextField m_labelBuffs;
         public PackageCommon.UI_ButtonSecondary m_btnAddBuff;
@@ -45,13 +44,12 @@ namespace PackageSpell
             m_comboMatch = (PackageResource.UI_ComboValue)GetChildAt(6);
             m_tags = (GList)GetChildAt(7);
             m_cardConditions = (GGraph)GetChildAt(8);
-            m_labelConditions = (GTextField)GetChildAt(9);
-            m_btnAddCondition = (PackageCommon.UI_ButtonSecondary)GetChildAt(10);
-            m_conditions = (GList)GetChildAt(11);
-            m_cardBuffs = (GGraph)GetChildAt(12);
-            m_labelBuffs = (GTextField)GetChildAt(13);
-            m_btnAddBuff = (PackageCommon.UI_ButtonSecondary)GetChildAt(14);
-            m_buffs = (GList)GetChildAt(15);
+            m_ownerCondition = (UI_ItemFieldFormula)GetChildAt(9);
+            m_condition = (UI_ItemFieldFormula)GetChildAt(10);
+            m_cardBuffs = (GGraph)GetChildAt(11);
+            m_labelBuffs = (GTextField)GetChildAt(12);
+            m_btnAddBuff = (PackageCommon.UI_ButtonSecondary)GetChildAt(13);
+            m_buffs = (GList)GetChildAt(14);
         }
     }
 }

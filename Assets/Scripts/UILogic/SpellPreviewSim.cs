@@ -43,7 +43,7 @@ namespace UILogic
             public Vector3 Position;
             public readonly List<ulong> Tags = new List<ulong>();
             public readonly List<EditorUnitValue> Attributes = new List<EditorUnitValue>();
-            public readonly List<ulong> Buffs = new List<ulong>();
+            public readonly List<SpellBuffSample> Buffs = new List<SpellBuffSample>();
         }
 
         public static List<Frame> Run(ulong spellId, int frames, IReadOnlyList<Seed> seeds)
@@ -162,16 +162,28 @@ namespace UILogic
                         unit.Tags.AddRange(tags);
                         for (var a = 0; a < attributes.Count; a++)
                         {
+                            var attribute = attributes[a];
+                            if (attribute.ValueKind == AttributeValueKind.Fixed64)
+                            {
+                                var current = AttributeNumbers.FromBits(attribute.CurrentBits);
+                                var max = AttributeNumbers.FromBits(attribute.MaxBits);
+                                var editorUnitValue = new EditorUnitValue { AttributeId = attribute.Id.Value };
+                                AttributeNumbers.ApplyCurrent(editorUnitValue, current);
+                                AttributeNumbers.ApplyMax(editorUnitValue, max);
+                                unit.Attributes.Add(editorUnitValue);
+                                continue;
+                            }
+
                             unit.Attributes.Add(new EditorUnitValue
                             {
-                                AttributeId = attributes[a].Id.Value,
-                                Raw = attributes[a].CurrentBits,
-                                Max = attributes[a].MaxBits,
+                                AttributeId = attribute.Id.Value,
+                                Raw = attribute.CurrentBits,
+                                Max = attribute.MaxBits,
                             });
                         }
 
                         for (var b = 0; b < buffs.Count; b++)
-                            unit.Buffs.Add(buffs[b].Id);
+                            unit.Buffs.Add(buffs[b]);
                         sample.Units.Add(unit);
                     }
 
@@ -188,6 +200,8 @@ namespace UILogic
                     }
 
                     samples.Add(sample);
+                    if (ProjectSession.LiveFrameStep)
+                        StepPeriodicClocks(manager, seeds);
                 }
             }
             catch (Exception error)
@@ -204,6 +218,35 @@ namespace UILogic
             }
 
             return samples;
+        }
+
+        static void StepPeriodicClocks(EntityManager manager, IReadOnlyList<Seed> seeds)
+        {
+            var clocks = new HashSet<ulong>();
+            CollectClocks(ProjectSession.OwnModule, clocks);
+            for (var i = 0; i < ProjectSession.Sources.Count; i++)
+                CollectClocks(ProjectSession.Sources[i].Module, clocks);
+            foreach (var clock in clocks)
+            {
+                if (clock == 0)
+                    continue;
+                var tag = new TagId(clock);
+                for (var i = 0; i < seeds.Count; i++)
+                    BuffAccess.TryIterate(manager, tag, 1, seeds[i].StableId);
+            }
+        }
+
+        static void CollectClocks(SpellModuleData module, HashSet<ulong> clocks)
+        {
+            if (module == null)
+                return;
+            for (var i = 0; i < module.Buffs.Count; i++)
+            {
+                clocks.Add(module.Buffs[i].DurationClockTag);
+                var triggers = module.Buffs[i].PeriodicTriggers;
+                for (var t = 0; t < triggers.Count; t++)
+                    clocks.Add(triggers[t].ClockTag);
+            }
         }
 
         static SpellModuleData WithoutPresentation(SpellModuleData source)
@@ -244,16 +287,40 @@ namespace UILogic
                 var value = seed.Values[i];
                 if (!TryDefined(value.AttributeId))
                     continue;
+                var kind = AttributeNumbers.Kind(value.AttributeId);
                 list.Add(new UnitAttributeInitial
                 {
                     Id = new AttributeId(value.AttributeId),
-                    Raw = value.Raw,
+                    Raw = kind == AttributeValueKind.Fixed64
+                        ? AttributeNumbers.ToBits(value, false)
+                        : ToStored(kind, value.Raw),
                     HasMax = value.HasMax,
-                    Max = value.Max,
+                    Max = !value.HasMax
+                        ? value.Max
+                        : kind == AttributeValueKind.Fixed64
+                            ? AttributeNumbers.ToBits(value, true)
+                            : ToStored(kind, value.Max),
                 });
             }
 
             return list;
+        }
+
+        static long ToStored(AttributeValueKind kind, long human)
+        {
+            switch (kind)
+            {
+                case AttributeValueKind.Int32:
+                    if (human > int.MaxValue)
+                        return int.MaxValue;
+                    if (human < int.MinValue)
+                        return int.MinValue;
+                    return human;
+                case AttributeValueKind.Bool:
+                    return human == 0 ? 0L : 1L;
+                default:
+                    return human;
+            }
         }
 
         static bool TryDefined(ulong id)

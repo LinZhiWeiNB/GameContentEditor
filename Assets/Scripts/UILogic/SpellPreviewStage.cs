@@ -38,6 +38,7 @@ namespace UILogic
         ISpineSpellObject _casterView;
         ulong _casterId;
         string _casterKey = "";
+        string _casterLook = "";
         int _gesture;
         bool _movedUnit;
         Vector2 _lastScreen;
@@ -245,7 +246,41 @@ namespace UILogic
                 _stage = FindAnyObjectByType<SpellPreviewStage>();
             if (_stage == null)
                 return;
-            _stage.SpawnDummy(0, new Vector3(1.5f * _stage.NextDummyIndex(), 0f, 0f), true);
+            var index = _stage.NextDummyIndex();
+            var position = ProjectSession.SquareGrid
+                ? new Vector3(index + 0.5f, 0f, 0.5f)
+                : new Vector3(1.5f * index, 0f, 0f);
+            _stage.SpawnDummy(0, position, true);
+        }
+
+        /// <summary>
+        /// 四边形战棋把水平位置收到所在 1×1 格子的中心。格子边界落在整数上，中心是 n+0.5。
+        /// </summary>
+        public static Vector3 Cell(Vector3 position)
+        {
+            if (!ProjectSession.SquareGrid)
+                return position;
+            return new Vector3(Mathf.Floor(position.x) + 0.5f, position.y, Mathf.Floor(position.z) + 0.5f);
+        }
+
+        public static void ApplyGameKind()
+        {
+            if (_stage == null)
+                _stage = FindAnyObjectByType<SpellPreviewStage>();
+            if (_stage == null)
+                return;
+            _stage.UseGround();
+            if (!ProjectSession.SquareGrid)
+                return;
+            var actors = _stage.GetComponentsInChildren<PreviewActor>(true);
+            for (var i = 0; i < actors.Length; i++)
+            {
+                var actor = actors[i];
+                if (actor == null)
+                    continue;
+                actor.transform.position = Cell(actor.transform.position);
+                actor.RememberHome();
+            }
         }
 
         public static void ClearDummies()
@@ -274,46 +309,99 @@ namespace UILogic
             var actors = _stage.GetComponentsInChildren<PreviewActor>(true);
             for (var i = 0; i < actors.Length; i++)
             {
-                var actor = actors[i];
-                if (actor == null || actor.StableId == 0)
-                    continue;
-                var seed = new SpellPreviewSim.Seed
+                AddSeed(actors[i], into);
+            }
+
+            var caster = CasterActor();
+            if (caster != null && !Listed(into, caster.StableId))
+                AddSeed(caster, into);
+        }
+
+        public static PreviewActor CasterActor()
+        {
+            if (_stage == null)
+                _stage = FindAnyObjectByType<SpellPreviewStage>();
+            if (_stage == null || _stage._casterView == null)
+                return null;
+            var body = _stage._casterView.GameObject;
+            if (body == null)
+                return null;
+            return body.GetComponent<PreviewActor>();
+        }
+
+        static bool Listed(List<SpellPreviewSim.Seed> seeds, ulong stableId)
+        {
+            if (stableId == 0)
+                return true;
+            for (var i = 0; i < seeds.Count; i++)
+            {
+                if (seeds[i].StableId == stableId)
+                    return true;
+            }
+
+            return false;
+        }
+
+        static void AddSeed(PreviewActor actor, List<SpellPreviewSim.Seed> into)
+        {
+            if (actor == null || actor.StableId == 0)
+                return;
+            var seed = new SpellPreviewSim.Seed
+            {
+                StableId = actor.StableId,
+                Position = actor.HomePosition,
+            };
+            seed.PresetId = actor.Unit == null ? actor.PresetId : 0UL;
+            seed.HiddenAttributes.AddRange(actor.HiddenAttributes);
+            seed.TrackedAttributes.AddRange(actor.TrackedAttributes);
+            seed.Tags.AddRange(actor.DefaultTags);
+            seed.CastTags.AddRange(actor.CastTags);
+            if (actor.InitialValues.Count > 0)
+            {
+                for (var v = 0; v < actor.InitialValues.Count; v++)
                 {
-                    StableId = actor.StableId,
-                    Position = actor.HomePosition,
-                };
-                seed.PresetId = actor.Unit == null ? actor.PresetId : 0UL;
-                seed.HiddenAttributes.AddRange(actor.HiddenAttributes);
-                seed.TrackedAttributes.AddRange(actor.TrackedAttributes);
-                seed.Tags.AddRange(actor.DefaultTags);
-                seed.CastTags.AddRange(actor.CastTags);
-                if (actor.InitialValues.Count > 0)
-                {
-                    for (var v = 0; v < actor.InitialValues.Count; v++)
-                    {
-                        seed.Values.Add(CopyValue(actor.InitialValues[v]));
-                        seed.PreviewValues.Add(CopyValue(actor.InitialValues[v]));
-                    }
+                    seed.Values.Add(CopyValue(actor.InitialValues[v]));
+                    seed.PreviewValues.Add(CopyValue(actor.InitialValues[v]));
                 }
-                else if (actor.Unit != null)
+            }
+            else if (actor.Unit != null)
+            {
+                CopyUnitValues(actor.Unit, seed.Values);
+            }
+
+            into.Add(seed);
+        }
+
+        static void CopyUnitValues(EditorUnit unit, List<EditorUnitValue> into)
+        {
+            if (unit.PresetId == 0)
+            {
+                for (var i = 0; i < unit.Values.Count; i++)
+                    into.Add(CopyValue(unit.Values[i]));
+                return;
+            }
+
+            var attributes = new List<ulong>();
+            UnitCatalogs.CollectPresetAttributes(unit.PresetId, attributes);
+            for (var i = 0; i < attributes.Count; i++)
+            {
+                var id = attributes[i];
+                EditorUnitValue stored = null;
+                for (var v = 0; v < unit.Values.Count; v++)
                 {
-                    for (var v = 0; v < actor.Unit.Values.Count; v++)
-                        seed.Values.Add(CopyValue(actor.Unit.Values[v]));
+                    if (unit.Values[v].AttributeId != id)
+                        continue;
+                    stored = unit.Values[v];
+                    break;
                 }
 
-                into.Add(seed);
+                into.Add(stored == null ? new EditorUnitValue { AttributeId = id } : CopyValue(stored));
             }
         }
 
         static EditorUnitValue CopyValue(EditorUnitValue value)
         {
-            return new EditorUnitValue
-            {
-                AttributeId = value.AttributeId,
-                Raw = value.Raw,
-                Max = value.Max,
-                HasMax = value.HasMax,
-            };
+            return value.Copy();
         }
 
         public static void ApplyFrame(SpellPreviewSim.Frame frame, SpellPreviewSim.Frame previous)
@@ -449,6 +537,7 @@ namespace UILogic
             ApplyHome();
             Bind(hit);
             AdoptActors();
+            UseGround();
         }
 
         void Hide()
@@ -626,7 +715,7 @@ namespace UILogic
             var ray = _camera.ScreenPointToRay(screen);
             if (!GroundAt(ray, actor.transform.position.y, out var point))
                 return;
-            var next = point + _grab;
+            var next = Cell(point + _grab);
             var position = actor.transform.position;
             actor.transform.position = new Vector3(next.x, position.y, next.z);
             _movedUnit = true;
@@ -741,7 +830,7 @@ namespace UILogic
             var index = NextDummyIndex();
             var body = Instantiate(prefab, transform);
             body.name = index == 1 ? "木桩" : "木桩 " + index;
-            body.transform.position = position;
+            body.transform.position = Cell(position);
             var spawned = body.GetComponent<PreviewActor>();
             if (spawned == null)
                 spawned = body.AddComponent<PreviewActor>();
@@ -779,6 +868,7 @@ namespace UILogic
                         actor.Unit = unit;
                 }
 
+                ApplyLook(unit, key);
                 return;
             }
 
@@ -798,9 +888,8 @@ namespace UILogic
                 return;
             }
 
-            var setup = "";
-            if (ResourceLibrary.TryReadSpineSetup(asset, out var saved, out _) && !string.IsNullOrEmpty(saved))
-                setup = saved;
+            var setup = CasterSetupText(unit, key);
+            _casterLook = setup;
             if (!SpineSpellLoading.TryCreate(SourceOf(document), new SpineLoadSettings(), setup, out var view, out error) || view == null)
             {
                 if (!string.IsNullOrEmpty(error))
@@ -817,7 +906,9 @@ namespace UILogic
 
             body.name = "PreviewCaster";
             body.transform.SetParent(transform, false);
-            body.transform.position = Vector3.zero;
+            body.transform.position = ProjectSession.SquareGrid
+                ? new Vector3(0.5f, 0f, 0.5f)
+                : Vector3.zero;
             body.transform.rotation = Quaternion.identity;
             var spawned = body.AddComponent<PreviewActor>();
             spawned.Locked = true;
@@ -841,6 +932,115 @@ namespace UILogic
 
             _casterId = 0;
             _casterKey = "";
+            _casterLook = "";
+        }
+
+        public static void RefreshCasterLook(EditorUnit unit)
+        {
+            if (_stage == null || unit == null || _stage._casterView == null || _stage._casterId != unit.Id)
+                return;
+            _stage.ApplyLook(unit, _stage._casterKey);
+        }
+
+        void ApplyLook(EditorUnit unit, string key)
+        {
+            if (_casterView == null || string.IsNullOrEmpty(key))
+                return;
+            var text = CasterSetupText(unit, key);
+            if (text.Length == 0 || string.Equals(text, _casterLook, StringComparison.Ordinal))
+                return;
+            _casterLook = text;
+            _casterView.LoadSetup(text);
+        }
+
+        static string CasterSetupText(EditorUnit unit, string key)
+        {
+            var asset = FindSpine(key);
+            if (asset == null || !ResourceLibrary.TryReadSpineSetup(asset, out var saved, out _))
+                return "";
+            return AppearanceText(unit, saved ?? "");
+        }
+
+        internal static bool TryCasterSetup(EditorUnit unit, out SpinePreviewSetup setup)
+        {
+            setup = null;
+            if (unit == null || string.IsNullOrEmpty(unit.SpineKey))
+                return false;
+            var asset = FindSpine(unit.SpineKey);
+            if (asset == null || !ResourceLibrary.TryReadSpineSetup(asset, out var saved, out _) || string.IsNullOrEmpty(saved))
+                return false;
+            setup = new SpinePreviewSetup();
+            setup.Read(saved);
+            return true;
+        }
+
+        static string AppearanceText(EditorUnit unit, string saved)
+        {
+            if (string.IsNullOrEmpty(saved) || unit == null)
+                return saved ?? "";
+            if (string.IsNullOrEmpty(unit.SpineGroup) && unit.SpineSkins.Count == 0)
+                return saved;
+            var setup = new SpinePreviewSetup();
+            setup.Read(saved);
+            var group = MatchNamed(setup.Groups, unit.SpineGroup);
+            if (group.Length > 0)
+                setup.GroupId = group;
+            for (var i = 0; i < setup.Slots.Count; i++)
+            {
+                var slot = setup.Slots[i];
+                var savedSkin = unit.SkinOf(slot.Id);
+                if (savedSkin.Length == 0)
+                    savedSkin = unit.SkinOf(slot.Name);
+                var skin = MatchNamed(slot.Skins, savedSkin);
+                if (skin.Length > 0)
+                    slot.Chosen = skin;
+            }
+
+            return setup.Write();
+        }
+
+        static string MatchNamed(List<SpineNamed> items, string saved)
+        {
+            if (string.IsNullOrEmpty(saved) || items == null)
+                return "";
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i].Id == saved)
+                    return items[i].Id ?? "";
+            }
+
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i].Name == saved)
+                    return items[i].Id ?? "";
+            }
+
+            return "";
+        }
+
+        void UseGround()
+        {
+            var ground = transform.Find("Ground");
+            if (ground == null)
+                return;
+            var renderer = ground.GetComponent<MeshRenderer>();
+            if (renderer == null)
+                return;
+            var material = LoadGround(ProjectSession.SquareGrid);
+            if (material != null)
+                renderer.sharedMaterial = material;
+        }
+
+        static Material LoadGround(bool grid)
+        {
+#if UNITY_EDITOR
+            var path = grid
+                ? "Assets/Materials/PreviewGroundGrid.mat"
+                : "Assets/Materials/PreviewGround.mat";
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+#else
+            return null;
+#endif
         }
 
         Material OutlineMaterial()

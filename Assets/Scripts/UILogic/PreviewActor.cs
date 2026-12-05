@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GameContentEditor;
+using RebornFrame.Spell;
 using UnityEngine;
 
 namespace UILogic
@@ -19,7 +20,7 @@ namespace UILogic
         [System.NonSerialized] public readonly List<ulong> DefaultTags = new List<ulong>();
         [System.NonSerialized] public readonly List<ulong> CastTags = new List<ulong>();
         [System.NonSerialized] public readonly List<ulong> Tags = new List<ulong>();
-        [System.NonSerialized] public readonly List<ulong> Buffs = new List<ulong>();
+        [System.NonSerialized] public readonly List<SpellBuffSample> Buffs = new List<SpellBuffSample>();
         [System.NonSerialized] public readonly List<EditorUnitValue> InitialValues = new List<EditorUnitValue>();
         [System.NonSerialized] public readonly List<ulong> HiddenAttributes = new List<ulong>();
         [System.NonSerialized] public readonly List<ulong> TrackedAttributes = new List<ulong>();

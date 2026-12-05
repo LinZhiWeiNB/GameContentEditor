@@ -1,63 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component size="1568,776">
-  <controller name="cPick" pages="0,未选,1,周期,2,信号" selected="0"/>
+  <controller name="cPick" pages="0,未选,1,周期,2,信号" selected="2"/>
   <displayList>
-    <graph id="n60_cbf06" name="cardPeriodic" xy="0,0" size="448,294" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n61_cbf06" name="cardSignal" xy="0,304" size="448,290" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n65_cbf06" name="cardNote" xy="0,600" size="448,88" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n62_cbf06" name="cardPeriodicFields" xy="456,0" size="504,176" group="n20_cbf06" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n60_cbf06" name="cardPeriodic" xy="0,0" size="448,404" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n61_cbf06" name="cardSignal" xy="0,410" size="448,361" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
+    <graph id="n62_cbf06" name="cardPeriodicFields" xy="456,0" size="504,216" group="n20_cbf06" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n63_cbf06" name="cardSignalFields" xy="456,0" size="504,260" group="n40_cbf06" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n64_cbf06" name="cardEffects" xy="968,0" size="584,228" group="n50_cbf06" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <text id="n0_cbf06" name="labelPeriodic" xy="0,0" size="240,28" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="周期触发"/>
-    <component id="n1_cbf06" name="btnAddPeriodic" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="248,0" size="88,28">
+    <text id="n0_cbf06" name="labelPeriodic" xy="6,12" size="240,28" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="周期触发"/>
+    <component id="n1_cbf06" name="btnAddPeriodic" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="248,12" size="88,28">
       <Button title="添加"/>
     </component>
-    <list id="n2_cbf06" name="periodics" xy="0,36" size="440,250" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true"/>
-    <text id="n3_cbf06" name="labelSignal" xy="0,300" size="240,28" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="信号触发"/>
-    <component id="n4_cbf06" name="btnAddSignal" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="248,300" size="88,28">
+    <component id="n66_wplx" name="btnRemovePeriodic" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="347,12" size="88,28">
+      <Button title="删除"/>
+    </component>
+    <list id="n2_cbf06" name="periodics" xy="0,51" size="440,340" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true"/>
+    <text id="n3_cbf06" name="labelSignal" xy="6,424" size="240,28" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="信号触发"/>
+    <component id="n4_cbf06" name="btnAddSignal" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="248,424" size="88,28">
       <Button title="添加"/>
     </component>
-    <list id="n5_cbf06" name="signals" xy="0,336" size="440,250" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true"/>
-    <text id="n6_cbf06" name="note" xy="12,608" size="424,72" fontSize="13" color="#ff8d887e" autoSize="none" text="瞬时没有触发器。周期按时钟间隔跳动。信号冷却是跳过的后续信号数，0 或 1 表示每个信号都触发。"/>
-    <text id="n7_cbf06" name="emptyHint" xy="468,0" size="700,28" fontSize="14" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="从左侧选择一条触发器。">
+    <component id="n67_wplx" name="btnRemoveSignal" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="347,424" size="88,28">
+      <Button title="删除"/>
+    </component>
+    <list id="n5_cbf06" name="signals" xy="3,467" size="440,291" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true"/>
+    <text id="n7_cbf06" name="emptyHint" xy="468,0" size="700,28" fontSize="14" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="从左侧选择一条触发器。">
       <gearDisplay controller="cPick" pages="0"/>
     </text>
-    <text id="n8_cbf06" name="labelScope" xy="468,0" size="120,32" group="n20_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="作用域"/>
-    <component id="n9_cbf06" name="comboScope" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="596,0" size="360,32" group="n20_cbf06">
+    <text id="n8_cbf06" name="labelScope" xy="468,0" size="120,32" group="n20_cbf06" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时钟"/>
+    <component id="n9_cbf06" name="comboScope" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="596,0" size="360,32" group="n20_cbf06" visible="false">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n10_cbf06" name="labelIterator" xy="468,44" size="120,32" group="n20_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时钟"/>
+    <text id="n10_cbf06" name="labelIterator" xy="468,44" size="120,32" group="n20_cbf06" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="匹配方式"/>
     <component id="n11_cbf06" name="comboIterator" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="596,44" size="360,32" group="n20_cbf06">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n12_cbf06" name="labelClock" xy="468,88" size="120,32" group="n20_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时钟标识"/>
-    <graph id="n13_cbf06" name="bgClock" xy="596,88" size="360,32" group="n20_cbf06" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n14_cbf06" name="inputClock" xy="608,88" size="336,32" group="n20_cbf06" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="模组:编号"/>
-    <text id="n15_cbf06" name="labelInterval" xy="468,132" size="120,32" group="n20_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="间隔"/>
-    <graph id="n16_cbf06" name="bgInterval" xy="596,132" size="360,32" group="n20_cbf06" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n17_cbf06" name="inputInterval" xy="608,132" size="336,32" group="n20_cbf06" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="1" restrict="[0-9]"/>
-    <group id="n20_cbf06" name="periodic" xy="468,0" size="488,164" advanced="true">
+    <text id="n12_cbf06" name="labelClock" xy="468,88" size="120,32" group="n20_cbf06" visible="false" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <graph id="n13_cbf06" name="bgClock" xy="596,0" size="268,32" group="n20_cbf06" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n14_cbf06" name="inputClock" xy="608,0" size="244,32" group="n20_cbf06" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="选择时钟 Tag"/>
+    <component id="n19_cbf06" name="btnPickClock" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="876,0" size="80,32" group="n20_cbf06">
+      <Button title="选择"/>
+    </component>
+    <text id="n15_cbf06" name="labelInterval" xy="468,88" size="120,32" group="n20_cbf06" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="间隔"/>
+    <graph id="n16_cbf06" name="bgInterval" xy="596,88" size="360,32" group="n20_cbf06" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n17_cbf06" name="inputInterval" xy="608,88" size="336,32" group="n20_cbf06" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="1" restrict="[0-9]"/>
+    <component id="n18_cbf06" name="toggleOnCreate" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="596,132" size="200,28" group="n20_cbf06">
+      <Button title="创建时触发"/>
+    </component>
+    <group id="n20_cbf06" name="periodic" xy="456,0" size="504,216" advanced="true">
       <gearDisplay controller="cPick" pages="1"/>
     </group>
-    <text id="n21_cbf06" name="labelSignalId" xy="468,0" size="120,32" group="n40_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="信号"/>
-    <graph id="n22_cbf06" name="bgSignal" xy="596,0" size="360,32" group="n40_cbf06" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n23_cbf06" name="inputSignal" xy="608,0" size="336,32" group="n40_cbf06" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="模组:编号"/>
-    <text id="n24_cbf06" name="labelCooldown" xy="468,44" size="120,32" group="n40_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="冷却"/>
-    <graph id="n25_cbf06" name="bgCooldown" xy="596,44" size="360,32" group="n40_cbf06" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n26_cbf06" name="inputCooldown" xy="608,44" size="336,32" group="n40_cbf06" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="0" restrict="[0-9]"/>
-    <text id="n27_cbf06" name="labelQuery" xy="468,88" size="120,32" group="n40_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标签条件"/>
+    <text id="n21_cbf06" name="labelSignalId" xy="468,0" size="120,32" group="n40_cbf06" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="信号"/>
+    <graph id="n22_cbf06" name="bgSignal" xy="596,0" size="360,32" group="n40_cbf06" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n23_cbf06" name="inputSignal" xy="608,0" size="336,32" group="n40_cbf06" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="模组:编号"/>
+    <text id="n24_cbf06" name="labelCooldown" xy="468,44" size="120,32" group="n40_cbf06" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="冷却"/>
+    <graph id="n25_cbf06" name="bgCooldown" xy="596,44" size="360,32" group="n40_cbf06" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n26_cbf06" name="inputCooldown" xy="608,44" size="336,32" group="n40_cbf06" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="0" restrict="[0-9]"/>
+    <text id="n27_cbf06" name="labelQuery" xy="468,88" size="120,32" group="n40_cbf06" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标签条件"/>
     <component id="n28_cbf06" name="comboQuery" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="596,88" size="360,32" group="n40_cbf06">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n29_cbf06" name="labelTags" xy="468,132" size="120,28" group="n40_cbf06" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="条件标签"/>
+    <text id="n29_cbf06" name="labelTags" xy="468,132" size="120,28" group="n40_cbf06" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="条件标签"/>
     <component id="n30_cbf06" name="btnAddTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="836,132" size="120,28" group="n40_cbf06">
       <Button title="添加"/>
     </component>
-    <list id="n31_cbf06" name="tags" xy="468,168" size="488,80" group="n40_cbf06" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2linr1" autoClearItems="true"/>
+    <list id="n31_cbf06" name="tags" xy="468,168" size="488,80" group="n40_cbf06" visible="false" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2linr1" autoClearItems="true"/>
+    <component id="n47_cbf06" name="signalCondition" src="fld05" fileName="ItemFieldFormula.xml" xy="468,88" size="488,240"/>
     <group id="n40_cbf06" name="signal" xy="468,0" size="488,248" advanced="true">
       <gearDisplay controller="cPick" pages="2"/>
     </group>
-    <text id="n41_cbf06" name="labelEffects" xy="980,0" size="160,28" group="n50_cbf06" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="效果"/>
+    <text id="n41_cbf06" name="labelEffects" xy="980,0" size="160,28" group="n50_cbf06" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="效果"/>
     <component id="n42_cbf06" name="btnAddEffect" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="1140,0" size="88,28" group="n50_cbf06">
       <Button title="添加"/>
     </component>

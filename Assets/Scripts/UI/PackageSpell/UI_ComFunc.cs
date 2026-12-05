@@ -39,11 +39,16 @@ namespace PackageSpell
         public GTextField m_unitName;
         public PackageCommon.UI_ButtonSecondary m_btnSwitchUnit;
         public PackageCommon.UI_ButtonSecondary m_btnAddDummy;
+        public PackageCommon.UI_ButtonCheck m_toggleLiveStep;
+        public UI_ButtonTip m_btnLiveStepTip;
         public GTextField m_funcSkill;
         public PackageCommon.UI_ButtonSecondary m_btnAddKey;
         public PackageCommon.UI_ButtonSecondary m_btnDeleteKey;
+        public PackageCommon.UI_ButtonSecondary m_btnAdmission;
         public GTextField m_funcSpine;
         public PackageCommon.UI_ButtonSecondary m_btnAddClip;
+        public PackageCommon.UI_ButtonSecondary m_btnAddGroup;
+        public PackageCommon.UI_ButtonSecondary m_btnAddSkin;
         public GGroup m_spineBlock;
         public const string URL = "ui://skl4p8n2func01";
 
@@ -68,12 +73,17 @@ namespace PackageSpell
             m_unitName = (GTextField)GetChildAt(8);
             m_btnSwitchUnit = (PackageCommon.UI_ButtonSecondary)GetChildAt(9);
             m_btnAddDummy = (PackageCommon.UI_ButtonSecondary)GetChildAt(10);
-            m_funcSkill = (GTextField)GetChildAt(11);
-            m_btnAddKey = (PackageCommon.UI_ButtonSecondary)GetChildAt(12);
-            m_btnDeleteKey = (PackageCommon.UI_ButtonSecondary)GetChildAt(13);
-            m_funcSpine = (GTextField)GetChildAt(14);
-            m_btnAddClip = (PackageCommon.UI_ButtonSecondary)GetChildAt(15);
-            m_spineBlock = (GGroup)GetChildAt(16);
+            m_toggleLiveStep = (PackageCommon.UI_ButtonCheck)GetChildAt(11);
+            m_btnLiveStepTip = (UI_ButtonTip)GetChildAt(12);
+            m_funcSkill = (GTextField)GetChildAt(13);
+            m_btnAddKey = (PackageCommon.UI_ButtonSecondary)GetChildAt(14);
+            m_btnDeleteKey = (PackageCommon.UI_ButtonSecondary)GetChildAt(15);
+            m_btnAdmission = (PackageCommon.UI_ButtonSecondary)GetChildAt(16);
+            m_funcSpine = (GTextField)GetChildAt(17);
+            m_btnAddClip = (PackageCommon.UI_ButtonSecondary)GetChildAt(18);
+            m_btnAddGroup = (PackageCommon.UI_ButtonSecondary)GetChildAt(19);
+            m_btnAddSkin = (PackageCommon.UI_ButtonSecondary)GetChildAt(20);
+            m_spineBlock = (GGroup)GetChildAt(21);
         }
     }
 }

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="288,72">
+<component size="288,28">
   <displayList>
-    <text id="n0_tagr1" name="title" xy="0,0" size="288,40" fontSize="13" color="#e8e6e3" autoSize="none" text="标签"/>
-    <component id="n1_tagr1" name="btnEdit" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="176,44" size="52,28">
+    <text id="n0_tagr1" name="title" xy="0,0" size="172,28" fontSize="13" color="#e8e6e3" vAlign="middle" autoSize="shrink" singleLine="true" text="标签">
+      <relation target="n1_tagr1" sidePair="rightext-left"/>
+    </text>
+    <component id="n1_tagr1" name="btnEdit" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="176,0" size="52,28">
+      <relation target="n2_tagr1" sidePair="right-left"/>
       <Button title="编辑"/>
     </component>
-    <component id="n2_tagr1" name="btnRemove" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="232,44" size="56,28">
+    <component id="n2_tagr1" name="btnRemove" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="232,0" size="56,28">
+      <relation target="" sidePair="right-right"/>
       <Button title="删除"/>
     </component>
   </displayList>

@@ -7,6 +7,10 @@
     <component id="mnu06" name="WindowPick.xml" path="/" exported="true"/>
     <component id="mnu07" name="ItemPick.xml" path="/" exported="true"/>
     <component id="mnu08" name="ItemSpellRow.xml" path="/" exported="true"/>
+    <component id="ulb01" name="ComUnitBasic.xml" path="/" exported="true"/>
+    <component id="uls01" name="ComUnitSection.xml" path="/" exported="true"/>
+    <component id="ulp01" name="ComUnitSpine.xml" path="/" exported="true"/>
+    <component id="uld01" name="ComUnitDetail.xml" path="/" exported="true"/>
     <component id="mnu01" name="PanelUnitList.xml" path="/" exported="true"/>
     <component id="mnu02" name="PanelUnitEdit.xml" path="/" exported="true"/>
   </resources>

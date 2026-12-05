@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="528,58">
+  <displayList>
+    <text id="n0_fld01" name="title" xy="0,0" size="528,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="属性">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <component id="n1_fld01" name="combo" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="0,26" size="528,32">
+      <relation target="" sidePair="width-width"/>
+      <ComboBox visibleItemCount="8"/>
+    </component>
+  </displayList>
+</component>

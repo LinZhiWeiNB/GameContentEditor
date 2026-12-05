@@ -54,6 +54,20 @@ message ProjectArchive {
 
   // 每个技能一份预览布置。只留在编辑器项目里，不进导出的技能模块。
   repeated SpellPreviewLayout spell_previews = 18;
+
+  // 游戏开发者选择的游戏类型。0 自由移动，1 四边形战棋。
+  // 模组存档不使用，技能预览以游戏数据包里的同一项为准。
+  uint32 game_kind = 19;
+
+  // 技能预览是否在每帧结束提交一次逻辑帧步进。0 关，1 开。
+  // 整个项目共用，不按技能分开记，也不进导出的数据包。
+  uint32 live_frame_step = 20;
+
+  // 本项目单位、Buff、技能的备注名。键是完整标识，模组 ID 在高 32 位。
+  // 其他数据源的条目也可以在本项目里起名。SpellModuleData 里没有这些名字，导出时不带上。
+  map<uint64, string> unit_names = 21;
+  map<uint64, string> buff_names = 22;
+  map<uint64, string> spell_names = 23;
 }
 
 // 一条单位预设。纳入的属性按属性标识记录。
@@ -63,15 +77,24 @@ message UnitPreset {
   repeated uint64 attributes = 3;
 }
 
-// 一条单位。属性预设只有一个，属性值是这个属性的数值。
-// preset_attributes 仍是重复字段，用来读旧存档；编辑时只保留第一项。
+// 一条单位。它选用一条单位预设，属性值是这条预设里各属性的数值。
+// 运行时只认 preset_id。字段 2 曾是属性标识列表，读旧存档时跳过。
+message EditorUnitSkin {
+  string part = 1;
+  string skin = 2;
+}
+
 message EditorUnit {
   uint64 id = 1;
-  repeated uint64 preset_attributes = 2;
+  reserved 2;
+  reserved "preset_attributes";
   repeated EditorUnitValue values = 3;
   repeated uint64 active_spells = 4;
   repeated uint64 passive_spells = 5;
   string spine_key = 6;
+  uint64 preset_id = 7;
+  string spine_group = 8;
+  repeated EditorUnitSkin spine_skins = 9;
 }
 
 message EditorUnitValue {
@@ -85,7 +108,7 @@ message SpellPreviewLayout {
   repeated SpellPreviewActor actors = 2;
 }
 
-// 预览场上的一个单位。位置、标签、属性预设和初始值都不导出。
+// 预览场上的一个单位。位置、标签、单位预设和初始值都不导出。
 message SpellPreviewActor {
   uint64 stable_id = 1;
   uint64 unit_id = 2;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="528,32">
+  <displayList>
+    <component id="n0_fld03" name="check" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="0,2" size="528,28">
+      <relation target="" sidePair="width-width"/>
+      <Button title="选项"/>
+    </component>
+  </displayList>
+</component>

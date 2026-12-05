@@ -28,17 +28,10 @@ namespace PackageSpell
             return (EcMode)m_cMode.selectedIndex;
         }
 
-        public GGraph m_cardTags;
-        public GGraph m_cardValues;
-        public GTextField m_labelTags;
-        public PackageCommon.UI_ButtonSecondary m_btnAddTag;
-        public GTextField m_empty;
-        public GList m_tags;
-        public GTextField m_labelPreset;
-        public PackageCommon.UI_ButtonSecondary m_btnPreset;
-        public GTextField m_valueEmpty;
-        public GList m_values;
-        public GTextField m_report;
+        public UI_ComUnitTags m_tagsBlock;
+        public UI_ComUnitBuffs m_buffsBlock;
+        public UI_ComUnitValues m_valuesBlock;
+        public UI_ComUnitSpine m_spineBlock;
         public const string URL = "ui://skl4p8n2unit1";
 
         public static UI_ComUnitInspect CreateInstance()
@@ -51,17 +44,10 @@ namespace PackageSpell
             base.ConstructFromXML(xml);
 
             m_cMode = GetControllerAt(0);
-            m_cardTags = (GGraph)GetChildAt(0);
-            m_cardValues = (GGraph)GetChildAt(1);
-            m_labelTags = (GTextField)GetChildAt(2);
-            m_btnAddTag = (PackageCommon.UI_ButtonSecondary)GetChildAt(3);
-            m_empty = (GTextField)GetChildAt(4);
-            m_tags = (GList)GetChildAt(5);
-            m_labelPreset = (GTextField)GetChildAt(6);
-            m_btnPreset = (PackageCommon.UI_ButtonSecondary)GetChildAt(7);
-            m_valueEmpty = (GTextField)GetChildAt(8);
-            m_values = (GList)GetChildAt(9);
-            m_report = (GTextField)GetChildAt(10);
+            m_tagsBlock = (UI_ComUnitTags)GetChildAt(0);
+            m_buffsBlock = (UI_ComUnitBuffs)GetChildAt(1);
+            m_valuesBlock = (UI_ComUnitValues)GetChildAt(2);
+            m_spineBlock = (UI_ComUnitSpine)GetChildAt(3);
         }
     }
 }

@@ -16,11 +16,12 @@ namespace PackageSpell
         public GTextInput m_inputSteps;
         public GTextField m_labelScope;
         public PackageResource.UI_ComboValue m_comboScope;
+        public GGraph m_bgClock;
+        public GTextInput m_inputClock;
+        public PackageCommon.UI_ButtonSecondary m_btnPickClock;
         public GTextField m_labelIterator;
         public PackageResource.UI_ComboValue m_comboIterator;
         public GTextField m_labelClock;
-        public GGraph m_bgClock;
-        public GTextInput m_inputClock;
         public GTextField m_note;
         public const string URL = "ui://skl4p8n2cbf02";
 
@@ -40,12 +41,13 @@ namespace PackageSpell
             m_inputSteps = (GTextInput)GetChildAt(4);
             m_labelScope = (GTextField)GetChildAt(5);
             m_comboScope = (PackageResource.UI_ComboValue)GetChildAt(6);
-            m_labelIterator = (GTextField)GetChildAt(7);
-            m_comboIterator = (PackageResource.UI_ComboValue)GetChildAt(8);
-            m_labelClock = (GTextField)GetChildAt(9);
-            m_bgClock = (GGraph)GetChildAt(10);
-            m_inputClock = (GTextInput)GetChildAt(11);
-            m_note = (GTextField)GetChildAt(12);
+            m_bgClock = (GGraph)GetChildAt(7);
+            m_inputClock = (GTextInput)GetChildAt(8);
+            m_btnPickClock = (PackageCommon.UI_ButtonSecondary)GetChildAt(9);
+            m_labelIterator = (GTextField)GetChildAt(10);
+            m_comboIterator = (PackageResource.UI_ComboValue)GetChildAt(11);
+            m_labelClock = (GTextField)GetChildAt(12);
+            m_note = (GTextField)GetChildAt(13);
         }
     }
 }

@@ -6,17 +6,20 @@
     <text id="n0_cbf02" name="labelSteps" xy="24,24" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="持续步数"/>
     <graph id="n1_cbf02" name="bgSteps" xy="24,50" size="420,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <text id="n2_cbf02" name="inputSteps" xy="36,50" size="396,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="1" restrict="[0-9]"/>
-    <text id="n3_cbf02" name="labelScope" xy="24,106" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时钟作用域"/>
-    <component id="n4_cbf02" name="comboScope" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,132" size="420,32">
+    <text id="n3_cbf02" name="labelScope" xy="24,106" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时钟"/>
+    <component id="n4_cbf02" name="comboScope" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,132" size="420,32" visible="false">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n5_cbf02" name="labelIterator" xy="24,188" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时钟"/>
+    <graph id="n8_cbf02" name="bgClock" xy="24,132" size="308,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n9_cbf02" name="inputClock" xy="36,132" size="284,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="选择时钟 Tag"/>
+    <component id="n13_cbf02" name="btnPickClock" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="344,132" size="100,32">
+      <Button title="选择"/>
+    </component>
+    <text id="n5_cbf02" name="labelIterator" xy="24,188" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="匹配方式"/>
     <component id="n6_cbf02" name="comboIterator" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,214" size="420,32">
       <ComboBox visibleItemCount="8"/>
     </component>
-    <text id="n7_cbf02" name="labelClock" xy="24,270" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时钟标识"/>
-    <graph id="n8_cbf02" name="bgClock" xy="24,296" size="420,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n9_cbf02" name="inputClock" xy="36,296" size="396,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" input="true" prompt="模组:编号"/>
-    <text id="n10_cbf02" name="note" xy="24,360" size="1400,72" fontSize="13" color="#ff8d887e" autoSize="height" text="只有计时策略会减少剩余步数。逻辑帧和回合是库里的时钟，其他时钟填模组:编号。全局时钟的作用域是 0；目标和来源使用对应单位的稳定标识。"/>
+    <text id="n7_cbf02" name="labelClock" xy="24,270" size="420,22" visible="false" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <text id="n10_cbf02" name="note" xy="24,360" size="1400,72" fontSize="13" color="#ff8d887e" autoSize="height" text="只有计时策略会减少剩余步数。时长和周期各自配置时钟 Tag 与匹配方式。项目的时钟系统筛好单位后，用同一个 Tag 步进，对上的时长和周期才会前进。"/>
   </displayList>
 </component>

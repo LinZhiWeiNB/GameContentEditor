@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="28,28" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver" selected="0"/>
+  <displayList>
+    <graph id="n0_trn6" name="bg" xy="0,0" size="28,28" type="rect" lineSize="0" fillColor="#ff2a2e38" corner="4">
+      <gearDisplay controller="button" pages="1,2,3"/>
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <graph id="n1_trn6" name="arrow" xy="6,6" size="16,16" type="polygon" lineSize="0" fillColor="#ffe8e6e3" points="1,2,10,8,1,14,1,11,5,8,1,5"/>
+    <graph id="n2_trn6" name="bar" xy="6,6" size="16,16" type="polygon" lineSize="0" fillColor="#ffe8e6e3" points="13,2,15,2,15,14,13,14"/>
+  </displayList>
+  <Button/>
+</component>

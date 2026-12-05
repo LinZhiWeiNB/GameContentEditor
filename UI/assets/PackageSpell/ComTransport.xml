@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="156,28">
+  <displayList>
+    <component id="n0_trn1" name="btnFirst" src="trn02" fileName="BtnFrameFirst.xml" xy="0,0"/>
+    <component id="n1_trn1" name="btnPrev" src="trn03" fileName="BtnFramePrev.xml" xy="32,0"/>
+    <component id="n2_trn1" name="btnPlay" src="trn04" fileName="BtnFramePlay.xml" xy="64,0"/>
+    <component id="n3_trn1" name="btnNext" src="trn05" fileName="BtnFrameNext.xml" xy="96,0"/>
+    <component id="n4_trn1" name="btnLast" src="trn06" fileName="BtnFrameLast.xml" xy="128,0"/>
+  </displayList>
+</component>

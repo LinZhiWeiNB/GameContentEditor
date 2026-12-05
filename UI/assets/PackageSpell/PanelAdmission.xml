@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1600,900">
+  <displayList>
+    <graph id="n0_padm1" name="mask" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#8c000000">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <graph id="n1_padm1" name="card" xy="480,230" size="640,440" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff1a1a1a" corner="8">
+      <relation target="" sidePair="center-center,middle-middle"/>
+    </graph>
+    <text id="n2_padm1" name="title" xy="504,250" size="480,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="技能准入">
+      <relation target="n1_padm1" sidePair="left-left,top-top"/>
+    </text>
+    <text id="n3_padm1" name="hint" xy="504,286" size="592,40" fontSize="13" color="#ffb7b2a8" autoSize="none" text="目标和来源都是准备施法的单位。空公式不筛选，大于 0 才允许开始。">
+      <relation target="n1_padm1" sidePair="left-left,top-top"/>
+    </text>
+    <component id="n4_padm1" name="formula" src="fld05" fileName="ItemFieldFormula.xml" xy="504,334" size="592,244">
+      <relation target="n1_padm1" sidePair="left-left,top-top"/>
+    </component>
+    <component id="n5_padm1" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="1008,610" size="88,32">
+      <relation target="n1_padm1" sidePair="right-right,bottom-bottom"/>
+      <Button title="关闭"/>
+    </component>
+  </displayList>
+</component>

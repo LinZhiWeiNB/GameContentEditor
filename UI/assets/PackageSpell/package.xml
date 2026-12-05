@@ -22,27 +22,50 @@
     <component id="insp01" name="ComInspect.xml" path="/" exported="true"/>
     <component id="skin1" name="ComSkillInspect.xml" path="/" exported="true"/>
     <component id="spin1" name="ComSpineInspect.xml" path="/" exported="true"/>
+    <component id="sfx01" name="ComSpineEffect.xml" path="/" exported="true"/>
     <component id="time01" name="ComTimeline.xml" path="/" exported="true"/>
+    <component id="trn01" name="ComTransport.xml" path="/" exported="true"/>
+    <component id="trn02" name="BtnFrameFirst.xml" path="/" exported="true"/>
+    <component id="trn03" name="BtnFramePrev.xml" path="/" exported="true"/>
+    <component id="trn04" name="BtnFramePlay.xml" path="/" exported="true"/>
+    <component id="trn05" name="BtnFrameNext.xml" path="/" exported="true"/>
+    <component id="trn06" name="BtnFrameLast.xml" path="/" exported="true"/>
     <component id="tagr1" name="ItemSpellTag.xml" path="/" exported="true"/>
     <component id="unit1" name="ComUnitInspect.xml" path="/" exported="true"/>
+    <component id="utb01" name="ComUnitTags.xml" path="/" exported="true"/>
+    <component id="utb02" name="ComUnitBuffs.xml" path="/" exported="true"/>
+    <component id="utb03" name="ComUnitValues.xml" path="/" exported="true"/>
+    <component id="utb04" name="ComUnitSpine.xml" path="/" exported="true"/>
+    <component id="utsk1" name="ItemUnitSkin.xml" path="/" exported="true"/>
     <component id="utag1" name="ItemUnitTag.xml" path="/" exported="true"/>
     <component id="linr1" name="ItemSpellLine.xml" path="/" exported="true"/>
     <component id="ptag1" name="PanelTagPick.xml" path="/" exported="true"/>
     <component id="pblk1" name="PanelBlank.xml" path="/" exported="true"/>
+    <component id="padm1" name="PanelAdmission.xml" path="/" exported="true"/>
     <component id="tip01" name="ButtonTip.xml" path="/" exported="true"/>
     <component id="itag1" name="ItemInfoTag.xml" path="/" exported="true"/>
     <component id="iatr1" name="ItemInfoAttr.xml" path="/" exported="true"/>
     <component id="uinf1" name="ComUnitInfo.xml" path="/" exported="true"/>
     <component id="uval1" name="ItemUnitValue.xml" path="/" exported="true"/>
+    <component id="ubuf1" name="ItemUnitBuff.xml" path="/" exported="true"/>
+    <component id="ibuf1" name="ItemInfoBuff.xml" path="/" exported="true"/>
     <component id="pbf01" name="PanelBuffList.xml" path="/" exported="true"/>
     <component id="pbf02" name="PanelBuff.xml" path="/" exported="true"/>
     <component id="cbf01" name="ComBuffPolicy.xml" path="/" exported="true"/>
     <component id="cbf02" name="ComBuffDuration.xml" path="/" exported="true"/>
     <component id="cbf03" name="ComBuffExclusive.xml" path="/" exported="true"/>
     <component id="cbf04" name="ComBuffTags.xml" path="/" exported="true"/>
+    <component id="cbf08" name="ComBuffGate.xml" path="/" exported="true"/>
+    <component id="cbf09" name="ComBuffGrant.xml" path="/" exported="true"/>
     <component id="cbf05" name="ComBuffEffects.xml" path="/" exported="true"/>
     <component id="cbf06" name="ComBuffTriggers.xml" path="/" exported="true"/>
     <component id="cbf07" name="ComBuffEffectForm.xml" path="/" exported="true"/>
+    <component id="fld01" name="ItemFieldCombo.xml" path="/" exported="true"/>
+    <component id="fld02" name="ItemFieldInput.xml" path="/" exported="true"/>
+    <component id="fld03" name="ItemFieldCheck.xml" path="/" exported="true"/>
+    <component id="fld04" name="ItemFieldTag.xml" path="/" exported="true"/>
+    <component id="fld05" name="ItemFieldFormula.xml" path="/" exported="true"/>
+    <component id="fld06" name="ItemFieldNote.xml" path="/" exported="true"/>
   </resources>
   <publish name="" genCode="true"/>
 </packageDescription>

@@ -17,7 +17,7 @@
     </component>
     <text id="n4_pbf01" name="title" xy="112,20" size="200,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="Buff"/>
     <graph id="n5_pbf01" name="bgSearch" xy="16,68" size="448,36" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n6_pbf01" name="search" xy="28,68" size="424,36" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="搜索标识或策略"/>
+    <text id="n6_pbf01" name="search" xy="28,68" size="424,36" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="搜索备注名、标识或策略"/>
     <component id="n7_pbf01" name="toggleOthers" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="16,112" size="448,28">
       <Button checked="true" title="显示其他数据源" controller="cOwn" page="0"/>
     </component>
@@ -50,6 +50,9 @@
     <component id="n18_pbf01" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="720,26" size="120,36" group="n60_pbf01">
       <Button title="编辑"/>
     </component>
+    <text id="n70_pbf01" name="labelName" xy="856,32" size="56,24" group="n60_pbf01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="备注名"/>
+    <graph id="n71_pbf01" name="bgName" xy="916,26" size="620,36" group="n60_pbf01" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n72_pbf01" name="inputName" xy="928,26" size="596,36" group="n60_pbf01" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" prompt="[color=#8d8270]给这个 Buff 起个备注名[/color]"/>
     <text id="n19_pbf01" name="note" xy="512,68" size="1040,36" group="n60_pbf01" fontSize="13" color="#ff8d887e" autoSize="none" text=""/>
     <text id="n20_pbf01" name="labelId" xy="512,112" size="160,28" group="n60_pbf01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标识"/>
     <text id="n21_pbf01" name="valueId" xy="680,112" size="860,28" group="n60_pbf01" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text=""/>

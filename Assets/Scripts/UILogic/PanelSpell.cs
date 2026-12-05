@@ -37,6 +37,7 @@ namespace UILogic
             public int Match;
             public bool LinkCast = true;
             public bool Cooldown;
+            public string Condition = "";
             public readonly List<ulong> Tags = new List<ulong>();
             public readonly List<ulong> Buffs = new List<ulong>();
             public string Anim = "";
@@ -50,6 +51,10 @@ namespace UILogic
             public int EndMode;
             public int PauseAt = 1;
             public bool Pingpong;
+            public int EffectId;
+            public string GroupName = "";
+            public string SkinPart = "";
+            public string SkinName = "";
         }
 
         sealed class Track
@@ -93,6 +98,12 @@ namespace UILogic
         BlobAssetReference<SpellCatalogBlob> _previewCatalog;
         bool _ignoreProgress;
         bool _progressBound;
+        GTweener _play;
+        bool _fromTween;
+        bool _transportBound;
+        bool _transportNoted;
+        bool _transportKeys;
+        EventCallback1 _onTransportKey;
         bool _showingPreview;
         bool _entered;
         bool _editing = true;
@@ -105,11 +116,23 @@ namespace UILogic
         GComponent _func;
         GComponent _inspect;
         GComponent _skillInspect;
+        FormulaField _conditionField;
         GComponent _spineInspect;
         GComponent _unitInspect;
+        GComponent _unitScroll;
+        bool _unitScrollReady;
+        bool _unitDrag;
+        bool _spineUiNoted;
+        float _unitPointer;
+        float _unitGrip;
         PreviewActor _unitActor;
         readonly List<ulong> _previewAttrs = new List<ulong>();
         bool _presetUiNoted;
+        bool _buffUiNoted;
+        static readonly Color32 ActiveBuff = new Color32(0xE8, 0xE6, 0xE3, 0xFF);
+        static readonly Color32 ActiveBuffDetail = new Color32(0xB7, 0xB2, 0xA8, 0xFF);
+        static readonly Color32 EndedBuff = new Color32(0x8D, 0x88, 0x7E, 0xFF);
+        static readonly Color32 EndedBuffDetail = new Color32(0x6E, 0x6A, 0x64, 0xFF);
         PreviewActor _presetTitleActor;
         ulong _presetTitleId;
         string _presetTitle = "选择";
@@ -121,6 +144,11 @@ namespace UILogic
         const int InspectEmpty = 0;
         const int InspectSkill = 1;
         const int InspectSpine = 2;
+        const int InspectSpineEffect = 4;
+        const int SpineEffectGroup = 60;
+        const int SpineEffectSkin = 61;
+        static readonly SpellPresentationTrackId SpineChangeGroup = SpellPresentationTrackId.Combine(0, SpineEffectGroup);
+        static readonly SpellPresentationTrackId SpineChangeSkin = SpellPresentationTrackId.Combine(0, SpineEffectSkin);
         const int InspectUnit = 3;
         static readonly Color EditableColor = new Color(0.91f, 0.90f, 0.89f);
         static readonly Color LockedColor = new Color(0.55f, 0.53f, 0.49f);
@@ -204,7 +232,7 @@ namespace UILogic
             {
                 _spellId = spellId;
                 ProjectSession.EnsureOwnSpell(spellId);
-                Label(_func, "title").text = "技能 " + new SpellId(spellId);
+                Label(_func, "title").text = ProjectSession.SpellName(spellId);
             }
 
             if (data != null && data.Length > 1 && data[1] is ulong unitId)
@@ -216,12 +244,43 @@ namespace UILogic
             Btn(_func, "btnSwitchUnit").onClick.Set(ToggleUnits);
             Label(_func, "unitName").text = "未选择";
             Btn(_func, "btnAddKey").onClick.Set(AddSkillKey);
+            BindAdmissionButton();
             Btn(_func, "btnAddDummy").onClick.Set(() => SpellPreviewStage.AddDummy());
+            BindLiveStep();
             var deleteKey = Btn(_func, "btnDeleteKey");
             if (deleteKey != null)
                 deleteKey.onClick.Set(DeleteSelectedKey);
             DeleteGesture.Bind(this, OnDeletePressed);
+            BindTransportKeys();
+            BindTransport();
             Btn(_func, "btnAddClip").onClick.Set(AddSpineClip);
+            var addGroup = Btn(_func, "btnAddGroup");
+            if (addGroup != null)
+                addGroup.onClick.Set(() => AddSpineEffect(SpineEffectGroup));
+            var addSkin = Btn(_func, "btnAddSkin");
+            if (addSkin != null)
+                addSkin.onClick.Set(() => AddSpineEffect(SpineEffectSkin));
+            BindEffectInput("inputGroup", value =>
+            {
+                if (!EditingEffect(SpineEffectGroup)) return;
+                Current().GroupName = value;
+                RecordRender(TrackKind.Spine);
+                RenderTracks();
+            });
+            BindEffectInput("inputPart", value =>
+            {
+                if (!EditingEffect(SpineEffectSkin)) return;
+                Current().SkinPart = value;
+                RecordRender(TrackKind.Spine);
+                RenderTracks();
+            });
+            BindEffectInput("inputSkin", value =>
+            {
+                if (!EditingEffect(SpineEffectSkin)) return;
+                Current().SkinName = value;
+                RecordRender(TrackKind.Spine);
+                RenderTracks();
+            });
             BindSkillFrame();
             BindUnitInspect();
             Radio(SpineRoot(), "endPause").onChanged.Add(() => SaveEnd(0, Radio(SpineRoot(), "endPause").selected));
@@ -267,13 +326,23 @@ namespace UILogic
         public override void OnShow()
         {
             DeleteGesture.Bind(this, OnDeletePressed);
+            BindTransportKeys();
+            BindTransport();
             if (!_entered || !SkillSelected()) return;
             ApplyInspector();
             RunPreviewSim();
         }
 
+        public override void OnHide()
+        {
+            StopPlay();
+            UnbindTransportKeys();
+        }
+
         public override void OnClose()
         {
+            StopPlay();
+            UnbindTransportKeys();
             DeleteGesture.Unbind(this);
             CloseDialogs();
             SpellPreviewStage.Changed -= OnStageChanged;
@@ -366,27 +435,34 @@ namespace UILogic
             _applying = true;
             Label(_inspect, "inspectKind").text = actor.Unit == null
                 ? actor.name
-                : new SpellId(actor.Unit.Id).ToString();
+                : ProjectSession.UnitName(actor.Unit.Id);
             if (UnitInspectReady())
             {
                 _cInspect.selectedIndex = InspectUnit;
                 var mode = _unitInspect.GetController("cMode");
                 if (mode != null)
                     mode.selectedIndex = _editing ? 0 : 1;
-                var heading = Label(_unitInspect, "labelTags");
+                var tagsRoot = UnitRoot("tagsBlock");
+                var heading = Label(tagsRoot, "labelTags");
                 if (heading != null)
                     heading.text = _editing ? "起始标签" : "标签";
-                var add = Btn(_unitInspect, "btnAddTag");
+                var add = Btn(tagsRoot, "btnAddTag");
                 if (add != null)
                     add.visible = _editing;
+                PrepareUnitBlocks();
                 RenderUnitTags();
+                RenderUnitBuffs();
                 RenderUnitValues();
-                var report = Label(_unitInspect, "report");
+                RenderUnitSpine();
+                var valuesRoot = UnitRoot("valuesBlock");
+                var report = Label(valuesRoot, "report");
                 if (report != null)
                 {
                     report.text = UnitBody(actor);
-                    report.visible = ListOf(_unitInspect, "values") == null;
+                    report.visible = ListOf(valuesRoot, "values") == null;
                 }
+
+                LayoutUnitInspect();
             }
             else
             {
@@ -409,83 +485,172 @@ namespace UILogic
         {
             if (_unitInspect == null)
                 return;
-            var add = Btn(_unitInspect, "btnAddTag");
+            var add = Btn(UnitRoot("tagsBlock"), "btnAddTag");
             if (add != null)
                 add.onClick.Set(AddUnitTag);
-            var preset = Btn(_unitInspect, "btnPreset");
+            var preset = Btn(UnitRoot("valuesBlock"), "btnPreset");
             if (preset != null)
                 preset.onClick.Set(PickDummyPreset);
+            BindUnitScroll();
         }
 
         void RenderUnitTags()
         {
             var actor = _unitActor;
-            var list = ListOf(_unitInspect, "tags");
+            var root = UnitRoot("tagsBlock");
+            var list = ListOf(root, "tags");
             if (actor == null || list == null)
                 return;
             var tags = _editing ? actor.DefaultTags : actor.Tags;
-            var empty = Label(_unitInspect, "empty");
+            var empty = Label(root, "empty");
             if (empty != null)
                 empty.visible = tags.Count == 0;
             list.itemRenderer = (index, obj) =>
             {
                 var row = obj.asCom;
                 var id = tags[index];
-                row.SetSize(list.width, _editing ? 76f : 44f);
-                var title = row.GetChild("title") as GTextField;
-                if (title != null)
-                {
-                    title.singleLine = false;
-                    title.SetSize(list.width, 40f);
-                    title.text = TagPath(id);
-                }
-
+                const float rowH = 28f;
+                row.SetSize(list.width, rowH);
                 var mode = row.GetController("cMode");
                 if (mode != null)
                     mode.selectedIndex = _editing ? 0 : 1;
+                var remove = row.GetChild("btnRemove") as GButton;
+                var edit = row.GetChild("btnEdit") as GButton;
                 var check = row.GetChild("castLink") as GButton;
+                var cursor = list.width;
+                if (remove != null)
+                {
+                    remove.visible = _editing;
+                    remove.SetSize(56f, rowH);
+                    if (_editing)
+                        cursor -= remove.width;
+                    remove.SetXY(cursor, 0f);
+                    remove.onClick.Set(() => RemoveUnitTag(actor, id));
+                }
+
+                if (edit != null)
+                {
+                    edit.visible = _editing;
+                    edit.SetSize(52f, rowH);
+                    if (_editing)
+                        cursor -= edit.width + 4f;
+                    edit.SetXY(cursor, 0f);
+                    edit.onClick.Set(() => EditTag(id));
+                }
+
                 if (check != null)
                 {
                     check.visible = _editing;
+                    check.title = "施法";
+                    check.SetSize(72f, rowH);
+                    if (_editing)
+                        cursor -= check.width + 4f;
+                    check.SetXY(cursor, 0f);
                     check.onChanged.Set(() => SetUnitCast(actor, id, check.selected));
                     check.selected = actor.CastTags.Contains(id);
                 }
 
-                var edit = row.GetChild("btnEdit") as GButton;
-                if (edit != null)
+                var title = row.GetChild("title") as GTextField;
+                if (title != null)
                 {
-                    edit.visible = _editing;
-                    edit.onClick.Set(() => EditTag(id));
-                }
-
-                var remove = row.GetChild("btnRemove") as GButton;
-                if (remove != null)
-                {
-                    remove.visible = _editing;
-                    remove.onClick.Set(() => RemoveUnitTag(actor, id));
+                    title.singleLine = true;
+                    title.autoSize = AutoSizeType.Shrink;
+                    title.SetXY(0f, 0f);
+                    title.SetSize(Mathf.Max(24f, cursor - (_editing ? 4f : 0f)), rowH);
+                    title.text = TagPath(id);
                 }
             };
             list.numItems = tags.Count;
         }
 
+        void RenderUnitBuffs()
+        {
+            var actor = _unitActor;
+            var root = UnitRoot("buffsBlock");
+            var list = ListOf(root, "buffs");
+            var empty = Label(root, "buffEmpty");
+            if (list == null)
+            {
+                if (!_editing && !_buffUiNoted)
+                {
+                    _buffUiNoted = true;
+                    Debug.LogWarning("PackageSpell 里的单位检视还没有 Buff 列表，先在 FairyGUI 发布技能包。");
+                }
+
+                return;
+            }
+
+            if (actor == null || _editing || !actor.HasSample)
+            {
+                list.numItems = 0;
+                if (empty != null)
+                    empty.visible = false;
+                return;
+            }
+
+            var buffs = actor.Buffs;
+            if (empty != null)
+            {
+                empty.visible = buffs.Count == 0;
+                empty.text = "这一帧没有 Buff";
+            }
+
+            list.itemRenderer = (index, obj) =>
+            {
+                var row = obj.asCom;
+                var sample = buffs[index];
+                const float rowH = 28f;
+                row.SetSize(list.width, rowH);
+                var detailW = Mathf.Min(120f, Mathf.Max(48f, list.width * 0.42f));
+                var detail = row.GetChild("detail") as GTextField;
+                if (detail != null)
+                {
+                    detail.singleLine = true;
+                    detail.autoSize = AutoSizeType.Shrink;
+                    detail.align = AlignType.Right;
+                    detail.SetSize(detailW, rowH);
+                    detail.SetXY(list.width - detailW, 0f);
+                    detail.text = BuffRules.FrameDetail(sample.Id, sample.Stacks, sample.Remain);
+                }
+
+                var title = row.GetChild("title") as GTextField;
+                if (title != null)
+                {
+                    title.singleLine = true;
+                    title.autoSize = AutoSizeType.Shrink;
+                    title.SetXY(0f, 0f);
+                    title.SetSize(Mathf.Max(24f, list.width - (detail == null ? 0f : detailW + 8f)), rowH);
+                    title.text = BuffRules.FrameTitle(sample.Id);
+                }
+
+                var active = sample.Alive != 0;
+                if (title != null)
+                    title.color = active ? ActiveBuff : EndedBuff;
+                if (detail != null)
+                    detail.color = active ? ActiveBuffDetail : EndedBuffDetail;
+            };
+            list.numItems = buffs.Count;
+        }
+
         void RenderUnitValues()
         {
             var actor = _unitActor;
-            var list = ListOf(_unitInspect, "values");
-            var button = Btn(_unitInspect, "btnPreset");
-            var heading = Label(_unitInspect, "labelPreset");
-            var empty = Label(_unitInspect, "valueEmpty");
+            var root = UnitRoot("valuesBlock");
+            var list = ListOf(root, "values");
+            var button = Btn(root, "btnPreset");
+            var heading = Label(root, "labelPreset");
+            var empty = Label(root, "valueEmpty");
             if (actor == null)
                 return;
             if (list == null && _editing && !_presetUiNoted)
             {
                 _presetUiNoted = true;
-                Debug.LogWarning("PackageSpell 里的单位检视还没有属性预设，先在 FairyGUI 发布技能包。");
+                Debug.LogWarning("PackageSpell 里的单位检视还没有单位预设，先在 FairyGUI 发布技能包。");
             }
 
             var dummy = actor.Unit == null;
             if (heading != null)
-                heading.text = _editing ? (dummy ? "属性预设" : "初始属性") : "本帧属性";
+                heading.text = _editing ? (dummy ? "单位预设" : "初始属性") : "本帧属性";
             if (button != null)
             {
                 button.visible = dummy;
@@ -533,18 +698,28 @@ namespace UILogic
                         input.SetSize(84f, 24f);
                 }
 
+                var kind = AttributeNumbers.Kind(id);
                 if (input != null)
                 {
                     input.singleLine = true;
+                    input.restrict = AttributeNumbers.Restrict(kind);
                     input.touchable = _editing;
                     input.color = _editing ? EditableColor : LockedColor;
-                    input.text = (_editing || !actor.HasSample ? DisplayedRaw(actor, id) : FrameRaw(actor, id)).ToString();
+                    if (!Typing(input))
+                        input.text = ShownNumber(actor, id, false);
                     input.onChanged.Set(() =>
                     {
                         if (_applying || !_editing)
                             return;
-                        long.TryParse(input.text, out var raw);
-                        WritePreviewValue(actor, id, raw);
+                        if (!AttributeNumbers.TryParse(input.text, kind, out var stored))
+                            return;
+                        WritePreviewValue(actor, id, stored);
+                    });
+                    input.onFocusOut.Set(() =>
+                    {
+                        if (_applying)
+                            return;
+                        input.text = ShownNumber(actor, id, false);
                     });
                 }
 
@@ -561,17 +736,26 @@ namespace UILogic
                 {
                     maxInput.visible = showMax;
                     maxInput.singleLine = true;
+                    maxInput.restrict = AttributeNumbers.Restrict(kind);
                     maxInput.touchable = maxEditable;
                     maxInput.color = maxEditable ? EditableColor : LockedColor;
                     if (showMax)
                     {
-                        maxInput.text = (_editing || !actor.HasSample ? DisplayedMax(actor, id) : FrameMax(actor, id)).ToString();
+                        if (!Typing(maxInput))
+                            maxInput.text = ShownNumber(actor, id, true);
                         maxInput.onChanged.Set(() =>
                         {
                             if (_applying || !maxEditable)
                                 return;
-                            long.TryParse(maxInput.text, out var max);
-                            WritePreviewMax(actor, id, max);
+                            if (!AttributeNumbers.TryParse(maxInput.text, kind, out var stored))
+                                return;
+                            WritePreviewMax(actor, id, stored);
+                        });
+                        maxInput.onFocusOut.Set(() =>
+                        {
+                            if (_applying)
+                                return;
+                            maxInput.text = ShownNumber(actor, id, true);
                         });
                     }
                 }
@@ -592,6 +776,412 @@ namespace UILogic
             list.numItems = attrs.Count;
         }
 
+        void RenderUnitSpine()
+        {
+            var block = UnitBlock("spineBlock");
+            var unit = _unitActor == null ? null : _unitActor.Unit;
+            var show = _editing && unit != null && !string.IsNullOrEmpty(unit.SpineKey);
+            if (block == null)
+            {
+                if (show && !_spineUiNoted)
+                {
+                    _spineUiNoted = true;
+                    Debug.LogWarning("PackageSpell 里的单位检视还没有初始外观和滚动条，先在 FairyGUI 发布技能包。");
+                }
+
+                return;
+            }
+
+            var combo = block.GetChild("comboGroup") as GComboBox;
+            var empty = block.GetChild("spineEmpty") as GTextField;
+            var list = block.GetChild("skins") as GList;
+            var label = block.GetChild("labelGroup");
+            SpinePreviewSetup setup = null;
+            var loaded = show && SpellPreviewStage.TryCasterSetup(unit, out setup);
+            var hasGroups = loaded && setup.Groups.Count > 0;
+            if (label != null)
+                label.visible = hasGroups;
+            if (combo != null)
+                combo.visible = hasGroups;
+            if (hasGroups)
+            {
+                var selected = MatchLook(setup.Groups, unit.SpineGroup);
+                if (selected.Length == 0)
+                    selected = setup.GroupId;
+                FillLookCombo(combo, setup.Groups, selected, PickUnitGroup);
+            }
+
+            var slots = loaded ? setup.Slots : null;
+            var bodyY = hasGroups ? 110f : 44f;
+            if (empty != null)
+                empty.y = bodyY;
+            if (list != null)
+                list.y = bodyY;
+            if (!show || slots == null || slots.Count == 0)
+            {
+                if (list != null)
+                    list.numItems = 0;
+                if (empty != null)
+                {
+                    empty.visible = show;
+                    if (!loaded)
+                        empty.text = "读不到这份骨骼的群组和皮肤";
+                    else if (!hasGroups)
+                        empty.text = "这份骨骼还没有群组和皮肤部位";
+                    else
+                        empty.text = "没有皮肤部位";
+                }
+
+                return;
+            }
+
+            if (empty != null)
+                empty.visible = false;
+            if (list == null)
+                return;
+            list.itemRenderer = (index, obj) =>
+            {
+                var row = obj.asCom;
+                var slot = slots[index];
+                row.SetSize(list.width, 64f);
+                var title = row.GetChild("title") as GTextField;
+                if (title != null)
+                {
+                    title.width = list.width;
+                    title.text = string.IsNullOrEmpty(slot.Name) ? "未命名" : slot.Name;
+                }
+
+                var box = row.GetChild("value") as GComboBox;
+                if (box != null)
+                    box.width = list.width;
+                var selected = MatchLook(slot.Skins, unit.SkinOf(slot.Id));
+                if (selected.Length == 0)
+                    selected = MatchLook(slot.Skins, unit.SkinOf(slot.Name));
+                if (selected.Length == 0)
+                    selected = slot.Chosen;
+                var part = slot.Id;
+                FillLookCombo(box, slot.Skins, selected, skin => PickUnitSkin(part, skin));
+            };
+            list.numItems = slots.Count;
+        }
+
+        void PrepareUnitBlocks()
+        {
+            if (!NestedUnit())
+                return;
+            var width = _unitInspect.width;
+            PrepareBlock(UnitBlock("tagsBlock"), "tags", "empty", width);
+            PrepareBlock(UnitBlock("buffsBlock"), "buffs", "buffEmpty", width);
+            PrepareBlock(UnitBlock("valuesBlock"), "values", "valueEmpty", width);
+            PrepareBlock(UnitBlock("spineBlock"), "skins", "spineEmpty", width);
+        }
+
+        static void PrepareBlock(GComponent block, string listName, string emptyName, float width)
+        {
+            if (block == null)
+                return;
+            block.width = width;
+            var inner = Mathf.Max(32f, width - 16f);
+            var list = block.GetChild(listName) as GList;
+            if (list != null)
+            {
+                list.x = 8f;
+                list.width = inner;
+                list.scrollItemToViewOnClick = false;
+            }
+
+            var empty = block.GetChild(emptyName);
+            if (empty != null)
+            {
+                empty.x = 8f;
+                empty.width = inner;
+            }
+        }
+
+        void LayoutUnitInspect()
+        {
+            if (!NestedUnit())
+                return;
+            var tags = UnitBlock("tagsBlock");
+            var buffs = UnitBlock("buffsBlock");
+            var values = UnitBlock("valuesBlock");
+            var spine = UnitBlock("spineBlock");
+            var unit = _unitActor == null ? null : _unitActor.Unit;
+            var showSpine = _editing && unit != null && !string.IsNullOrEmpty(unit.SpineKey);
+            FitBlock(tags, "cardTags", "tags", "empty", 28f);
+            FitBlock(buffs, "cardBuffs", "buffs", "buffEmpty", 28f);
+            FitBlock(values, "cardValues", "values", "valueEmpty", 64f);
+            FitSpine(spine);
+            var y = 0f;
+            y = Stack(tags, y, true);
+            y = Stack(buffs, y, !_editing);
+            y = Stack(values, y, true);
+            Stack(spine, y, showSpine);
+            _unitInspect.SetBoundsChangedFlag();
+            _unitInspect.EnsureBoundsCorrect();
+            BindUnitScroll();
+            UpdateUnitScroll();
+        }
+
+        void FitBlock(GComponent block, string cardName, string listName, string emptyName, float row)
+        {
+            if (block == null)
+                return;
+            var list = block.GetChild(listName) as GList;
+            var empty = block.GetChild(emptyName);
+            var useList = list != null && list.numItems > 0;
+            if (list != null)
+            {
+                list.visible = useList;
+                list.height = useList ? ContentHeight(list, row) : 0f;
+            }
+
+            if (empty != null)
+                empty.visible = !useList && empty.visible;
+            var body = useList ? (GObject)list : empty;
+            var bottom = 48f;
+            if (body != null && body.visible)
+                bottom = body.y + body.height + 8f;
+            var card = block.GetChild(cardName);
+            if (card != null)
+                card.SetSize(block.width, bottom);
+            block.height = bottom;
+        }
+
+        void FitSpine(GComponent block)
+        {
+            if (block == null)
+                return;
+            var list = block.GetChild("skins") as GList;
+            var empty = block.GetChild("spineEmpty");
+            var combo = block.GetChild("comboGroup");
+            var inner = Mathf.Max(32f, block.width - 16f);
+            if (combo != null)
+                combo.width = inner;
+            var useList = list != null && list.numItems > 0;
+            if (list != null)
+            {
+                list.visible = useList;
+                list.height = useList ? ContentHeight(list, 64f) : 0f;
+            }
+
+            var body = useList ? (GObject)list : empty;
+            var bottom = 48f;
+            if (body != null && body.visible)
+                bottom = body.y + body.height + 8f;
+            var card = block.GetChild("cardSpine");
+            if (card != null)
+                card.SetSize(block.width, bottom);
+            block.height = bottom;
+        }
+
+        static float ContentHeight(GList list, float row)
+        {
+            var count = list.numChildren;
+            if (count <= 0)
+                return list.numItems * row;
+            var height = 0f;
+            for (var i = 0; i < count; i++)
+            {
+                if (i > 0)
+                    height += list.lineGap;
+                var item = list.GetChildAt(i).height;
+                height += item > 1f ? item : row;
+            }
+
+            if (count < list.numItems)
+                height += (list.numItems - count) * (row + list.lineGap);
+            return height;
+        }
+
+        float Stack(GComponent block, float y, bool show)
+        {
+            if (block == null)
+                return y;
+            block.visible = show;
+            if (!show)
+            {
+                block.SetXY(0f, 0f);
+                block.height = 0f;
+                return y;
+            }
+
+            if (y > 0f)
+                y += 8f;
+            block.SetXY(0f, y);
+            return y + block.height;
+        }
+
+        bool NestedUnit()
+        {
+            return UnitBlock("tagsBlock") != null;
+        }
+
+        GComponent UnitBlock(string name)
+        {
+            return _unitInspect == null ? null : _unitInspect.GetChild(name) as GComponent;
+        }
+
+        GComponent UnitRoot(string block)
+        {
+            return UnitBlock(block) ?? _unitInspect;
+        }
+
+        void FillLookCombo(GComboBox box, List<SpineNamed> items, string selected, Action<string> pick)
+        {
+            if (box == null)
+                return;
+            box.onChanged.Set(() => { });
+            if (items == null || items.Count == 0)
+            {
+                box.items = new[] { "无" };
+                box.values = new[] { "" };
+                box.value = "";
+                box.touchable = false;
+                return;
+            }
+
+            var labels = new string[items.Count];
+            var keys = new string[items.Count];
+            var index = 0;
+            for (var i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                labels[i] = string.IsNullOrEmpty(item.Name) ? "未命名" : item.Name;
+                keys[i] = item.Id ?? "";
+                if (item.Id == selected)
+                    index = i;
+            }
+
+            box.items = labels;
+            box.values = keys;
+            box.touchable = true;
+            box.selectedIndex = index;
+            box.onChanged.Set(() =>
+            {
+                if (_applying || pick == null)
+                    return;
+                pick(box.value ?? "");
+            });
+        }
+
+        static string MatchLook(List<SpineNamed> items, string saved)
+        {
+            if (string.IsNullOrEmpty(saved) || items == null)
+                return "";
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i].Id == saved)
+                    return items[i].Id ?? "";
+            }
+
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i].Name == saved)
+                    return items[i].Id ?? "";
+            }
+
+            return "";
+        }
+
+        void PickUnitGroup(string groupId)
+        {
+            if (_applying || string.IsNullOrEmpty(groupId))
+                return;
+            var unit = _unitActor == null ? null : _unitActor.Unit;
+            if (unit == null || string.Equals(unit.SpineGroup ?? "", groupId, StringComparison.Ordinal))
+                return;
+            unit.SpineGroup = groupId;
+            CommitUnitLook(unit);
+            SpellPreviewStage.RefreshCasterLook(unit);
+        }
+
+        void PickUnitSkin(string part, string skinId)
+        {
+            if (_applying || string.IsNullOrEmpty(part) || string.IsNullOrEmpty(skinId))
+                return;
+            var unit = _unitActor == null ? null : _unitActor.Unit;
+            if (unit == null || !unit.SetSkin(part, skinId))
+                return;
+            CommitUnitLook(unit);
+            SpellPreviewStage.RefreshCasterLook(unit);
+        }
+
+        static void CommitUnitLook(EditorUnit unit)
+        {
+            if (unit == null)
+                return;
+            var archive = ProjectSession.Archive;
+            if (archive != null)
+            {
+                for (var i = 0; i < archive.Units.Count; i++)
+                {
+                    if (!ReferenceEquals(archive.Units[i], unit))
+                        continue;
+                    ProjectSession.Save();
+                    return;
+                }
+            }
+
+            UnitDiffs.Upsert(unit);
+        }
+
+        void BindUnitScroll()
+        {
+            if (_unitScrollReady || _inspect == null || _unitInspect == null)
+                return;
+            _unitScroll = _inspect.GetChild("unitScroll") as GComponent;
+            var pane = _unitInspect.scrollPane;
+            if (_unitScroll == null || pane == null)
+                return;
+            _unitScrollReady = true;
+            pane.mouseWheelEnabled = true;
+            pane.bouncebackEffect = false;
+            pane.onScroll.Add(UpdateUnitScroll);
+            var grip = _unitScroll.GetChild("grip");
+            if (grip == null)
+                return;
+            grip.onTouchBegin.Add(context =>
+            {
+                context.CaptureTouch();
+                _unitDrag = true;
+                _unitPointer = context.inputEvent.y;
+                _unitGrip = grip.y;
+            });
+            grip.onTouchMove.Add(context =>
+            {
+                if (!_unitDrag || _unitScroll == null)
+                    return;
+                var dy = LocalDelta(_unitScroll, 0f, context.inputEvent.y - _unitPointer).y;
+                var room = Mathf.Max(0f, _unitScroll.height - grip.height);
+                grip.y = Mathf.Clamp(_unitGrip + dy, 0f, room);
+                var scroll = _unitInspect == null ? null : _unitInspect.scrollPane;
+                if (scroll != null)
+                    scroll.percY = room <= 0f ? 0f : grip.y / room;
+            });
+            grip.onTouchEnd.Add(() => { _unitDrag = false; });
+        }
+
+        void UpdateUnitScroll()
+        {
+            var bar = _unitScroll;
+            var pane = _unitInspect == null ? null : _unitInspect.scrollPane;
+            if (bar == null || pane == null)
+                return;
+            var grip = bar.GetChild("grip");
+            var viewHeight = pane.viewHeight > 1f ? pane.viewHeight : _unitInspect.height;
+            var show = pane.contentHeight > viewHeight + 1f && _cInspect != null && _cInspect.selectedIndex == InspectUnit;
+            bar.visible = show;
+            if (!show || grip == null)
+                return;
+            var span = bar.height;
+            var size = Mathf.Clamp(span * (viewHeight / Mathf.Max(pane.contentHeight, 1f)), 28f, span);
+            var travel = Mathf.Max(0f, span - size);
+            grip.height = size;
+            if (!_unitDrag)
+                grip.y = travel * pane.percY;
+        }
+
         string PresetTitle(PreviewActor actor)
         {
             if (_editing || _presetTitleActor != actor || _presetTitleId != actor.PresetId)
@@ -609,15 +1199,10 @@ namespace UILogic
             into.Clear();
             if (actor.Unit == null)
             {
-                if (_editing)
+                if (_editing && actor.PresetId != 0)
                 {
-                    var preset = UnitCatalogs.FindPreset(actor.PresetId);
-                    if (preset != null)
-                    {
-                        for (var i = 0; i < preset.Attributes.Count; i++)
-                            AddPreviewAttribute(into, preset.Attributes[i]);
-                        return;
-                    }
+                    UnitCatalogs.CollectPresetAttributes(actor.PresetId, into);
+                    return;
                 }
 
                 for (var i = 0; i < actor.InitialValues.Count; i++)
@@ -625,25 +1210,7 @@ namespace UILogic
                 return;
             }
 
-            for (var i = 0; i < actor.Unit.PresetAttributes.Count; i++)
-                AddPreviewAttribute(into, actor.Unit.PresetAttributes[i]);
-            for (var i = 0; i < actor.Unit.Values.Count; i++)
-                AddPreviewAttribute(into, actor.Unit.Values[i].AttributeId);
-        }
-
-        static bool KeptMax(PreviewActor actor, ulong id, out long max)
-        {
-            max = 0;
-            for (var i = 0; i < actor.InitialValues.Count; i++)
-            {
-                var value = actor.InitialValues[i];
-                if (value.AttributeId != id || !value.HasMax)
-                    continue;
-                max = value.Max;
-                return true;
-            }
-
-            return false;
+            UnitCatalogs.CollectPresetAttributes(actor.Unit.PresetId, into);
         }
 
         static void Prune(List<ulong> ids, List<EditorUnitValue> values)
@@ -679,26 +1246,42 @@ namespace UILogic
             into.Add(id);
         }
 
-        static long FrameRaw(PreviewActor actor, ulong id)
+        static bool Typing(GTextInput input)
         {
-            for (var i = 0; i < actor.Sampled.Count; i++)
-            {
-                if (actor.Sampled[i].AttributeId == id)
-                    return actor.Sampled[i].Raw;
-            }
-
-            return 0;
+            var focus = Stage.inst.focus;
+            return focus != null && ReferenceEquals(focus.gOwner, input);
         }
 
-        static long FrameMax(PreviewActor actor, ulong id)
+        string ShownNumber(PreviewActor actor, ulong id, bool max)
         {
-            for (var i = 0; i < actor.Sampled.Count; i++)
+            var kind = AttributeNumbers.Kind(id);
+            if (!_editing && actor.HasSample)
             {
-                if (actor.Sampled[i].AttributeId == id)
-                    return actor.Sampled[i].Max;
+                var sample = ListedValue(actor.Sampled, id);
+                if (sample != null)
+                    return AttributeNumbers.Format(sample, kind, max);
             }
 
-            return 0;
+            return AttributeNumbers.Format(DisplayedValue(actor, id), kind, max);
+        }
+
+        static EditorUnitValue ListedValue(List<EditorUnitValue> values, ulong id)
+        {
+            for (var i = 0; i < values.Count; i++)
+            {
+                if (values[i].AttributeId == id)
+                    return values[i];
+            }
+
+            return null;
+        }
+
+        static EditorUnitValue DisplayedValue(PreviewActor actor, ulong id)
+        {
+            var preview = ListedValue(actor.InitialValues, id);
+            if (preview != null)
+                return preview;
+            return actor.Unit == null ? null : AttributeNumbers.Find(actor.Unit, id);
         }
 
         void SetTracked(PreviewActor actor, ulong id, bool tracked)
@@ -723,57 +1306,27 @@ namespace UILogic
             OnStageChanged();
         }
 
-        static long DisplayedRaw(PreviewActor actor, ulong id)
-        {
-            for (var i = 0; i < actor.InitialValues.Count; i++)
-            {
-                if (actor.InitialValues[i].AttributeId == id)
-                    return actor.InitialValues[i].Raw;
-            }
-
-            if (actor.Unit != null)
-            {
-                for (var i = 0; i < actor.Unit.Values.Count; i++)
-                {
-                    if (actor.Unit.Values[i].AttributeId == id)
-                        return actor.Unit.Values[i].Raw;
-                }
-            }
-
-            return 0;
-        }
-
-        static long DisplayedMax(PreviewActor actor, ulong id)
-        {
-            for (var i = 0; i < actor.InitialValues.Count; i++)
-            {
-                var value = actor.InitialValues[i];
-                if (value.AttributeId == id && value.HasMax)
-                    return value.Max;
-            }
-
-            return 0;
-        }
-
-        void WritePreviewValue(PreviewActor actor, ulong id, long raw)
+        void WritePreviewValue(PreviewActor actor, ulong id, AttributeNumbers.Stored stored)
         {
             EnsurePreviewValues(actor);
             for (var i = 0; i < actor.InitialValues.Count; i++)
             {
                 if (actor.InitialValues[i].AttributeId != id)
                     continue;
-                if (actor.InitialValues[i].Raw == raw)
+                if (AttributeNumbers.SameCurrent(actor.InitialValues[i], stored))
                     return;
-                actor.InitialValues[i].Raw = raw;
+                AttributeNumbers.ApplyCurrent(actor.InitialValues[i], stored);
                 OnStageChanged();
                 return;
             }
 
-            actor.InitialValues.Add(PreviewValue(actor, id, raw));
+            var created = SeedPreviewValue(actor, id);
+            AttributeNumbers.ApplyCurrent(created, stored);
+            actor.InitialValues.Add(created);
             OnStageChanged();
         }
 
-        void WritePreviewMax(PreviewActor actor, ulong id, long max)
+        void WritePreviewMax(PreviewActor actor, ulong id, AttributeNumbers.Stored stored)
         {
             EnsurePreviewValues(actor);
             for (var i = 0; i < actor.InitialValues.Count; i++)
@@ -781,22 +1334,25 @@ namespace UILogic
                 var value = actor.InitialValues[i];
                 if (value.AttributeId != id)
                     continue;
-                if (value.HasMax && value.Max == max)
+                if (AttributeNumbers.SameMax(value, stored))
                     return;
-                value.HasMax = true;
-                value.Max = max;
+                AttributeNumbers.ApplyMax(value, stored);
                 OnStageChanged();
                 return;
             }
         }
 
-        static EditorUnitValue PreviewValue(PreviewActor actor, ulong id, long raw)
+        static EditorUnitValue SeedPreviewValue(PreviewActor actor, ulong id)
         {
-            var value = new EditorUnitValue { AttributeId = id, Raw = raw };
-            if (UnitCatalogs.IsResource(id))
+            var source = DisplayedValue(actor, id);
+            var value = source == null ? new EditorUnitValue { AttributeId = id } : source.Copy();
+            value.AttributeId = id;
+            if (UnitCatalogs.IsResource(id) && !value.HasMax)
             {
                 value.HasMax = true;
-                value.Max = DisplayedMax(actor, id);
+                value.Max = value.Raw;
+                value.HasMaxThousandths = value.HasThousandths;
+                value.MaxThousandths = value.Thousandths;
             }
 
             return value;
@@ -818,7 +1374,7 @@ namespace UILogic
                 }
 
                 if (!found)
-                    actor.InitialValues.Add(PreviewValue(actor, id, DisplayedRaw(actor, id)));
+                    actor.InitialValues.Add(SeedPreviewValue(actor, id));
             }
         }
 
@@ -858,22 +1414,23 @@ namespace UILogic
                 var id = preset.Attributes[i];
                 if (id == 0 || Listed(next, id))
                     continue;
-                var found = false;
-                long raw = 0;
+                EditorUnitValue found = null;
                 for (var v = 0; v < actor.InitialValues.Count; v++)
                 {
                     if (actor.InitialValues[v].AttributeId != id)
                         continue;
-                    raw = actor.InitialValues[v].Raw;
-                    found = true;
+                    found = actor.InitialValues[v];
                     break;
                 }
 
-                var value = new EditorUnitValue { AttributeId = id, Raw = raw };
-                if (UnitCatalogs.IsResource(id))
+                var value = found == null ? new EditorUnitValue { AttributeId = id } : found.Copy();
+                value.AttributeId = id;
+                if (UnitCatalogs.IsResource(id) && !value.HasMax)
                 {
                     value.HasMax = true;
-                    value.Max = found && KeptMax(actor, id, out var kept) ? kept : raw;
+                    value.Max = value.Raw;
+                    value.HasMaxThousandths = value.HasThousandths;
+                    value.MaxThousandths = value.Thousandths;
                 }
 
                 next.Add(value);
@@ -975,7 +1532,7 @@ namespace UILogic
                     var parsed = new AttributeId(value.AttributeId);
                     text.Append(ProjectSession.AttributeName(value.AttributeId, parsed.LocalId));
                     text.Append("  ");
-                    text.Append(value.Raw);
+                    text.Append(AttributeNumbers.Format(value, AttributeNumbers.Kind(value.AttributeId), false));
                     text.Append('\n');
                     any = true;
                 }
@@ -984,21 +1541,31 @@ namespace UILogic
             {
                 var seen = new HashSet<ulong>();
                 var unit = actor.Unit;
-                for (var i = 0; i < unit.PresetAttributes.Count; i++)
-                    any |= AppendAttribute(text, unit, unit.PresetAttributes[i], seen);
-                for (var i = 0; i < unit.Values.Count; i++)
-                    any |= AppendAttribute(text, unit, unit.Values[i].AttributeId, seen);
+                var attributes = new List<ulong>();
+                UnitCatalogs.CollectPresetAttributes(unit.PresetId, attributes);
+                for (var i = 0; i < attributes.Count; i++)
+                    any |= AppendAttribute(text, unit, attributes[i], seen);
             }
 
             if (!any)
                 text.Append("没有属性\n");
             text.Append("\nBuff\n");
-            if (actor.Buffs.Count == 0)
-                text.Append("没有 Buff\n");
-            for (var i = 0; i < actor.Buffs.Count; i++)
+            if (!actor.HasSample || actor.Buffs.Count == 0)
             {
-                text.Append(FormatId(actor.Buffs[i]));
-                text.Append('\n');
+                text.Append("没有 Buff\n");
+            }
+            else
+            {
+                for (var i = 0; i < actor.Buffs.Count; i++)
+                {
+                    var sample = actor.Buffs[i];
+                    text.Append(BuffRules.FrameTitle(sample.Id));
+                    text.Append("  ");
+                    text.Append(BuffRules.FrameDetail(sample.Id, sample.Stacks, sample.Remain));
+                    if (sample.Alive == 0)
+                        text.Append("  已结束");
+                    text.Append('\n');
+                }
             }
 
             return text.ToString();
@@ -1027,7 +1594,7 @@ namespace UILogic
             var parsed = new AttributeId(id);
             text.Append(ProjectSession.AttributeName(id, parsed.LocalId));
             text.Append("  ");
-            text.Append(UnitCatalogs.Raw(unit, id));
+            text.Append(AttributeNumbers.FormatUnit(unit, id));
             text.Append('\n');
             return true;
         }
@@ -1103,7 +1670,7 @@ namespace UILogic
 
         void AddSkillKey()
         {
-            var key = new KeyFrame { Frame = PreviewFrame() };
+            var key = new KeyFrame { Frame = PreviewFrame(), Condition = FormulaField.DefaultCondition };
             SkillTrack().Keys.Add(key);
             PackSkillTracks();
             SelectKey(key);
@@ -1159,7 +1726,7 @@ namespace UILogic
                 }
             }
 
-            SkillTrack().Keys.Insert(0, new KeyFrame { Frame = 0 });
+            SkillTrack().Keys.Insert(0, new KeyFrame { Frame = 0, Condition = FormulaField.DefaultCondition });
             return true;
         }
 
@@ -1343,7 +1910,7 @@ namespace UILogic
                         maxWidth = ToPixels(Mathf.Max(0.01f, (length - originAnim) / speed), px);
                 }
 
-                if (skill) return;
+                if (skill || key.EffectId != 0) return;
                 var parent = button.parent as GComponent;
                 if (parent == null) return;
                 var local = parent.GlobalToLocal(context.inputEvent.position);
@@ -1421,7 +1988,8 @@ namespace UILogic
                     }
 
                     key.StartSeconds = ToSeconds(button.x, px);
-                    key.DurationSeconds = duration;
+                    if (key.EffectId == 0)
+                        key.DurationSeconds = duration;
                     if (edge != 0)
                     {
                         var track = TrackOf(key);
@@ -1489,6 +2057,28 @@ namespace UILogic
             AddSpellKey(TrackKind.Spine);
         }
 
+        void AddSpineEffect(int effectId)
+        {
+            var index = -1;
+            for (var i = _tracks.Count - 1; i >= 0; i--)
+            {
+                if (_tracks[i].Kind != TrackKind.Spine) continue;
+                index = i;
+                break;
+            }
+
+            if (index < 0) return;
+            var keys = _tracks[index].Keys;
+            keys.Add(new KeyFrame
+            {
+                StartSeconds = PreviewTime(),
+                DurationSeconds = 0,
+                EffectId = effectId,
+            });
+            Select(index, keys.Count - 1);
+            RecordRender(TrackKind.Spine);
+        }
+
         void Select(int track, int key)
         {
             _track = track;
@@ -1533,8 +2123,13 @@ namespace UILogic
                 if (match != null)
                     match.value = key.Match >= 1 && key.Match <= 4 ? key.Match.ToString() : "3";
                 RenderTagRows();
-                RenderLineRows(ListOf(SkillRoot(), "conditions"), null);
+                if (_conditionField != null)
+                    _conditionField.SetText(FormulaField.Shown(key.Condition));
                 RenderBuffRows();
+            }
+            else if (track.Kind == TrackKind.Spine && key.EffectId != 0)
+            {
+                ShowSpineEffect(key);
             }
             else if (track.Kind == TrackKind.Spine)
             {
@@ -1600,9 +2195,10 @@ namespace UILogic
                 {
                     var frame = track.Keys[k];
                     var skill = track.Kind == TrackKind.Skill;
+                    var effect = !skill && frame.EffectId != 0;
                     var button = skill ? (GButton)UI_ItemKey.CreateInstance() : ClipButton();
-                    button.name = skill ? "key" : track.Kind == TrackKind.Spine ? "clip" : "span";
-                    button.title = skill ? frame.Frame.ToString() : ClipLabel(frame);
+                    button.name = skill ? "key" : effect ? "effect" : track.Kind == TrackKind.Spine ? "clip" : "span";
+                    button.title = skill ? frame.Frame.ToString() : effect ? EffectLabel(frame) : ClipLabel(frame);
                     button.selected = t == _track && k == _key;
                     var start = skill ? frame.Frame / LogicRate() : frame.StartSeconds;
                     var length = ClipLengthSeconds(frame, skill);
@@ -1641,7 +2237,7 @@ namespace UILogic
             });
             var px = PaneView(keys, true) / 60f;
             if (px < 1f) px = 1f;
-            var endX = FrameSpan(px) * px;
+            var endX = SimEndFrame() * px;
             for (var i = 0; i < clips.Count; i++)
             {
                 var clip = clips[i];
@@ -1707,6 +2303,7 @@ namespace UILogic
             }
 
             PlaceMarks(marks, px, span);
+            PlaceSimEnd(marks, px);
             for (var i = 0; i < marks.numChildren; i++)
             {
                 var child = marks.GetChildAt(i);
@@ -1768,9 +2365,7 @@ namespace UILogic
                 item.name = "tick";
                 item.touchable = false;
                 item.SetXY(frame * px, 0f);
-                item.m_mark0.SetSize(64f, 28f);
-                var seconds = frame / LogicRate();
-                item.m_mark0.text = frame + "\n" + seconds.ToString("0.00") + "s";
+                FillMark(item, frame);
                 marks.AddChild(item);
             }
         }
@@ -2094,6 +2689,7 @@ namespace UILogic
 
         void PushTail(Track track, KeyFrame origin)
         {
+            if (origin.EffectId != 0) return;
             var keys = track.Keys;
             var ordered = new List<KeyFrame>(keys);
             ordered.Sort((a, b) =>
@@ -2111,6 +2707,7 @@ namespace UILogic
             for (var i = start + 1; i < ordered.Count; i++)
             {
                 var key = ordered[i];
+                if (key.EffectId != 0) continue;
                 if (key.StartSeconds >= end - 0.0001f) break;
                 key.StartSeconds = end;
                 end = key.StartSeconds + ClipLengthSeconds(key, false);
@@ -2409,6 +3006,33 @@ namespace UILogic
             return ((span + step - 1) / step) * step;
         }
 
+        void BindLiveStep()
+        {
+            var toggle = Btn(_func, "toggleLiveStep");
+            if (toggle != null)
+            {
+                toggle.selected = ProjectSession.LiveFrameStep;
+                toggle.onChanged.Add(() =>
+                {
+                    if (ProjectSession.Archive == null) return;
+                    ProjectSession.Archive.LiveFrameStep = toggle.selected ? 1u : 0u;
+                    if (ProjectSession.IsOpen)
+                        ProjectSession.Save();
+                    _logicDirty = true;
+                    if (!_editing)
+                        RunPreviewSim();
+                });
+            }
+
+            var tip = Btn(_func, "btnLiveStepTip");
+            if (tip != null)
+            {
+                tip.onClick.Set(() => PanelBlank.Show(
+                    "实时步进模拟",
+                    "只是在编辑器下模拟每帧步进一次剩余时间。"));
+            }
+        }
+
         void BindSkillFrame()
         {
             var match = Part(SkillRoot(), "comboMatch") as GComboBox;
@@ -2444,12 +3068,103 @@ namespace UILogic
             var addTag = Btn(SkillRoot(), "btnAddTag");
             if (addTag != null)
                 addTag.onClick.Set(() => OpenTagPick(-1));
-            var addCondition = Btn(SkillRoot(), "btnAddCondition");
-            if (addCondition != null)
-                addCondition.onClick.Set(() => PanelBlank.Show("添加条件", "条件功能还没定。"));
+            BindConditionField();
             var addBuff = Btn(SkillRoot(), "btnAddBuff");
             if (addBuff != null)
                 addBuff.onClick.Set(OpenBuffPick);
+        }
+
+        void BindAdmissionButton()
+        {
+            var button = Btn(_func, "btnAdmission");
+            if (button == null && _func != null)
+            {
+                var created = UI_ButtonSecondary.CreateInstance();
+                created.name = "btnAdmission";
+                created.title = "配置准入条件";
+                created.SetXY(16, 380);
+                created.SetSize(288, 36);
+                _func.AddChild(created);
+                var card = _func.GetChild("cardSkill");
+                if (card != null)
+                    card.SetSize(card.width, 168);
+                Move(_func, "cardSpine", 468);
+                Move(_func, "funcSpine", 476);
+                Move(_func, "btnAddClip", 504);
+                Move(_func, "btnAddGroup", 544);
+                Move(_func, "btnAddSkin", 584);
+                button = created;
+            }
+
+            if (button != null)
+                button.onClick.Set(OpenAdmission);
+        }
+
+        void OpenAdmission()
+        {
+            if (_spellId == 0)
+                return;
+            PanelAdmission.Show(_spellId);
+        }
+
+        void BindConditionField()
+        {
+            var root = SkillRoot();
+            if (root == null || _conditionField != null)
+                return;
+            Hide(root, "ownerCondition");
+            Hide(root, "labelConditions");
+            Hide(root, "btnAddCondition");
+            Hide(root, "conditions");
+            var view = root.GetChild("condition") as GComponent;
+            if (view == null)
+            {
+                view = UI_ItemFieldFormula.CreateInstance();
+                view.name = "condition";
+                root.AddChild(view);
+            }
+
+            view.SetXY(8, 258);
+            view.SetSize(288, 240);
+            var card = root.GetChild("cardConditions");
+            if (card != null)
+                card.SetSize(card.width, 256);
+            Move(root, "cardBuffs", 514);
+            Move(root, "labelBuffs", 522);
+            Move(root, "btnAddBuff", 518);
+            Move(root, "buffs", 554);
+
+            _conditionField = FormulaField.Bind(view, "spell-frame-condition");
+            if (_conditionField == null)
+                return;
+            _conditionField.SetTitle("条件");
+            _conditionField.SetPrompt("标签(目标, 0:1)");
+            _conditionField.Changed = OnSkillCondition;
+        }
+
+        static void Hide(GComponent root, string name)
+        {
+            var child = root.GetChild(name);
+            if (child != null)
+                child.visible = false;
+        }
+
+        static void Move(GComponent root, string name, float y)
+        {
+            var child = root.GetChild(name);
+            if (child != null)
+                child.y = y;
+        }
+
+        void OnSkillCondition()
+        {
+            if (_applying || !SkillSelected() || _conditionField == null)
+                return;
+            var text = _conditionField.Text ?? "";
+            if (text == (Current().Condition ?? ""))
+                return;
+            Current().Condition = text;
+            RecordLogic();
         }
 
         bool SkillSelected()
@@ -2471,32 +3186,37 @@ namespace UILogic
                 var row = obj.asCom;
                 var id = tags[index];
                 var captured = index;
-                row.SetSize(list.width, 72f);
+                const float rowH = 28f;
+                row.SetSize(list.width, rowH);
+                var edit = row.GetChild("btnEdit") as GButton;
+                var remove = row.GetChild("btnRemove") as GButton;
+                if (remove != null)
+                {
+                    remove.SetSize(56f, rowH);
+                    remove.SetXY(list.width - remove.width, 0f);
+                    remove.onClick.Set(() => RemoveTag(captured));
+                }
+
+                if (edit != null)
+                {
+                    edit.SetSize(52f, rowH);
+                    edit.SetXY(list.width - 56f - 4f - edit.width, 0f);
+                    edit.onClick.Set(() => EditTag(id));
+                }
+
                 var title = row.GetChild("title") as GTextField;
                 if (title != null)
                 {
-                    title.singleLine = false;
+                    title.singleLine = true;
+                    title.autoSize = AutoSizeType.Shrink;
                     title.SetXY(0f, 0f);
-                    title.SetSize(list.width, 40f);
+                    title.SetSize(Mathf.Max(24f, list.width - 116f), rowH);
                     title.text = TagPath(id);
                 }
 
                 var search = row.GetChild("btnSearch");
                 if (search != null)
                     search.visible = false;
-                var edit = row.GetChild("btnEdit") as GButton;
-                if (edit != null)
-                {
-                    edit.SetXY(list.width - 112f, 44f);
-                    edit.onClick.Set(() => EditTag(id));
-                }
-
-                var remove = row.GetChild("btnRemove") as GButton;
-                if (remove != null)
-                {
-                    remove.SetXY(list.width - 56f, 44f);
-                    remove.onClick.Set(() => RemoveTag(captured));
-                }
             };
             list.numItems = tags.Count;
         }
@@ -2512,15 +3232,19 @@ namespace UILogic
                 var row = (UI_ItemSpellTag)obj;
                 var id = buffs[index];
                 var captured = index;
-                row.SetSize(list.width, 72f);
-                row.m_title.singleLine = false;
-                row.m_title.SetXY(0f, 0f);
-                row.m_title.SetSize(list.width, 40f);
-                row.m_title.text = BuffLabel(id);
-                row.m_btnEdit.SetXY(list.width - 112f, 44f);
-                row.m_btnEdit.onClick.Set(() => EditBuff(id));
-                row.m_btnRemove.SetXY(list.width - 56f, 44f);
+                const float rowH = 28f;
+                row.SetSize(list.width, rowH);
+                row.m_btnRemove.SetSize(56f, rowH);
+                row.m_btnRemove.SetXY(list.width - row.m_btnRemove.width, 0f);
                 row.m_btnRemove.onClick.Set(() => RemoveBuff(captured));
+                row.m_btnEdit.SetSize(52f, rowH);
+                row.m_btnEdit.SetXY(list.width - 56f - 4f - row.m_btnEdit.width, 0f);
+                row.m_btnEdit.onClick.Set(() => EditBuff(id));
+                row.m_title.singleLine = true;
+                row.m_title.autoSize = AutoSizeType.Shrink;
+                row.m_title.SetXY(0f, 0f);
+                row.m_title.SetSize(Mathf.Max(24f, list.width - 116f), rowH);
+                row.m_title.text = BuffLabel(id);
             };
             list.numItems = buffs.Count;
         }
@@ -2554,7 +3278,8 @@ namespace UILogic
             {
                 var buff = module.Buffs[i];
                 if (buff == null || buff.Id == 0 || !seen.Add(buff.Id)) continue;
-                var title = new BuffId(buff.Id) + " · " + BuffRules.Policy(buff.DurationPolicy);
+                var title = ProjectSession.BuffName(buff.Id) + "  " + new BuffId(buff.Id)
+                    + " · " + BuffRules.Policy(buff.DurationPolicy);
                 if (!string.IsNullOrEmpty(source))
                     title += " · " + source;
                 keys.Add(buff.Id.ToString());
@@ -2604,8 +3329,9 @@ namespace UILogic
                 }
             }
 
-            if (buff == null) return FormatId(id);
-            return new BuffId(buff.Id) + " · " + BuffRules.Policy(buff.DurationPolicy);
+            if (buff == null) return ProjectSession.BuffName(id);
+            return ProjectSession.BuffName(buff.Id) + "  " + new BuffId(buff.Id)
+                + " · " + BuffRules.Policy(buff.DurationPolicy);
         }
 
         void RenderLineRows(GList list, List<ulong> ids)
@@ -2782,7 +3508,7 @@ namespace UILogic
         {
             Label(_func, "unitName").text = _owner < 0
                 ? "没有单位拥有这个技能"
-                : new SpellId(_owners[_owner].Id).ToString();
+                : ProjectSession.UnitName(_owners[_owner].Id);
             var owner = CurrentOwner();
             SpellPreviewStage.SetCaster(owner);
             if (_key >= 0 && _track >= 0 && _track < _tracks.Count && _tracks[_track].Kind == TrackKind.Spine)
@@ -2798,6 +3524,257 @@ namespace UILogic
             return _owner < 0 || _owner >= _owners.Count ? null : _owners[_owner];
         }
 
+        void BindTransportKeys()
+        {
+            if (_transportKeys)
+                return;
+            _transportKeys = true;
+            _onTransportKey ??= OnTransportKey;
+            Stage.inst.onKeyDown.Add(_onTransportKey);
+        }
+
+        void UnbindTransportKeys()
+        {
+            if (!_transportKeys)
+                return;
+            _transportKeys = false;
+            if (_onTransportKey != null)
+                Stage.inst.onKeyDown.Remove(_onTransportKey);
+        }
+
+        void OnTransportKey(EventContext context)
+        {
+            if (!ReferenceEquals(FGUIPanelManager.Instance.GetCurrentPanel(), this))
+                return;
+            var focus = Stage.inst.focus;
+            if (focus != null && focus.gOwner is GTextInput)
+                return;
+            var input = context.inputEvent;
+            if (input == null)
+                return;
+            if (input.keyCode == KeyCode.Space)
+            {
+                TogglePlay();
+                context.StopPropagation();
+            }
+            else if (input.keyCode == KeyCode.LeftArrow)
+            {
+                StepFrame(-1);
+                context.StopPropagation();
+            }
+            else if (input.keyCode == KeyCode.RightArrow)
+            {
+                StepFrame(1);
+                context.StopPropagation();
+            }
+        }
+
+        void BindTransport()
+        {
+            if (_transportBound)
+                return;
+            var bar = _timeline == null ? null : _timeline.GetChild("transport") as GComponent;
+            if (bar == null)
+            {
+                if (!_transportNoted)
+                {
+                    _transportNoted = true;
+                    Debug.LogWarning("PackageSpell 里的时间轴还没有播放按钮，先在 FairyGUI 发布技能包。");
+                }
+
+                return;
+            }
+
+            _transportBound = true;
+            BindTransportButton(bar, "btnFirst", () => SeekFrame(0));
+            BindTransportButton(bar, "btnPrev", () => StepFrame(-1));
+            BindTransportButton(bar, "btnPlay", TogglePlay);
+            BindTransportButton(bar, "btnNext", () => StepFrame(1));
+            BindTransportButton(bar, "btnLast", () => SeekFrame(SimEndFrame()));
+        }
+
+        static void BindTransportButton(GComponent bar, string name, EventCallback0 action)
+        {
+            var button = bar.GetChild(name) as GButton;
+            if (button == null)
+                return;
+            button.focusable = false;
+            button.onClick.Set(action);
+        }
+
+        void TogglePlay()
+        {
+            if (_play != null)
+                StopPlay();
+            else
+                StartPlay();
+        }
+
+        void StartPlay()
+        {
+            StopPlay();
+            if (_editing)
+                ShowPreviewMode();
+            else
+                SimulateIfNeeded();
+            var slider = ProgressSlider();
+            if (slider == null)
+                return;
+            var end = SimEndSeconds();
+            var start = (float)slider.value;
+            if (start >= end - 0.5f / LogicRate())
+            {
+                start = 0f;
+                ApplyProgress(0f, true);
+            }
+
+            var duration = end - start;
+            if (duration < 0.01f)
+                return;
+            _play = GTween.ToDouble(start, end, duration)
+                .SetEase(EaseType.Linear)
+                .OnUpdate(tweener => ApplyProgress(tweener.value.d, true))
+                .OnComplete(() =>
+                {
+                    _play = null;
+                    ShowPlayIcon(false);
+                });
+            ShowPlayIcon(true);
+        }
+
+        void StopPlay()
+        {
+            if (_play != null)
+            {
+                var tween = _play;
+                _play = null;
+                tween.Kill(false);
+            }
+
+            ShowPlayIcon(false);
+        }
+
+        void ShowPlayIcon(bool playing)
+        {
+            var bar = _timeline == null ? null : _timeline.GetChild("transport") as GComponent;
+            var button = bar == null ? null : bar.GetChild("btnPlay") as GComponent;
+            var state = button == null ? null : button.GetController("cState");
+            if (state != null)
+                state.selectedIndex = playing ? 1 : 0;
+        }
+
+        void StepFrame(int delta)
+        {
+            var frame = PreviewFrame() + delta;
+            if (frame < 0)
+                frame = 0;
+            var end = SimEndFrame();
+            if (frame > end)
+                frame = end;
+            SeekFrame(frame);
+        }
+
+        void SeekFrame(int frame)
+        {
+            if (frame < 0)
+                frame = 0;
+            ApplyProgress(frame / LogicRate(), false);
+        }
+
+        void ApplyProgress(double value, bool fromTween)
+        {
+            var slider = ProgressSlider();
+            if (slider == null)
+                return;
+            _fromTween = fromTween;
+            slider.value = value;
+            slider.DispatchEvent("onChanged", null);
+            _fromTween = false;
+        }
+
+        GSlider ProgressSlider()
+        {
+            var host = Part(_timeline, "progress");
+            return host as GSlider ?? (host as GComponent)?.GetChild("progress") as GSlider;
+        }
+
+        int SimEndFrame()
+        {
+            return Mathf.Max(0, ContentFrames());
+        }
+
+        float SimEndSeconds()
+        {
+            return SimEndFrame() / LogicRate();
+        }
+
+        void PlaceSimEnd(GComponent marks, float px)
+        {
+            if (marks == null)
+                return;
+            for (var i = marks.numChildren - 1; i >= 0; i--)
+            {
+                var child = marks.GetChildAt(i);
+                if (child.name == "simEnd")
+                    child.Dispose();
+            }
+
+            var frame = SimEndFrame();
+            var line = UI_ItemMark.CreateInstance();
+            line.name = "simEnd";
+            line.touchable = false;
+            FillMark(line, frame);
+            line.m_mark0.color = new Color32(0x3d, 0x8b, 0xff, 0xff);
+            var bar = line.GetChild("line") as GGraph ?? line.GetChild("n62") as GGraph;
+            if (bar != null && bar.shape != null)
+            {
+                var mesh = bar.shape.graphics.GetMeshFactory<RectMesh>();
+                mesh.fillColor = new Color32(0x3d, 0x8b, 0xff, 0xff);
+                bar.shape.graphics.SetMeshDirty();
+            }
+
+            var endX = frame * px;
+            line.SetXY(endX, 0f);
+            marks.AddChild(line);
+            var endWidth = MarkTextWidth(line.m_mark0);
+            for (var i = 0; i < marks.numChildren; i++)
+            {
+                var child = marks.GetChildAt(i);
+                if (child.name != "tick")
+                    continue;
+                var tick = child as UI_ItemMark;
+                if (tick == null)
+                    continue;
+                var tickFrame = px <= 0.001f ? 0 : Mathf.RoundToInt(tick.x / px);
+                FillMark(tick, tickFrame);
+                var tickWidth = MarkTextWidth(tick.m_mark0);
+                var crowded = tick.x < endX + endWidth + 8f && endX < tick.x + tickWidth + 8f;
+                tick.m_mark0.visible = !crowded;
+            }
+        }
+
+        static float MarkTextWidth(GTextField label)
+        {
+            if (label == null)
+                return 104f;
+            var width = label.textWidth;
+            if (width < 8f)
+                width = label.width;
+            return width;
+        }
+
+        static void FillMark(UI_ItemMark item, int frame)
+        {
+            item.m_mark0.singleLine = true;
+            item.m_mark0.autoSize = AutoSizeType.None;
+            item.m_mark0.SetSize(104f, 18f);
+            var rate = ProjectSession.LogicFrameRate;
+            if (rate == 0)
+                rate = ProjectSession.DefaultLogicFrameRate;
+            var seconds = frame / (float)rate;
+            item.m_mark0.text = frame + " (" + seconds.ToString("0.00") + "s)";
+        }
+
         void BindProgress(GSlider slider)
         {
             if (_progressBound || slider == null) return;
@@ -2805,6 +3782,8 @@ namespace UILogic
             slider.onChanged.Add(() =>
             {
                 if (_ignoreProgress) return;
+                if (!_fromTween)
+                    StopPlay();
                 Scrub();
             });
         }
@@ -2869,6 +3848,7 @@ namespace UILogic
                 for (var k = 0; k < track.Keys.Count; k++)
                 {
                     var key = track.Keys[k];
+                    if (key.EffectId != 0) continue;
                     if (!TrySpineConfig(key, lane, out var config)) continue;
                     definition.PresentationTracks.Add(new SpellPresentationTrackAuthoring
                     {
@@ -2879,6 +3859,7 @@ namespace UILogic
                     });
                 }
 
+                AppendPreviewEffects(definition, track);
                 lane++;
             }
 
@@ -2887,7 +3868,8 @@ namespace UILogic
                 _previewCatalog = SpellCatalog.Build(
                     new[] { definition },
                     Array.Empty<BuffId>(),
-                    Allocator.Persistent);
+                    Allocator.Persistent,
+                    out _);
                 var rate = ProjectSession.LogicFrameRate;
                 if (rate == 0) rate = ProjectSession.DefaultLogicFrameRate;
                 SpellPresentation.SetFrameDuration(1f / rate);
@@ -3066,22 +4048,14 @@ namespace UILogic
             for (var i = 0; i < track.Keys.Count; i++)
             {
                 var other = track.Keys[i];
-                if (other == key || other.StartSeconds <= key.StartSeconds + 0.0001f) continue;
+                if (other == key || other.EffectId != 0 || other.StartSeconds <= key.StartSeconds + 0.0001f) continue;
                 if (next < 0f || other.StartSeconds < next) next = other.StartSeconds;
             }
 
-            var end = next < 0f ? TimelineEndSeconds() : next;
+            var end = next < 0f ? SimEndSeconds() : next;
             var span = end - key.StartSeconds;
             if (span <= active) return active;
             return next < 0f ? span + 0.0001f : span;
-        }
-
-        float TimelineEndSeconds()
-        {
-            var keys = KeysPane();
-            var px = keys == null ? 8f : PaneView(keys, true) / 60f;
-            if (px < 1f) px = 1f;
-            return FrameSpan(px) / LogicRate();
         }
 
         float ClipLengthSeconds(KeyFrame key, bool skill)
@@ -3164,6 +4138,14 @@ namespace UILogic
             if (next.Count > 0)
                 _logicDirty = false;
             ApplyWorld();
+            var marks = Piece(_timeline, "marks");
+            var keys = KeysPane();
+            if (marks != null && keys != null)
+            {
+                var px = PaneView(keys, true) / 60f;
+                if (px < 1f) px = 1f;
+                PlaceSimEnd(marks, px);
+            }
         }
 
         void RecordRender(TrackKind kind)
@@ -3171,7 +4153,14 @@ namespace UILogic
             if (!_entered || _spellId == 0) return;
             WritePresentation();
             RebuildPreview();
-            ShowAt(PreviewTime(), false, TypeOf(kind));
+            if (kind == TrackKind.Spine)
+            {
+                ShowAt(PreviewTime(), false, SpineSpellTracks.TypeId.Value);
+                ShowAt(PreviewTime(), false, SpineChangeGroup.Value);
+                ShowAt(PreviewTime(), false, SpineChangeSkin.Value);
+            }
+            else
+                ShowAt(PreviewTime(), false, TypeOf(kind));
             if (ProjectSession.IsOpen)
                 ProjectSession.Save();
         }
@@ -3223,6 +4212,7 @@ namespace UILogic
 
             evt.Match = key.Match;
             evt.IgnoreCastMask = key.LinkCast ? 0 : 1;
+            evt.TargetCondition = key.Condition ?? "";
             for (var i = 0; i < key.Tags.Count; i++) evt.Tags.Add(key.Tags[i]);
             for (var i = 0; i < key.Buffs.Count; i++) evt.BuffIds.Add(key.Buffs[i]);
             return evt;
@@ -3242,6 +4232,7 @@ namespace UILogic
                 for (var k = 0; k < track.Keys.Count; k++)
                 {
                     var key = track.Keys[k];
+                    if (key.EffectId != 0) continue;
                     var item = new SpellPresentationTrack
                     {
                         TypeId = type,
@@ -3269,7 +4260,10 @@ namespace UILogic
                 }
 
                 if (track.Kind == TrackKind.Spine)
+                {
+                    AppendSavedEffects(spell, track);
                     lane++;
+                }
             }
 
             for (var i = 0; i < _extraTracks.Count; i++)
@@ -3298,6 +4292,7 @@ namespace UILogic
                     Frame = trigger == SpellEventTrigger.OnStart ? 0 : evt.Frame,
                     Match = evt.Match,
                     LinkCast = evt.IgnoreCastMask == 0,
+                    Condition = evt.TargetCondition ?? "",
                 };
                 key.Tags.AddRange(evt.Tags);
                 key.Buffs.AddRange(evt.BuffIds);
@@ -3335,7 +4330,21 @@ namespace UILogic
                         ? Array.Empty<byte>()
                         : source.Parameters.ToByteArray(),
                 };
-                if (kind == TrackKind.Spine && source.Parameters != null && source.Parameters.Length > 0)
+                if (source.TypeId == SpineChangeGroup.Value || source.TypeId == SpineChangeSkin.Value)
+                {
+                    var skin = source.TypeId == SpineChangeSkin.Value;
+                    key.EffectId = skin ? SpineEffectSkin : SpineEffectGroup;
+                    if (skin)
+                    {
+                        key.SkinPart = ProtoString(source.Parameters, 1);
+                        key.SkinName = ProtoString(source.Parameters, 2);
+                    }
+                    else
+                    {
+                        key.GroupName = ProtoString(source.Parameters, 1);
+                    }
+                }
+                else if (kind == TrackKind.Spine && source.Parameters != null && source.Parameters.Length > 0)
                 {
                     var config = SpineSpellTrackConfig.Parser.ParseFrom(source.Parameters);
                     key.Anim = config.AnimationName ?? "";
@@ -3364,7 +4373,17 @@ namespace UILogic
             for (var i = 0; i < _tracks.Count; i++)
             {
                 if (_tracks[i].Kind == TrackKind.Skill || _tracks[i].Keys.Count == 0) continue;
-                PushTail(_tracks[i], _tracks[i].Keys[0]);
+                KeyFrame origin = null;
+                var keys = _tracks[i].Keys;
+                for (var k = 0; k < keys.Count; k++)
+                {
+                    if (keys[k].EffectId != 0) continue;
+                    origin = keys[k];
+                    break;
+                }
+
+                if (origin != null)
+                    PushTail(_tracks[i], origin);
             }
         }
 
@@ -3396,6 +4415,7 @@ namespace UILogic
             if (typeId == ParticleSpellTracks.TypeId.Value) return TrackKind.Particles;
             if (typeId == VfxSpellTracks.TypeId.Value) return TrackKind.Vfx;
             if (typeId == SpineSpellTracks.TypeId.Value) return TrackKind.Spine;
+            if (typeId == SpineChangeGroup.Value || typeId == SpineChangeSkin.Value) return TrackKind.Spine;
             if (typeId == AnimationSpellTracks.TypeId.Value) return TrackKind.Animation;
             return TrackKind.Skill;
         }
@@ -3470,42 +4490,43 @@ namespace UILogic
                 var caster = owner != null && (record.UnitId == owner.Id || record.StableId == owner.Id);
                 if (caster)
                 {
-                    var actors = UnityEngine.Object.FindObjectsByType<PreviewActor>(FindObjectsSortMode.None);
-                    for (var a = 0; a < actors.Length; a++)
-                    {
-                        if (actors[a] == null || actors[a].StableId != owner.Id) continue;
-                        actors[a].transform.position = new Vector3(record.X, record.Y, record.Z);
-                        actors[a].Tags.Clear();
-                        actors[a].Tags.AddRange(record.Tags);
-                        actors[a].CastTags.Clear();
-                        actors[a].CastTags.AddRange(record.CastTags);
-                        actors[a].PresetId = 0;
-                        actors[a].InitialValues.Clear();
-                        actors[a].InitialValues.AddRange(record.Values);
-                        actors[a].HiddenAttributes.Clear();
-                        actors[a].HiddenAttributes.AddRange(record.HiddenAttributes);
-                        actors[a].TrackedAttributes.Clear();
-                        actors[a].TrackedAttributes.AddRange(record.TrackedAttributes);
-                        actors[a].RememberHome();
-                        actors[a].RememberTags();
-                    }
-
+                    var actor = SpellPreviewStage.CasterActor();
+                    if (actor != null && actor.StableId == owner.Id)
+                        ApplyPreviewRecord(actor, record, true);
                     continue;
                 }
 
                 var dummy = SpellPreviewStage.SpawnDummy(record.StableId, new Vector3(record.X, record.Y, record.Z));
                 if (dummy == null) continue;
-                dummy.Tags.AddRange(record.Tags);
-                dummy.CastTags.AddRange(record.CastTags);
-                dummy.PresetId = record.PresetId;
-                dummy.InitialValues.AddRange(record.Values);
-                dummy.HiddenAttributes.Clear();
-                dummy.HiddenAttributes.AddRange(record.HiddenAttributes);
-                dummy.TrackedAttributes.Clear();
-                dummy.TrackedAttributes.AddRange(record.TrackedAttributes);
-                dummy.RememberHome();
-                dummy.RememberTags();
+                ApplyPreviewRecord(dummy, record, false);
             }
+
+            var selected = SpellPreviewStage.Selected;
+            if (selected != null)
+                ShowUnitInspect(selected);
+        }
+
+        static void ApplyPreviewRecord(PreviewActor actor, SpellPreviewActorRecord record, bool caster)
+        {
+            actor.transform.position = SpellPreviewStage.Cell(new Vector3(record.X, record.Y, record.Z));
+            actor.Tags.Clear();
+            actor.Tags.AddRange(record.Tags);
+            actor.CastTags.Clear();
+            actor.CastTags.AddRange(record.CastTags);
+            actor.PresetId = caster ? 0UL : record.PresetId;
+            actor.InitialValues.Clear();
+            for (var i = 0; i < record.Values.Count; i++)
+            {
+                var value = record.Values[i];
+                actor.InitialValues.Add(value.Copy());
+            }
+
+            actor.HiddenAttributes.Clear();
+            actor.HiddenAttributes.AddRange(record.HiddenAttributes);
+            actor.TrackedAttributes.Clear();
+            actor.TrackedAttributes.AddRange(record.TrackedAttributes);
+            actor.RememberHome();
+            actor.RememberTags();
         }
 
         void ToggleUnits()
@@ -3516,7 +4537,7 @@ namespace UILogic
             for (var i = 0; i < _owners.Count; i++)
             {
                 keys.Add(i.ToString());
-                titles.Add(new SpellId(_owners[i].Id).ToString());
+                titles.Add(ProjectSession.UnitName(_owners[i].Id));
             }
 
             PanelUnitPick.Show("预览单位", keys, titles, key =>
@@ -3530,6 +4551,154 @@ namespace UILogic
         void RefreshPreview()
         {
             ShowOwner();
+        }
+
+        GComponent SpineEffectRoot()
+        {
+            return _inspect == null ? null : _inspect.GetChild("spineEffect") as GComponent;
+        }
+
+        void ShowSpineEffect(KeyFrame key)
+        {
+            var skin = key.EffectId == SpineEffectSkin;
+            if (_cInspect != null)
+                _cInspect.selectedIndex = _cInspect.pageCount > InspectSpineEffect ? InspectSpineEffect : 0;
+            Label(_inspect, "inspectKind").text = skin ? "更换皮肤" : "更换群组";
+            var root = SpineEffectRoot();
+            var kind = Control(root, "cEffect");
+            if (kind != null)
+                kind.selectedIndex = skin ? 1 : 0;
+            SetText(root, "inputGroup", key.GroupName);
+            SetText(root, "inputPart", key.SkinPart);
+            SetText(root, "inputSkin", key.SkinName);
+        }
+
+        void BindEffectInput(string name, System.Action<string> apply)
+        {
+            var input = Input(SpineEffectRoot(), name);
+            if (input == null || apply == null) return;
+            input.onChanged.Add(() =>
+            {
+                if (_applying) return;
+                apply(input.text ?? "");
+            });
+        }
+
+        bool EditingEffect(int effectId)
+        {
+            if (_applying || _key < 0 || _track < 0 || _track >= _tracks.Count) return false;
+            if (_tracks[_track].Kind != TrackKind.Spine) return false;
+            var key = Current();
+            return key != null && key.EffectId == effectId;
+        }
+
+        static void SetText(GComponent part, string name, string value)
+        {
+            if (part == null) return;
+            var input = part.GetChild(name) as GTextInput;
+            if (input != null)
+                input.text = value ?? "";
+        }
+
+        static string EffectLabel(KeyFrame key)
+        {
+            if (key.EffectId == SpineEffectSkin)
+            {
+                var part = string.IsNullOrEmpty(key.SkinPart) ? "部位" : key.SkinPart;
+                var skin = string.IsNullOrEmpty(key.SkinName) ? "皮肤" : key.SkinName;
+                return part + " / " + skin;
+            }
+
+            return "群组 " + (string.IsNullOrEmpty(key.GroupName) ? "未命名" : key.GroupName);
+        }
+
+        void AppendPreviewEffects(SpellDefinitionData definition, Track track)
+        {
+            var effects = SortedEffects(track);
+            for (var i = 0; i < effects.Count; i++)
+            {
+                var key = effects[i];
+                definition.PresentationTracks.Add(new SpellPresentationTrackAuthoring
+                {
+                    TypeId = key.EffectId == SpineEffectSkin ? SpineChangeSkin : SpineChangeGroup,
+                    StartSeconds = Mathf.Max(0f, key.StartSeconds),
+                    DurationSeconds = 0,
+                    Parameters = EffectPayload(key),
+                });
+            }
+        }
+
+        void AppendSavedEffects(SpellData spell, Track track)
+        {
+            var effects = SortedEffects(track);
+            for (var i = 0; i < effects.Count; i++)
+            {
+                var key = effects[i];
+                spell.PresentationTracks.Add(new SpellPresentationTrack
+                {
+                    TypeId = key.EffectId == SpineEffectSkin ? SpineChangeSkin.Value : SpineChangeGroup.Value,
+                    StartSeconds = Mathf.Max(0f, key.StartSeconds),
+                    DurationSeconds = 0,
+                    Parameters = Google.Protobuf.ByteString.CopyFrom(EffectPayload(key)),
+                });
+            }
+        }
+
+        List<KeyFrame> SortedEffects(Track track)
+        {
+            var effects = new List<KeyFrame>();
+            for (var i = 0; i < track.Keys.Count; i++)
+            {
+                if (track.Keys[i].EffectId != 0) effects.Add(track.Keys[i]);
+            }
+
+            effects.Sort((a, b) =>
+            {
+                var time = a.StartSeconds.CompareTo(b.StartSeconds);
+                if (time != 0) return time;
+                return track.Keys.IndexOf(a).CompareTo(track.Keys.IndexOf(b));
+            });
+            return effects;
+        }
+
+        static byte[] EffectPayload(KeyFrame key)
+        {
+            return key.EffectId == SpineEffectSkin
+                ? ProtoStrings(key.SkinPart, key.SkinName)
+                : ProtoStrings(key.GroupName);
+        }
+
+        static byte[] ProtoStrings(params string[] values)
+        {
+            var stream = new System.IO.MemoryStream();
+            var output = new CodedOutputStream(stream);
+            for (var i = 0; i < values.Length; i++)
+            {
+                var value = values[i] ?? "";
+                if (value.Length == 0) continue;
+                output.WriteTag(WireFormat.MakeTag(i + 1, WireFormat.WireType.LengthDelimited));
+                output.WriteString(value);
+            }
+
+            output.Flush();
+            return stream.ToArray();
+        }
+
+        static string ProtoString(Google.Protobuf.ByteString parameters, int field)
+        {
+            if (parameters == null || parameters.Length == 0) return "";
+            var input = parameters.CreateCodedInput();
+            var found = "";
+            while (true)
+            {
+                var tag = input.ReadTag();
+                if (tag == 0) return found;
+                if (WireFormat.GetTagFieldNumber(tag) == field
+                    && WireFormat.GetTagWireType(tag) == WireFormat.WireType.LengthDelimited)
+                    found = input.ReadString() ?? "";
+                else
+                    input.SkipLastField();
+            }
         }
 
         static string FormatId(ulong id)

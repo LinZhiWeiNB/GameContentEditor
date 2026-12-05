@@ -11,6 +11,7 @@ namespace PackageSpell
         public const string ResName = "ComUnitInfo";
         public GGraph m_bg;
         public GList m_tags;
+        public GList m_buffs;
         public GList m_attrs;
         public const string URL = "ui://skl4p8n2uinf1";
 
@@ -25,7 +26,8 @@ namespace PackageSpell
 
             m_bg = (GGraph)GetChildAt(0);
             m_tags = (GList)GetChildAt(1);
-            m_attrs = (GList)GetChildAt(2);
+            m_buffs = (GList)GetChildAt(2);
+            m_attrs = (GList)GetChildAt(3);
         }
     }
 }

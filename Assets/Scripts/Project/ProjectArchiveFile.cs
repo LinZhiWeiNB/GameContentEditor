@@ -30,6 +30,11 @@ namespace GameContentEditor
         public readonly List<UnitPreset> UnitPresets = new List<UnitPreset>();
         public uint LogicFrameRate;
         public readonly List<SpellPreviewLayout> SpellPreviews = new List<SpellPreviewLayout>();
+        public uint GameKind;
+        public uint LiveFrameStep;
+        public readonly Dictionary<ulong, string> UnitNames = new Dictionary<ulong, string>();
+        public readonly Dictionary<ulong, string> BuffNames = new Dictionary<ulong, string>();
+        public readonly Dictionary<ulong, string> SpellNames = new Dictionary<ulong, string>();
 
         public byte[] Write()
         {
@@ -89,6 +94,14 @@ namespace GameContentEditor
                 output.WriteTag(18, WireFormat.WireType.LengthDelimited);
                 output.WriteBytes(SpellPreviews[i].Write());
             }
+
+            output.WriteTag(19, WireFormat.WireType.Varint);
+            output.WriteUInt32(GameKind);
+            output.WriteTag(20, WireFormat.WireType.Varint);
+            output.WriteUInt32(LiveFrameStep);
+            WriteNames(output, 21, UnitNames);
+            WriteNames(output, 22, BuffNames);
+            WriteNames(output, 23, SpellNames);
 
             output.Flush();
             return stream.ToArray();
@@ -157,6 +170,21 @@ namespace GameContentEditor
                     case 18:
                         archive.SpellPreviews.Add(SpellPreviewLayout.Read(input.ReadBytes()));
                         break;
+                    case 19:
+                        archive.GameKind = input.ReadUInt32();
+                        break;
+                    case 20:
+                        archive.LiveFrameStep = input.ReadUInt32();
+                        break;
+                    case 21:
+                        ReadName(input.ReadBytes(), archive.UnitNames);
+                        break;
+                    case 22:
+                        ReadName(input.ReadBytes(), archive.BuffNames);
+                        break;
+                    case 23:
+                        ReadName(input.ReadBytes(), archive.SpellNames);
+                        break;
                     default:
                         input.SkipLastField();
                         break;
@@ -175,6 +203,15 @@ namespace GameContentEditor
         {
             output.WriteTag(field, WireFormat.WireType.LengthDelimited);
             output.WriteString(value ?? "");
+        }
+
+        static void WriteNames(CodedOutputStream output, int field, Dictionary<ulong, string> names)
+        {
+            foreach (var pair in names)
+            {
+                output.WriteTag(field, WireFormat.WireType.LengthDelimited);
+                output.WriteBytes(EncodeName(pair.Key, pair.Value));
+            }
         }
 
         static ByteString EncodeName(ulong id, string name)

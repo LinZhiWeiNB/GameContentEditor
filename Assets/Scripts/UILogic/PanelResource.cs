@@ -75,6 +75,8 @@ namespace UILogic
             view.m_search.onChanged.Add(Refresh);
             view.m_resources.itemRenderer = RenderRow;
             view.m_resources.onClickItem.Add(OnClick);
+            PrepareFlow(view.m_files);
+            PrepareFlow(view.m_refs);
             view.m_files.itemRenderer = RenderFile;
             view.m_refs.itemRenderer = RenderRef;
             view.m_btnImport.onClick.Set(OpenImport);
@@ -792,21 +794,45 @@ namespace UILogic
                 _refs.Clear();
                 _refs.AddRange(lines);
                 list.numItems = _refs.Count;
+                list.EnsureBoundsCorrect();
                 return;
             }
 
             _files.AddRange(lines);
             list.numItems = _files.Count;
+            list.EnsureBoundsCorrect();
+        }
+
+        static void PrepareFlow(GList list)
+        {
+            if (list == null)
+                return;
+            list.layout = ListLayoutType.FlowHorizontal;
+            list.columnGap = 12;
+            list.lineGap = 4;
+            list.autoResizeItem = false;
         }
 
         void RenderFile(int index, GObject obj)
         {
-            ((UI_ItemResourceLine)obj).m_title.text = _files[index];
+            FitLine((UI_ItemResourceLine)obj, _files[index], view.m_files.width);
         }
 
         void RenderRef(int index, GObject obj)
         {
-            ((UI_ItemResourceLine)obj).m_title.text = _refs[index];
+            FitLine((UI_ItemResourceLine)obj, _refs[index], view.m_refs.width);
+        }
+
+        static void FitLine(UI_ItemResourceLine row, string text, float limit)
+        {
+            var title = row.m_title;
+            title.text = text ?? "";
+            var width = Mathf.Ceil(title.textWidth);
+            if (width < 8f)
+                width = 8f;
+            if (limit > 16f && width > limit)
+                width = limit;
+            row.SetSize(width, row.height > 1f ? row.height : 28f);
         }
 
         void ShowPreview(ResourceAsset asset)

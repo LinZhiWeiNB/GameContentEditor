@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using Google.Protobuf;
+using Google.Protobuf.Reflection;
 using RebornFrame.Spell;
 using Unity.Entities;
 using UnityEngine;
@@ -212,6 +213,19 @@ namespace GameContentEditor
             public ushort Version;
             public string Label;
             public EditorToolType[] Tools;
+            public EditorSlot[] Slots;
+            public bool Runtime;
+            public Type EffectType;
+        }
+
+        public sealed class EditorSlot
+        {
+            public EditorToolType Type;
+            public string Title;
+            public Type EnumType;
+            public Type ValueType;
+            public string ValueField;
+            public string NumberField;
         }
 
         public static void ListStored(List<StoredAssembly> into)
@@ -297,82 +311,257 @@ namespace GameContentEditor
         {
             into.Clear();
             var seen = new HashSet<ulong>();
+            CollectFrom(typeof(BuffEffectBase).Assembly, true, into, seen);
             foreach (var pair in Loaded)
             {
-                var types = TypesOf(pair.Value);
-                if (types == null)
-                {
-                    continue;
-                }
-
-                for (var i = 0; i < types.Length; i++)
-                {
-                    var type = types[i];
-                    if (type == null || type.IsAbstract || !typeof(BuffEffectBase).IsAssignableFrom(type))
-                    {
-                        continue;
-                    }
-
-                    var declared = type.GetCustomAttribute<BuffEffectAttribute>();
-                    if (declared == null)
-                    {
-                        continue;
-                    }
-
-                    var id = BuffEffectId.Combine(declared.AuthorId, declared.LocalId).Value;
-                    if (!seen.Add(id))
-                    {
-                        continue;
-                    }
-
-                    into.Add(new EffectInfo
-                    {
-                        Id = id,
-                        Version = declared.Version,
-                        Label = LabelOf(declared),
-                        Tools = ToolsOf(type),
-                    });
-                }
+                CollectFrom(pair.Value, false, into, seen);
             }
 
-            into.Sort((a, b) => string.Compare(a.Label, b.Label, StringComparison.OrdinalIgnoreCase));
+            into.Sort((a, b) =>
+            {
+                if (a.Runtime != b.Runtime)
+                {
+                    return a.Runtime ? -1 : 1;
+                }
+
+                if (a.Runtime)
+                {
+                    return a.Id.CompareTo(b.Id);
+                }
+
+                return string.Compare(a.Label, b.Label, StringComparison.OrdinalIgnoreCase);
+            });
         }
 
         public static EffectInfo Find(ulong id)
         {
+            var found = FindIn(typeof(BuffEffectBase).Assembly, true, id);
+            if (found != null)
+            {
+                return found;
+            }
+
             foreach (var pair in Loaded)
             {
-                var types = TypesOf(pair.Value);
-                if (types == null)
+                found = FindIn(pair.Value, false, id);
+                if (found != null)
                 {
-                    continue;
-                }
-
-                for (var i = 0; i < types.Length; i++)
-                {
-                    var type = types[i];
-                    if (type == null || type.IsAbstract || !typeof(BuffEffectBase).IsAssignableFrom(type))
-                    {
-                        continue;
-                    }
-
-                    var declared = type.GetCustomAttribute<BuffEffectAttribute>();
-                    if (declared == null || BuffEffectId.Combine(declared.AuthorId, declared.LocalId).Value != id)
-                    {
-                        continue;
-                    }
-
-                    return new EffectInfo
-                    {
-                        Id = id,
-                        Version = declared.Version,
-                        Label = LabelOf(declared),
-                        Tools = ToolsOf(type),
-                    };
+                    return found;
                 }
             }
 
             return null;
+        }
+
+        public static IMessage LoadRuntime(EffectInfo info, ByteString parameters)
+        {
+            var configType = ConfigType(info);
+            if (configType == null)
+            {
+                return null;
+            }
+
+            var message = (IMessage)Activator.CreateInstance(configType);
+            if (parameters == null || parameters.IsEmpty)
+            {
+                return message;
+            }
+
+            try
+            {
+                message.MergeFrom(parameters.ToByteArray());
+                return message;
+            }
+            catch (Exception)
+            {
+                return (IMessage)Activator.CreateInstance(configType);
+            }
+        }
+
+        public static ulong ReadULong(IMessage message, string field)
+        {
+            var value = Read(message, field);
+            if (value is ulong number)
+            {
+                return number;
+            }
+
+            if (value is long signed && signed >= 0)
+            {
+                return (ulong)signed;
+            }
+
+            if (value is int narrow && narrow >= 0)
+            {
+                return (ulong)narrow;
+            }
+
+            return 0;
+        }
+
+        public static long ReadNumber(IMessage message, string field)
+        {
+            var value = Read(message, field);
+            if (value is long number)
+            {
+                return number;
+            }
+
+            if (value is int narrow)
+            {
+                return narrow;
+            }
+
+            if (value is ulong wide && wide <= long.MaxValue)
+            {
+                return (long)wide;
+            }
+
+            return 0;
+        }
+
+        public static int ReadInt(IMessage message, string field)
+        {
+            var value = Read(message, field);
+            if (value is int number)
+            {
+                return number;
+            }
+
+            if (value is long wide)
+            {
+                return wide > int.MaxValue ? int.MaxValue : wide < int.MinValue ? int.MinValue : (int)wide;
+            }
+
+            return 0;
+        }
+
+        public static string ReadString(IMessage message, string field)
+        {
+            return Read(message, field) as string ?? "";
+        }
+
+        public static void WriteULong(IMessage message, string field, ulong value)
+        {
+            var descriptor = Field(message, field);
+            if (descriptor == null)
+            {
+                return;
+            }
+
+            descriptor.Accessor.SetValue(message, value);
+        }
+
+        public static void WriteNumber(IMessage message, string field, long value)
+        {
+            var descriptor = Field(message, field);
+            if (descriptor == null)
+            {
+                return;
+            }
+
+            if (descriptor.FieldType == FieldType.Int32 || descriptor.FieldType == FieldType.SInt32)
+            {
+                var narrow = value > int.MaxValue ? int.MaxValue : value < int.MinValue ? int.MinValue : (int)value;
+                descriptor.Accessor.SetValue(message, narrow);
+                return;
+            }
+
+            descriptor.Accessor.SetValue(message, value);
+        }
+
+        public static void WriteInt(IMessage message, string field, int value)
+        {
+            var descriptor = Field(message, field);
+            if (descriptor == null)
+            {
+                return;
+            }
+
+            descriptor.Accessor.SetValue(message, value);
+        }
+
+        public static void WriteString(IMessage message, string field, string value)
+        {
+            var descriptor = Field(message, field);
+            if (descriptor == null)
+            {
+                return;
+            }
+
+            descriptor.Accessor.SetValue(message, value ?? "");
+        }
+
+        static void CollectFrom(Assembly assembly, bool runtime, List<EffectInfo> into, HashSet<ulong> seen)
+        {
+            var types = TypesOf(assembly);
+            if (types == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < types.Length; i++)
+            {
+                var info = Describe(types[i], runtime);
+                if (info == null || !seen.Add(info.Id))
+                {
+                    continue;
+                }
+
+                into.Add(info);
+            }
+        }
+
+        static EffectInfo FindIn(Assembly assembly, bool runtime, ulong id)
+        {
+            var types = TypesOf(assembly);
+            if (types == null)
+            {
+                return null;
+            }
+
+            for (var i = 0; i < types.Length; i++)
+            {
+                var info = Describe(types[i], runtime);
+                if (info != null && info.Id == id)
+                {
+                    return info;
+                }
+            }
+
+            return null;
+        }
+
+        static EffectInfo Describe(Type type, bool runtime)
+        {
+            if (type == null || type.IsAbstract || !typeof(BuffEffectBase).IsAssignableFrom(type))
+            {
+                return null;
+            }
+
+            var declared = type.GetCustomAttribute<BuffEffectAttribute>();
+            if (declared == null)
+            {
+                return null;
+            }
+
+            var slots = SlotsOf(type, runtime);
+            var tools = new EditorToolType[slots.Length];
+            for (var i = 0; i < slots.Length; i++)
+            {
+                tools[i] = slots[i].Type;
+            }
+
+            return new EffectInfo
+            {
+                Id = BuffEffectId.Combine(declared.AuthorId, declared.LocalId).Value,
+                Version = declared.Version,
+                Label = LabelOf(declared),
+                Tools = runtime ? tools : ToolsOf(type),
+                Slots = slots,
+                Runtime = runtime,
+                EffectType = type,
+            };
         }
 
         public static bool HasTool(EffectInfo info, EditorToolType tool)
@@ -674,6 +863,217 @@ namespace GameContentEditor
             catch (ReflectionTypeLoadException failure)
             {
                 return failure.Types;
+            }
+        }
+
+        static Type ConfigType(EffectInfo info)
+        {
+            var effect = info == null ? null : info.EffectType;
+            if (effect == null)
+            {
+                return null;
+            }
+
+            return effect.Assembly.GetType(effect.Namespace + "." + effect.Name + "Config");
+        }
+
+        static object Read(IMessage message, string name)
+        {
+            var field = Field(message, name);
+            return field == null ? null : field.Accessor.GetValue(message);
+        }
+
+        static FieldDescriptor Field(IMessage message, string name)
+        {
+            if (message == null || string.IsNullOrEmpty(name))
+            {
+                return null;
+            }
+
+            return message.Descriptor.FindFieldByName(name);
+        }
+
+        static EditorSlot[] SlotsOf(Type type, bool runtime)
+        {
+            var fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public);
+            Array.Sort(fields, (left, right) => left.MetadataToken.CompareTo(right.MetadataToken));
+            var slots = new List<EditorSlot>();
+            for (var i = 0; i < fields.Length; i++)
+            {
+                var declared = fields[i].GetCustomAttribute<EditorToolAttribute>();
+                if (declared == null)
+                {
+                    continue;
+                }
+
+                Type enumType = null;
+                if (declared.Type == EditorToolType.Dropdown && declared.Args != null && declared.Args.Length > 0)
+                {
+                    enumType = declared.Args[0] as Type;
+                }
+
+                slots.Add(new EditorSlot
+                {
+                    Type = declared.Type,
+                    Title = TitleOf(fields[i].Name, declared.Type),
+                    EnumType = enumType,
+                    ValueType = fields[i].FieldType,
+                });
+            }
+
+            if (runtime)
+            {
+                BindConfig(type, slots);
+            }
+
+            return slots.ToArray();
+        }
+
+        static void BindConfig(Type effectType, List<EditorSlot> slots)
+        {
+            var configType = effectType.Assembly.GetType(effectType.Namespace + "." + effectType.Name + "Config");
+            var descriptor = configType == null
+                ? null
+                : configType.GetProperty("Descriptor", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as MessageDescriptor;
+            if (descriptor == null)
+            {
+                return;
+            }
+
+            var unused = new List<FieldDescriptor>();
+            foreach (var field in descriptor.Fields.InFieldNumberOrder())
+            {
+                unused.Add(field);
+            }
+
+            for (var i = 0; i < slots.Count; i++)
+            {
+                if (slots[i].Type == EditorToolType.Formula)
+                {
+                    continue;
+                }
+
+                var field = Take(unused, slots[i]);
+                if (field != null)
+                {
+                    slots[i].ValueField = field.Name;
+                }
+            }
+
+            for (var i = 0; i < slots.Count; i++)
+            {
+                if (slots[i].Type != EditorToolType.Formula)
+                {
+                    continue;
+                }
+
+                var text = TakeKind(unused, FieldType.String);
+                var number = TakeNumber(unused);
+                slots[i].ValueField = text == null ? null : text.Name;
+                slots[i].NumberField = number == null ? null : number.Name;
+            }
+        }
+
+        static FieldDescriptor Take(List<FieldDescriptor> unused, EditorSlot slot)
+        {
+            for (var i = 0; i < unused.Count; i++)
+            {
+                if (!Matches(slot, unused[i]))
+                {
+                    continue;
+                }
+
+                var field = unused[i];
+                unused.RemoveAt(i);
+                return field;
+            }
+
+            return null;
+        }
+
+        static FieldDescriptor TakeKind(List<FieldDescriptor> unused, FieldType kind)
+        {
+            for (var i = 0; i < unused.Count; i++)
+            {
+                if (unused[i].FieldType != kind)
+                {
+                    continue;
+                }
+
+                var field = unused[i];
+                unused.RemoveAt(i);
+                return field;
+            }
+
+            return null;
+        }
+
+        static FieldDescriptor TakeNumber(List<FieldDescriptor> unused)
+        {
+            for (var i = 0; i < unused.Count; i++)
+            {
+                var kind = unused[i].FieldType;
+                if (kind != FieldType.Int32 && kind != FieldType.SInt32 && kind != FieldType.Int64 && kind != FieldType.SInt64)
+                {
+                    continue;
+                }
+
+                var field = unused[i];
+                unused.RemoveAt(i);
+                return field;
+            }
+
+            return null;
+        }
+
+        static bool Matches(EditorSlot slot, FieldDescriptor field)
+        {
+            switch (slot.Type)
+            {
+                case EditorToolType.Attribute:
+                case EditorToolType.Tag:
+                    return field.FieldType == FieldType.UInt64 || field.FieldType == FieldType.Fixed64;
+                case EditorToolType.Dropdown:
+                    return field.FieldType == FieldType.Int32 || field.FieldType == FieldType.SInt32;
+                case EditorToolType.CheckBox:
+                    return field.FieldType == FieldType.Bool;
+                case EditorToolType.InputField:
+                    if (slot.ValueType == typeof(ulong) || slot.ValueType == typeof(BuffId) || slot.ValueType == typeof(SpellId))
+                    {
+                        return field.FieldType == FieldType.UInt64 || field.FieldType == FieldType.Fixed64;
+                    }
+
+                    return field.FieldType == FieldType.Int32
+                        || field.FieldType == FieldType.SInt32
+                        || field.FieldType == FieldType.Int64
+                        || field.FieldType == FieldType.SInt64;
+                default:
+                    return false;
+            }
+        }
+
+        static string TitleOf(string field, EditorToolType type)
+        {
+            switch (field)
+            {
+                case "Attribute": return "属性";
+                case "Value":
+                case "Delta":
+                case "Count": return "数值";
+                case "Buff": return "Buff";
+                case "Spell": return "技能";
+                case "Unit": return "单位";
+                case "Tag": return "标签";
+                case "Target": return "目标";
+                case "Source": return "来源";
+                case "Subject": return "对象";
+                case "Limit": return "上限";
+                case "Owner": return "归属";
+                case "Anchor": return "锚点";
+                case "Caster": return "施法者";
+                case "Aim": return "施法目标";
+                default:
+                    return type == EditorToolType.Formula ? "公式" : field;
             }
         }
 

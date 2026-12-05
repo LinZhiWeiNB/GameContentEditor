@@ -9,7 +9,7 @@
     <component id="n1_pbf02" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>
-    <text id="n2_pbf02" name="title" xy="112,16" size="420,28" fontSize="18" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="Buff"/>
+    <text id="n2_pbf02" name="title" xy="112,16" size="1000,28" fontSize="18" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="Buff"/>
     <component id="n4_pbf02" name="tabPolicy" src="g8bt2" fileName="ButtonPill.xml" pkg="cmn4p8n2" xy="16,64" size="88,28">
       <Button checked="true" title="策略" controller="cSection" page="0"/>
     </component>

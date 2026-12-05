@@ -13,6 +13,7 @@ namespace UILogic
         UI_PanelProjectSettings view;
         bool _mod;
         uint _plugins;
+        uint _gameKind;
         string _pendingFolder;
 
         public override void Start(object[] data)
@@ -33,6 +34,7 @@ namespace UILogic
             }
             view.m_cMessage.selectedIndex = (int)UI_PanelProjectSettings.EcMessage.空;
             view.m_message.text = "";
+            BindGameKind();
             BindCheck(view.m_checkParticles, GameDataRenderPlugins.Particles);
             BindCheck(view.m_checkVfx, GameDataRenderPlugins.Vfx);
             BindCheck(view.m_checkSpine, GameDataRenderPlugins.Spine);
@@ -46,6 +48,35 @@ namespace UILogic
                 view.m_sources.itemRenderer = RenderSource;
                 view.m_sources.numItems = ProjectSession.Sources.Count;
             }
+        }
+
+        void BindGameKind()
+        {
+            _gameKind = ProjectSession.Archive == null ? 0u : ProjectSession.Archive.GameKind;
+            var box = view.GetChild("comboGame") as GComboBox;
+            if (box == null)
+            {
+                return;
+            }
+
+            box.items = new[] { "自由移动", "四边形战棋" };
+            box.values = new[] { "0", "1" };
+            var shown = ProjectSession.SquareGrid
+                ? (uint)GameDataGameKind.SquareGrid
+                : (uint)GameDataGameKind.Free;
+            box.value = shown.ToString();
+            if (_mod)
+            {
+                return;
+            }
+
+            _gameKind = shown;
+            box.onChanged.Add(() =>
+            {
+                _gameKind = box.value == "1"
+                    ? (uint)GameDataGameKind.SquareGrid
+                    : (uint)GameDataGameKind.Free;
+            });
         }
 
         void BindCheck(GButton check, uint bit)
@@ -116,11 +147,12 @@ namespace UILogic
                 return false;
             }
 
-            var ok = ProjectSession.UpdateSettings(view.m_inputName.text, _pendingFolder, _plugins, rate, out error);
+            var ok = ProjectSession.UpdateSettings(view.m_inputName.text, _pendingFolder, _plugins, rate, _gameKind, out error);
             if (ok || error == "新存档已经写好，原来的文件还在。")
             {
                 _pendingFolder = Path.GetDirectoryName(ProjectSession.ArchivePath) ?? _pendingFolder;
                 view.m_folder.text = _pendingFolder;
+                SpellPreviewStage.ApplyGameKind();
             }
 
             return ok;

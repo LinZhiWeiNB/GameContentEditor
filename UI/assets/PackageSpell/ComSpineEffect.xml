@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="304,220">
+  <controller name="cEffect" pages="0,更换群组,1,更换皮肤" selected="0"/>
+  <displayList>
+    <graph id="n1_sfx" name="cardGroup" xy="0,0" size="304,80" type="rect" lineSize="0" fillColor="#ff32363f" corner="8">
+      <gearDisplay controller="cEffect" pages="0"/>
+    </graph>
+    <text id="n2_sfx" name="labelGroup" xy="8,8" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="群组名字">
+      <gearDisplay controller="cEffect" pages="0"/>
+    </text>
+    <graph id="n3_sfx" name="bgGroup" xy="8,32" size="288,32" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cEffect" pages="0"/>
+    </graph>
+    <text id="n4_sfx" name="inputGroup" xy="20,32" size="264,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="要换上的群组">
+      <gearDisplay controller="cEffect" pages="0"/>
+    </text>
+    <graph id="n5_sfx" name="cardSkin" xy="0,0" size="304,160" type="rect" lineSize="0" fillColor="#ff32363f" corner="8">
+      <gearDisplay controller="cEffect" pages="1"/>
+    </graph>
+    <text id="n6_sfx" name="labelPart" xy="8,8" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="皮肤部位">
+      <gearDisplay controller="cEffect" pages="1"/>
+    </text>
+    <graph id="n7_sfx" name="bgPart" xy="8,32" size="288,32" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cEffect" pages="1"/>
+    </graph>
+    <text id="n8_sfx" name="inputPart" xy="20,32" size="264,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="部位">
+      <gearDisplay controller="cEffect" pages="1"/>
+    </text>
+    <text id="n9_sfx" name="labelSkin" xy="8,76" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="皮肤名字">
+      <gearDisplay controller="cEffect" pages="1"/>
+    </text>
+    <graph id="n10_sfx" name="bgSkin" xy="8,100" size="288,32" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cEffect" pages="1"/>
+    </graph>
+    <text id="n11_sfx" name="inputSkin" xy="20,100" size="264,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="要换上的皮肤">
+      <gearDisplay controller="cEffect" pages="1"/>
+    </text>
+  </displayList>
+</component>

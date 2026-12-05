@@ -7,7 +7,7 @@ using UnityEngine;
 namespace UILogic
 {
     /// <summary>
-    /// 把单位头顶的空物体换算到屏幕，挂上信息条。标签在上，资源属性在下。
+    /// 把单位头顶的空物体换算到屏幕，挂上信息条。标签在上，这一帧的 Buff 在中，资源属性在下。
     /// </summary>
     public static class PreviewUnitInfo
     {
@@ -19,9 +19,15 @@ namespace UILogic
         static readonly List<ulong> Ids = new List<ulong>();
         static readonly List<long> Currents = new List<long>();
         static readonly List<long> Maxes = new List<long>();
-        static readonly List<long> Deltas = new List<long>();
+        static readonly List<string> Deltas = new List<string>();
         static readonly List<string> Leaves = new List<string>();
+        static readonly List<SpellBuffSample> Buffs = new List<SpellBuffSample>();
+        static readonly Color32 ActiveBuff = new Color32(0xE8, 0xE6, 0xE3, 0xFF);
+        static readonly Color32 ActiveBuffDetail = new Color32(0xB0, 0xAC, 0xA6, 0xFF);
+        static readonly Color32 EndedBuff = new Color32(0x8D, 0x88, 0x7E, 0xFF);
+        static readonly Color32 EndedBuffDetail = new Color32(0x6E, 0x6A, 0x64, 0xFF);
         static bool _missing;
+        static bool _buffMissing;
 
         public static void Clear()
         {
@@ -98,6 +104,9 @@ namespace UILogic
             var attrs = created.GetChild("attrs") as GList;
             if (attrs != null)
                 attrs.touchable = false;
+            var buffs = created.GetChild("buffs") as GList;
+            if (buffs != null)
+                buffs.touchable = false;
             parent.AddChild(created);
             Views[actor] = created;
             return created;
@@ -106,8 +115,10 @@ namespace UILogic
         static void Fill(GComponent view, PreviewActor actor, bool editing)
         {
             CollectTags(actor, Leaves);
+            CollectBuffs(actor, editing, Buffs);
             CollectResources(actor, editing, Ids, Currents, Maxes, Deltas);
             var tags = view.GetChild("tags") as GList;
+            var buffs = view.GetChild("buffs") as GList;
             var attrs = view.GetChild("attrs") as GList;
             const float pad = 8f;
             var inner = Mathf.Max(40f, view.width - pad * 2f);
@@ -118,6 +129,25 @@ namespace UILogic
                 tags.itemRenderer = (index, obj) => FillTag((GComponent)obj, leaves[index]);
                 tags.numItems = leaves.Count;
                 tags.ResizeToFit();
+            }
+
+            if (buffs != null)
+            {
+                buffs.SetSize(inner, buffs.height);
+                var samples = Buffs;
+                buffs.itemRenderer = (index, obj) =>
+                {
+                    var row = (GComponent)obj;
+                    row.SetSize(buffs.width, row.height);
+                    FillBuff(row, samples[index]);
+                };
+                buffs.numItems = samples.Count;
+                buffs.ResizeToFit();
+            }
+            else if (!editing && actor.HasSample && !_buffMissing)
+            {
+                _buffMissing = true;
+                Debug.LogWarning("PackageSpell 里的单位信息还没有 Buff 列表，先在 FairyGUI 发布技能包。");
             }
 
             if (attrs != null)
@@ -140,9 +170,20 @@ namespace UILogic
             }
 
             var tagsHeight = tags == null || Leaves.Count == 0 ? 0f : tags.height;
-            var attrsY = pad + (tagsHeight > 0f && Ids.Count > 0 ? tagsHeight + 6f : tagsHeight);
+            var buffsHeight = buffs == null || Buffs.Count == 0 ? 0f : buffs.height;
+            var cursor = pad + tagsHeight;
+            if (tagsHeight > 0f && (buffsHeight > 0f || Ids.Count > 0))
+                cursor += 6f;
+            var buffsY = cursor;
+            if (buffsHeight > 0f)
+                cursor += buffsHeight;
+            if (buffsHeight > 0f && Ids.Count > 0)
+                cursor += 6f;
+            var attrsY = cursor;
             if (tags != null)
                 tags.SetXY(pad, pad);
+            if (buffs != null)
+                buffs.SetXY(pad, buffsY);
             if (attrs != null)
                 attrs.SetXY(pad, attrsY);
             var height = attrsY + (attrs == null || Ids.Count == 0 ? 0f : attrs.height) + pad;
@@ -150,7 +191,35 @@ namespace UILogic
             var bg = view.GetChild("bg");
             if (bg != null)
                 bg.SetSize(view.width, view.height);
-            view.visible = Leaves.Count > 0 || Ids.Count > 0;
+            view.visible = Leaves.Count > 0 || Buffs.Count > 0 || Ids.Count > 0;
+        }
+
+        static void FillBuff(GComponent row, SpellBuffSample sample)
+        {
+            if (row == null)
+                return;
+            var title = row.GetChild("title") as GTextField;
+            var detail = row.GetChild("detail") as GTextField;
+            var active = sample.Alive != 0;
+            if (title != null)
+            {
+                title.text = BuffRules.FrameTitle(sample.Id);
+                title.color = active ? ActiveBuff : EndedBuff;
+            }
+
+            if (detail != null)
+            {
+                detail.text = BuffRules.FrameDetail(sample.Id, sample.Stacks, sample.Remain);
+                detail.color = active ? ActiveBuffDetail : EndedBuffDetail;
+            }
+        }
+
+        static void CollectBuffs(PreviewActor actor, bool editing, List<SpellBuffSample> into)
+        {
+            into.Clear();
+            if (editing || !actor.HasSample)
+                return;
+            into.AddRange(actor.Buffs);
         }
 
         static void FillTag(GComponent row, string leaf)
@@ -172,7 +241,7 @@ namespace UILogic
             }
         }
 
-        static void FillAttr(GComponent row, ulong id, long current, long max, long delta)
+        static void FillAttr(GComponent row, ulong id, long current, long max, string delta)
         {
             if (row == null)
                 return;
@@ -181,10 +250,12 @@ namespace UILogic
             var fill = row.GetChild("fill") as GGraph;
             var name = ProjectSession.AttributeName(id, new AttributeId(id).LocalId);
             var resource = IsResource(id);
+            var fractional = AttributeNumbers.Kind(id) == AttributeValueKind.Fixed64;
+            var shown = fractional ? AttributeNumbers.FormatMilli(current) : current.ToString();
             var number = row.GetChild("value") as GTextField;
             var change = row.GetChild("delta") as GTextField;
             if (title != null)
-                title.text = resource || number != null ? name : name + "  " + current;
+                title.text = resource || number != null ? name : name + "  " + shown;
             PaintDelta(change, delta);
             if (change != null)
                 change.SetXY(row.width - change.width, change.y);
@@ -194,7 +265,7 @@ namespace UILogic
             if (number != null)
             {
                 number.visible = !resource;
-                number.text = current.ToString();
+                number.text = shown;
                 number.SetXY(barX, number.y);
                 number.SetSize(barW, number.height);
             }
@@ -214,26 +285,17 @@ namespace UILogic
             }
         }
 
-        static void PaintDelta(GTextField change, long delta)
+        static void PaintDelta(GTextField change, string delta)
         {
             if (change == null)
                 return;
-            if (delta > 0)
-            {
-                change.text = "+" + delta;
+            change.text = string.IsNullOrEmpty(delta) ? "0" : delta;
+            if (change.text.StartsWith("+"))
                 change.color = new Color32(0x3D, 0xB8, 0x6A, 0xFF);
-                return;
-            }
-
-            if (delta < 0)
-            {
-                change.text = delta.ToString();
+            else if (change.text.StartsWith("-"))
                 change.color = new Color32(0xF0, 0x61, 0x5A, 0xFF);
-                return;
-            }
-
-            change.text = "0";
-            change.color = new Color32(0xB0, 0xAC, 0xA6, 0xFF);
+            else
+                change.color = new Color32(0xB0, 0xAC, 0xA6, 0xFF);
         }
 
         static void Place(GComponent view, PreviewActor actor, GComponent parent, Camera camera)
@@ -280,7 +342,7 @@ namespace UILogic
             return cut < 0 ? path : path.Substring(cut + 1);
         }
 
-        static void CollectResources(PreviewActor actor, bool editing, List<ulong> ids, List<long> currents, List<long> maxes, List<long> deltas)
+        static void CollectResources(PreviewActor actor, bool editing, List<ulong> ids, List<long> currents, List<long> maxes, List<string> deltas)
         {
             ids.Clear();
             currents.Clear();
@@ -293,9 +355,9 @@ namespace UILogic
             }
             else
             {
-                AddTracked(actor, ids, actor.Unit.PresetAttributes);
-                for (var i = 0; i < actor.Unit.Values.Count; i++)
-                    AddTracked(actor, ids, actor.Unit.Values[i].AttributeId);
+                var presetAttributes = new List<ulong>();
+                UnitCatalogs.CollectPresetAttributes(actor.Unit.PresetId, presetAttributes);
+                AddTracked(actor, ids, presetAttributes);
                 for (var i = 0; i < actor.InitialValues.Count; i++)
                     AddTracked(actor, ids, actor.InitialValues[i].AttributeId);
             }
@@ -304,60 +366,54 @@ namespace UILogic
             for (var i = 0; i < ids.Count; i++)
             {
                 var id = ids[i];
+                var kind = AttributeNumbers.Kind(id);
+                var fractional = kind == AttributeValueKind.Fixed64;
+                var initial = InitialValue(actor, id);
                 if (framed)
                 {
-                    SampleOf(actor, id, out var current, out var max);
+                    var sample = Listed(actor.Sampled, id);
+                    var current = Amount(sample, kind, false);
+                    var max = Amount(sample, kind, true);
                     currents.Add(current);
                     maxes.Add(IsResource(id) ? max : current);
-                    var before = InitialRaw(actor, id);
-                    if (TryRaw(actor.Previous, id, out var prior))
-                        before = prior;
-                    deltas.Add(current - before);
+                    var prior = Listed(actor.Previous, id);
+                    var before = Amount(prior ?? initial, kind, false);
+                    deltas.Add(AttributeNumbers.FormatDelta(current - before, fractional));
                     continue;
                 }
 
-                var raw = InitialRaw(actor, id);
-                currents.Add(raw);
-                maxes.Add(ResourceMax(actor, id));
-                deltas.Add(0);
+                currents.Add(Amount(initial, kind, false));
+                maxes.Add(IsResource(id) ? Amount(initial, kind, true) : Amount(initial, kind, false));
+                deltas.Add("0");
             }
         }
 
-        static long InitialRaw(PreviewActor actor, ulong id)
+        static EditorUnitValue InitialValue(PreviewActor actor, ulong id)
         {
-            var raw = 0L;
-            if (actor.Unit != null && HasValue(actor.Unit.Values, id))
-                raw = UnitCatalogs.Raw(actor.Unit, id);
-            return Override(actor.InitialValues, id, raw);
+            var preview = Listed(actor.InitialValues, id);
+            if (preview != null)
+                return preview;
+            return actor.Unit == null ? null : AttributeNumbers.Find(actor.Unit, id);
         }
 
-        static bool TryRaw(List<EditorUnitValue> values, ulong id, out long raw)
+        static EditorUnitValue Listed(List<EditorUnitValue> values, ulong id)
         {
             for (var i = 0; i < values.Count; i++)
             {
-                if (values[i].AttributeId != id)
-                    continue;
-                raw = values[i].Raw;
-                return true;
+                if (values[i].AttributeId == id)
+                    return values[i];
             }
 
-            raw = 0;
-            return false;
+            return null;
         }
 
-        static void SampleOf(PreviewActor actor, ulong id, out long current, out long max)
+        static long Amount(EditorUnitValue value, AttributeValueKind kind, bool max)
         {
-            current = 0;
-            max = 0;
-            for (var i = 0; i < actor.Sampled.Count; i++)
-            {
-                var value = actor.Sampled[i];
-                if (value.AttributeId != id)
-                    continue;
-                current = value.Raw;
-                max = value.Max;
-                return;
-            }
+            if (value == null)
+                return 0;
+            if (kind == AttributeValueKind.Fixed64)
+                return AttributeNumbers.Milli(value, max);
+            return max ? value.Max : value.Raw;
         }
 
         static void AddTracked(PreviewActor actor, List<ulong> ids, List<ulong> source)
@@ -371,40 +427,6 @@ namespace UILogic
             if (id == 0 || Contains(ids, id) || !actor.Tracks(id))
                 return;
             ids.Add(id);
-        }
-
-        static bool HasValue(List<EditorUnitValue> values, ulong id)
-        {
-            for (var i = 0; i < values.Count; i++)
-            {
-                if (values[i].AttributeId == id)
-                    return true;
-            }
-
-            return false;
-        }
-
-        static long ResourceMax(PreviewActor actor, ulong id)
-        {
-            for (var i = 0; i < actor.InitialValues.Count; i++)
-            {
-                var value = actor.InitialValues[i];
-                if (value.AttributeId == id && value.HasMax)
-                    return value.Max;
-            }
-
-            return 0;
-        }
-
-        static long Override(List<EditorUnitValue> values, ulong id, long current)
-        {
-            for (var i = 0; i < values.Count; i++)
-            {
-                if (values[i].AttributeId == id)
-                    return values[i].Raw;
-            }
-
-            return current;
         }
 
         static bool Contains(List<ulong> ids, ulong id)

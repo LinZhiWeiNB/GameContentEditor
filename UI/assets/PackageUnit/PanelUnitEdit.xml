@@ -14,15 +14,15 @@
     <component id="n1_mnu02" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
       <Button title="返回"/>
     </component>
-    <text id="n2_mnu02" name="title" xy="112,20" size="280,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="编辑单位"/>
+    <text id="n2_mnu02" name="title" xy="112,20" size="800,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="编辑单位"/>
     <text id="n21_mnu02" name="overrideHint" xy="48,52" size="1500,22" fontSize="13" color="#ffc4a574" vAlign="middle" autoSize="none" singleLine="true" text="这是对其他数据源的本地差异。游戏按玩家设置的模组载入顺序覆盖，更晚载入的模组会盖过这里的修改。">
       <gearDisplay controller="cOrigin" pages="1"/>
     </text>
     <text id="n3_mnu02" name="labelId" xy="48,76" size="120,28" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标识"/>
     <text id="n4_mnu02" name="valueId" xy="176,76" size="320,28" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0:1"/>
-    <text id="n5_mnu02" name="labelPreset" xy="48,120" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="属性预设"/>
+    <text id="n5_mnu02" name="labelPreset" xy="48,120" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="单位预设"/>
     <component id="n6_mnu02" name="btnPreset" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="48,148" size="720,36">
-      <Button title="选择属性预设"/>
+      <Button title="选择单位预设"/>
     </component>
     <text id="n7_mnu02" name="labelValues" xy="48,200" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="属性值"/>
     <list id="n8_mnu02" name="values" xy="48,228" size="720,624" overflow="scroll" scrollBar="hidden" defaultItem="ui://unt4p8n2mnu05" autoClearItems="true" selectionMode="none"/>

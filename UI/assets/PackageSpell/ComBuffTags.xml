@@ -2,35 +2,17 @@
 <component size="1568,776">
   <controller name="cInstant" pages="0,否,1,是" selected="0"/>
   <displayList>
-    <graph id="n12_cbf04" name="cardRequirement" xy="8,8" size="452,72" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n13_cbf04" name="cardRequired" xy="8,88" size="504,564" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n14_cbf04" name="cardImmunity" xy="528,88" size="504,564" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n15_cbf04" name="cardGranted" xy="1040,88" size="504,564" group="n20_cbf04" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n16_cbf04" name="cardNote" xy="8,660" size="1520,60" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <text id="n0_cbf04" name="labelRequirement" xy="24,16" size="420,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="施加条件"/>
-    <component id="n1_cbf04" name="comboRequirement" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="24,42" size="420,32">
-      <ComboBox visibleItemCount="8"/>
+    <component id="n30_cbf04" name="requirement" src="cbf08" fileName="ComBuffGate.xml" xy="0,0" size="512,776">
+      <relation target="" sidePair="left-left,top-top,bottomext-bottom"/>
     </component>
-    <text id="n2_cbf04" name="labelRequired" xy="24,96" size="280,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="需要的标签"/>
-    <component id="n3_cbf04" name="btnAddRequired" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="320,90" size="120,32">
-      <Button title="添加"/>
+    <component id="n31_cbf04" name="immunity" src="cbf08" fileName="ComBuffGate.xml" xy="528,0" size="512,776">
+      <relation target="" sidePair="top-top,bottomext-bottom"/>
+      <relation target="n32_cbf04" sidePair="rightext-left"/>
+      <relation target="n30_cbf04" sidePair="leftext-right"/>
     </component>
-    <list id="n4_cbf04" name="listRequired" xy="24,130" size="480,520" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2linr1" autoClearItems="true"/>
-    <text id="n5_cbf04" name="labelImmunity" xy="536,96" size="280,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="免疫"/>
-    <component id="n6_cbf04" name="btnAddImmunity" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="832,90" size="120,32">
-      <Button title="添加"/>
-    </component>
-    <list id="n7_cbf04" name="listImmunity" xy="536,130" size="480,520" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2linr1" autoClearItems="true"/>
-    <text id="n8_cbf04" name="labelGranted" xy="1048,96" size="280,22" group="n20_cbf04" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="授予"/>
-    <component id="n9_cbf04" name="btnAddGranted" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1344,90" size="120,32" group="n20_cbf04">
-      <Button title="添加"/>
-    </component>
-    <list id="n10_cbf04" name="listGranted" xy="1048,130" size="480,520" group="n20_cbf04" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2linr1" autoClearItems="true"/>
-    <group id="n20_cbf04" name="granted" xy="1040,88" size="504,564" advanced="true">
+    <component id="n32_cbf04" name="granted" src="cbf09" fileName="ComBuffGrant.xml" xy="1056,0" size="512,776">
+      <relation target="" sidePair="right-right,top-top,bottomext-bottom"/>
       <gearDisplay controller="cInstant" pages="0"/>
-    </group>
-    <text id="n11_cbf04" name="note" xy="24,664" size="1500,48" fontSize="13" color="#ff8d887e" autoSize="none" text="条件和免疫看的是单位身上已有的标签，子标签能命中父标签。免疫命中任意一个就拒绝。授予的标签挂在这条实例上，实例结束时摘掉。">
-      <gearText controller="cInstant" pages="1" values="条件和免疫看的是单位身上已有的标签，子标签能命中父标签。免疫命中任意一个就拒绝。瞬时不能授予标签。"/>
-    </text>
+    </component>
   </displayList>
 </component>

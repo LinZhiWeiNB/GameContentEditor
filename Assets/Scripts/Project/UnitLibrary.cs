@@ -145,6 +145,7 @@ namespace GameContentEditor
             }
 
             var copy = record.Unit.Clone(SpellId.Combine(ProjectSession.AuthorId, NextLocalId()).Value);
+            ProjectSession.CarryUnitName(record.Unit.Id, copy.Id);
             ProjectSession.Archive.Units.Add(copy);
             ResourceReferences.BindUnitSpine(copy.Id, copy.SpineKey);
             ProjectSession.Save();
@@ -188,7 +189,13 @@ namespace GameContentEditor
                 }
 
                 ResourceReferences.Unbind(ResourceReferences.UnitSpine(record.Unit.Id));
+                var id = record.Unit.Id;
                 ProjectSession.Archive.Units.Remove(record.Unit);
+                if (Find(id) == null)
+                {
+                    ProjectSession.ForgetUnitName(id);
+                }
+
                 ProjectSession.Save();
                 UnitDiffs.Remove(record.Unit.Id);
                 return true;

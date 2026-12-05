@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1088,868" overflow="scroll" scroll="vertical">
+  <displayList>
+    <component id="n0_uld1" name="basic" src="ulb01" fileName="ComUnitBasic.xml" xy="0,0" size="1088,96">
+      <relation target="" sidePair="width-width"/>
+    </component>
+    <component id="n1_uld1" name="preset" src="uls01" fileName="ComUnitSection.xml" xy="0,104" size="1088,84">
+      <relation target="" sidePair="width-width"/>
+    </component>
+    <component id="n2_uld1" name="values" src="uls01" fileName="ComUnitSection.xml" xy="0,196" size="1088,84">
+      <relation target="" sidePair="width-width"/>
+    </component>
+    <component id="n3_uld1" name="active" src="uls01" fileName="ComUnitSection.xml" xy="0,288" size="1088,84">
+      <relation target="" sidePair="width-width"/>
+    </component>
+    <component id="n4_uld1" name="passive" src="uls01" fileName="ComUnitSection.xml" xy="0,380" size="1088,84">
+      <relation target="" sidePair="width-width"/>
+    </component>
+    <component id="n5_uld1" name="spine" src="ulp01" fileName="ComUnitSpine.xml" xy="0,472" size="1088,252">
+      <relation target="" sidePair="width-width"/>
+    </component>
+  </displayList>
+</component>

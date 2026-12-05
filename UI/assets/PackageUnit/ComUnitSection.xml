@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1088,84">
+  <displayList>
+    <graph id="n0_uls1" name="bg" xy="0,0" size="1088,84" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <text id="n1_uls1" name="title" xy="16,12" size="1056,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标题">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <text id="n2_uls1" name="empty" xy="16,44" size="1056,28" fontSize="14" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="无">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <list id="n3_uls1" name="lines" xy="16,44" size="1056,28" overflow="hidden" defaultItem="ui://unt4p8n2mnu04" autoClearItems="true" selectionMode="none" scrollItemToViewOnClick="false">
+      <relation target="" sidePair="width-width"/>
+    </list>
+  </displayList>
+</component>

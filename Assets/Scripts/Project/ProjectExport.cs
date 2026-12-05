@@ -64,6 +64,7 @@ namespace GameContentEditor
                 ModDirectory = modDirectory,
                 Name = ProjectSession.Archive.Name,
                 RenderPlugins = ProjectSession.Archive.RenderPlugins,
+                GameKind = ProjectSession.Archive.GameKind,
             });
         }
 

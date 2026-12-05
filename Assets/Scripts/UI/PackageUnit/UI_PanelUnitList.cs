@@ -59,33 +59,7 @@ namespace PackageUnit
         public PackageCommon.UI_ButtonSecondary m_btnDelete;
         public PackageCommon.UI_ButtonSecondary m_btnCopy;
         public GTextField m_emptyHint;
-        public GGraph m_cardBasic;
-        public GGraph m_cardPresets;
-        public GGraph m_cardValues;
-        public GGraph m_cardActive;
-        public GGraph m_cardPassive;
-        public GGraph m_cardSpine;
-        public GTextField m_basicTitle;
-        public PackageCommon.UI_ButtonSecondary m_btnEdit;
-        public GTextField m_labelId;
-        public GTextField m_valueId;
-        public GTextField m_valueSource;
-        public GTextField m_labelPreset;
-        public GList m_presets;
-        public GTextField m_labelValues;
-        public GList m_values;
-        public GTextField m_labelActive;
-        public GList m_activeSpells;
-        public GTextField m_labelPassive;
-        public GList m_passiveSpells;
-        public GTextField m_labelSpine;
-        public GTextField m_valueSpine;
-        public GTextField m_previewLabel;
-        public GGraph m_preview;
-        public PackageResource.UI_SpinePreview m_spinePreview;
-        public PackageCommon.UI_ButtonSecondary m_btnOpenResource;
-        public GGroup m_spineInfo;
-        public GGroup m_detail;
+        public UI_ComUnitDetail m_detail;
         public const string URL = "ui://unt4p8n2mnu01";
 
         public static UI_PanelUnitList CreateInstance()
@@ -111,33 +85,7 @@ namespace PackageUnit
             m_btnDelete = (PackageCommon.UI_ButtonSecondary)GetChildAt(9);
             m_btnCopy = (PackageCommon.UI_ButtonSecondary)GetChildAt(10);
             m_emptyHint = (GTextField)GetChildAt(11);
-            m_cardBasic = (GGraph)GetChildAt(12);
-            m_cardPresets = (GGraph)GetChildAt(13);
-            m_cardValues = (GGraph)GetChildAt(14);
-            m_cardActive = (GGraph)GetChildAt(15);
-            m_cardPassive = (GGraph)GetChildAt(16);
-            m_cardSpine = (GGraph)GetChildAt(17);
-            m_basicTitle = (GTextField)GetChildAt(18);
-            m_btnEdit = (PackageCommon.UI_ButtonSecondary)GetChildAt(19);
-            m_labelId = (GTextField)GetChildAt(20);
-            m_valueId = (GTextField)GetChildAt(21);
-            m_valueSource = (GTextField)GetChildAt(22);
-            m_labelPreset = (GTextField)GetChildAt(23);
-            m_presets = (GList)GetChildAt(24);
-            m_labelValues = (GTextField)GetChildAt(25);
-            m_values = (GList)GetChildAt(26);
-            m_labelActive = (GTextField)GetChildAt(27);
-            m_activeSpells = (GList)GetChildAt(28);
-            m_labelPassive = (GTextField)GetChildAt(29);
-            m_passiveSpells = (GList)GetChildAt(30);
-            m_labelSpine = (GTextField)GetChildAt(31);
-            m_valueSpine = (GTextField)GetChildAt(32);
-            m_previewLabel = (GTextField)GetChildAt(33);
-            m_preview = (GGraph)GetChildAt(34);
-            m_spinePreview = (PackageResource.UI_SpinePreview)GetChildAt(35);
-            m_btnOpenResource = (PackageCommon.UI_ButtonSecondary)GetChildAt(36);
-            m_spineInfo = (GGroup)GetChildAt(37);
-            m_detail = (GGroup)GetChildAt(38);
+            m_detail = (UI_ComUnitDetail)GetChildAt(12);
         }
     }
 }

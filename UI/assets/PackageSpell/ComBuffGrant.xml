@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="512,776">
+  <displayList>
+    <graph id="n0_cbf09" name="card" xy="0,0" size="512,776" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <text id="n1_cbf09" name="title" xy="16,16" size="300,22" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="授予标签">
+      <relation target="" sidePair="left-left,top-top,rightext-right"/>
+    </text>
+    <component id="n2_cbf09" name="btnAdd" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="376,46" size="120,32">
+      <relation target="" sidePair="right-right,top-top"/>
+      <Button title="添加"/>
+    </component>
+    <list id="n3_cbf09" name="tags" xy="16,90" size="480,670" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2linr1" autoClearItems="true">
+      <relation target="" sidePair="width-width,bottomext-bottom"/>
+    </list>
+  </displayList>
+</component>

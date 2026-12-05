@@ -67,9 +67,9 @@
       <gearDisplay controller="cOwn" pages="0"/>
     </group>
     <text id="n24_mnr01" name="labelFiles" xy="512,308" size="240,24" group="n40_mnr01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="文件"/>
-    <list id="n25_mnr01" name="files" xy="512,336" size="1056,140" group="n40_mnr01" overflow="scroll" scrollBar="hidden" defaultItem="ui://res4p8n2mnr04" autoClearItems="true" selectionMode="none"/>
+    <list id="n25_mnr01" name="files" xy="512,336" size="1056,140" group="n40_mnr01" layout="flow_hz" overflow="scroll" scrollBar="hidden" lineGap="4" colGap="12" defaultItem="ui://res4p8n2mnr04" autoClearItems="true" selectionMode="none"/>
     <text id="n26_mnr01" name="labelRefs" xy="512,488" size="240,24" group="n40_mnr01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="引用"/>
-    <list id="n27_mnr01" name="refs" xy="512,516" size="1056,88" group="n40_mnr01" overflow="scroll" scrollBar="hidden" defaultItem="ui://res4p8n2mnr04" autoClearItems="true" selectionMode="none"/>
+    <list id="n27_mnr01" name="refs" xy="512,516" size="1056,88" group="n40_mnr01" layout="flow_hz" overflow="scroll" scrollBar="hidden" lineGap="4" colGap="12" defaultItem="ui://res4p8n2mnr04" autoClearItems="true" selectionMode="none"/>
     <text id="n28_mnr01" name="labelPreview" xy="512,616" size="240,24" group="n40_mnr01" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="预览"/>
     <graph id="n29_mnr01" name="previewFrame" xy="512,644" size="1056,180" group="n40_mnr01" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
     <text id="n31_mnr01" name="previewHint" xy="532,700" size="1016,56" group="n40_mnr01" fontSize="14" color="#ff8d887e" align="center" vAlign="middle" autoSize="none" text="这个资源没有可显示的预览。">

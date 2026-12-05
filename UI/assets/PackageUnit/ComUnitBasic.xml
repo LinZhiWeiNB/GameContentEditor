@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1088,96">
+  <displayList>
+    <graph id="n0_ulb1" name="bg" xy="0,0" size="1088,96" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <text id="n1_ulb1" name="basicTitle" xy="16,14" size="180,32" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="基础信息"/>
+    <text id="n7_ulb1" name="labelName" xy="200,18" size="56,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="备注名"/>
+    <graph id="n8_ulb1" name="bgName" xy="260,14" size="684,36" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <relation target="n2_ulb1" sidePair="rightext-left"/>
+    </graph>
+    <text id="n9_ulb1" name="inputName" xy="272,14" size="660,36" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" prompt="[color=#8d8270]给这个单位起个备注名[/color]">
+      <relation target="n8_ulb1" sidePair="width-width,height-height,left-left,top-top"/>
+    </text>
+    <component id="n2_ulb1" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="952,14" size="120,36">
+      <relation target="" sidePair="right-right"/>
+      <Button title="编辑"/>
+    </component>
+    <text id="n3_ulb1" name="labelId" xy="16,56" size="140,28" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标识"/>
+    <text id="n4_ulb1" name="valueId" xy="156,56" size="480,28" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0:1">
+      <relation target="n5_ulb1" sidePair="rightext-left"/>
+    </text>
+    <text id="n5_ulb1" name="valueSource" xy="648,56" size="424,28" fontSize="14" color="#ff8d887e" align="right" vAlign="middle" autoSize="none" singleLine="true" text="本项目">
+      <relation target="" sidePair="right-right"/>
+    </text>
+  </displayList>
+</component>

@@ -1,6 +1,7 @@
 using System;
 using FairyGUI;
 using Google.Protobuf.Collections;
+using PackageCommon;
 using PackageSpell;
 using RebornFrame.Spell;
 
@@ -20,16 +21,19 @@ namespace UILogic
         readonly Controller _pickController;
         readonly GButton _addPeriodic;
         readonly GButton _addSignal;
+        readonly GButton _removePeriodic;
+        readonly GButton _removeSignal;
         readonly GList _periodics;
         readonly GList _signals;
         readonly GComboBox _scope;
         readonly GComboBox _iterator;
         readonly GTextInput _clock;
+        readonly GButton _pickClock;
         readonly GTextInput _interval;
+        readonly GButton _onCreate;
         readonly GTextInput _signal;
         readonly GTextInput _cooldown;
-        readonly GComboBox _query;
-        readonly GList _tags;
+        readonly FormulaField _condition;
         readonly GList _effects;
         readonly BuffEffectForm _form;
         Pick _pick;
@@ -44,38 +48,105 @@ namespace UILogic
             _pickController = view.GetController("cPick");
             _addPeriodic = (GButton)view.GetChild("btnAddPeriodic");
             _addSignal = (GButton)view.GetChild("btnAddSignal");
+            _removePeriodic = view.GetChild("btnRemovePeriodic") as GButton;
+            _removeSignal = view.GetChild("btnRemoveSignal") as GButton;
             _periodics = (GList)view.GetChild("periodics");
             _signals = (GList)view.GetChild("signals");
             _scope = (GComboBox)view.GetChild("comboScope");
             _iterator = (GComboBox)view.GetChild("comboIterator");
             _clock = (GTextInput)view.GetChild("inputClock");
+            SetLabel(view, "labelScope", "时钟");
+            SetLabel(view, "labelIterator", "匹配方式");
+            Hide(view, "labelClock");
+            _scope.visible = false;
+            var clockBg = view.GetChild("bgClock");
+            if (clockBg != null)
+            {
+                clockBg.SetXY(596, 0);
+                clockBg.SetSize(268, 32);
+            }
+
+            _clock.SetXY(608, 0);
+            _clock.SetSize(244, 32);
+            _clock.editable = false;
+            Place(view, "labelInterval", 468, 88);
+            Place(view, "bgInterval", 596, 88);
+            _pickClock = view.GetChild("btnPickClock") as GButton;
+            if (_pickClock == null)
+            {
+                var button = UI_ButtonSecondary.CreateInstance();
+                button.name = "btnPickClock";
+                button.title = "选择";
+                button.SetXY(876, 0);
+                button.SetSize(80, 32);
+                view.AddChild(button);
+                _pickClock = button;
+            }
             _interval = (GTextInput)view.GetChild("inputInterval");
+            _interval.SetXY(608, 88);
+            _onCreate = view.GetChild("toggleOnCreate") as GButton;
+            if (_onCreate == null)
+            {
+                var check = UI_ButtonCheck.CreateInstance();
+                check.name = "toggleOnCreate";
+                check.title = "创建时触发";
+                check.SetXY(596, 132);
+                check.SetSize(200, 28);
+                view.AddChild(check);
+                _onCreate = check;
+            }
+
             _signal = (GTextInput)view.GetChild("inputSignal");
             _cooldown = (GTextInput)view.GetChild("inputCooldown");
-            _query = (GComboBox)view.GetChild("comboQuery");
-            _tags = (GList)view.GetChild("tags");
+            Hide(view, "labelQuery");
+            Hide(view, "comboQuery");
+            Hide(view, "labelTags");
+            Hide(view, "btnAddTag");
+            Hide(view, "tags");
+            var formula = view.GetChild("signalCondition") as GComponent;
+            if (formula == null)
+            {
+                formula = UI_ItemFieldFormula.CreateInstance();
+                formula.name = "signalCondition";
+                formula.SetXY(468, 88);
+                formula.SetSize(488, 240);
+                view.AddChild(formula);
+            }
+
+            _condition = FormulaField.Bind(formula, "buff-signal:" + buff.Id);
+            if (_condition != null)
+            {
+                _condition.SetTitle("条件");
+                _condition.SetPrompt("标签(目标, 0:1)");
+                _condition.Changed = WriteCondition;
+            }
+
             _effects = (GList)view.GetChild("triggerEffects");
             _form = new BuffEffectForm((GComponent)view.GetChild("form"), () => !BuffRules.IsInstant(buff), commit);
             _addPeriodic.onClick.Set(AddPeriodic);
             _addSignal.onClick.Set(AddSignal);
-            ((GButton)view.GetChild("btnAddTag")).onClick.Set(AddTag);
+            if (_removePeriodic != null)
+                _removePeriodic.onClick.Set(RemovePeriodic);
+            if (_removeSignal != null)
+                _removeSignal.onClick.Set(RemoveSignal);
             ((GButton)view.GetChild("btnAddEffect")).onClick.Set(AddEffect);
             ((GButton)view.GetChild("btnRemoveEffect")).onClick.Set(RemoveEffect);
             ((GButton)view.GetChild("btnRemoveTrigger")).onClick.Set(RemoveTrigger);
             _periodics.itemRenderer = RenderPeriodic;
             _signals.itemRenderer = RenderSignal;
             _effects.itemRenderer = RenderEffect;
-            _tags.itemRenderer = RenderTag;
             _periodics.onClickItem.Add(OnPeriodic);
             _signals.onClickItem.Add(OnSignal);
             _effects.onClickItem.Add(OnEffect);
-            _scope.onChanged.Add(WriteScope);
-            _iterator.onChanged.Add(WriteIterator);
-            _clock.onFocusOut.Add(WriteClock);
+            _iterator.onChanged.Add(WriteMatch);
+            _pickClock.onClick.Set(PickClock);
+            _clock.onClick.Set(PickClock);
             _interval.onFocusOut.Add(WriteInterval);
+            _onCreate.SetXY(596, 132);
+            _onCreate.onChanged.Add(WriteOnCreate);
             _signal.onFocusOut.Add(WriteSignal);
             _cooldown.onFocusOut.Add(WriteCooldown);
-            _query.onChanged.Add(WriteQuery);
+            ShowCondition(false);
         }
 
         public void Refresh()
@@ -86,6 +157,25 @@ namespace UILogic
             _addPeriodic.grayed = instant;
             _addSignal.touchable = !instant;
             _addSignal.grayed = instant;
+            var periodicSelected = !instant
+                && _pick == Pick.Periodic
+                && _index >= 0
+                && _index < _buff.PeriodicTriggers.Count;
+            var signalSelected = !instant
+                && _pick == Pick.Signal
+                && _index >= 0
+                && _index < _buff.SignalTriggers.Count;
+            if (_removePeriodic != null)
+            {
+                _removePeriodic.touchable = periodicSelected;
+                _removePeriodic.grayed = !periodicSelected;
+            }
+
+            if (_removeSignal != null)
+            {
+                _removeSignal.touchable = signalSelected;
+                _removeSignal.grayed = !signalSelected;
+            }
             if (instant)
             {
                 _pick = Pick.None;
@@ -123,26 +213,59 @@ namespace UILogic
             if (_pick == Pick.Periodic && _index >= 0 && _index < _buff.PeriodicTriggers.Count)
             {
                 var trigger = _buff.PeriodicTriggers[_index];
-                BuffChoices.Enum(_scope, new[] { "全局", "目标", "来源" }, new[] { "0", "1", "2" }, trigger.Scope);
-                BuffChoices.Iterator(_iterator, trigger.IteratorId);
-                _clock.text = trigger.IteratorId == 0 ? "" : new BuffIteratorId(trigger.IteratorId).ToString();
+                var match = trigger.Match == 0 ? (int)TagMatch.Downward : trigger.Match;
+                BuffChoices.Enum(_iterator, new[] { "精确", "向上", "向下", "任意" }, new[] { "1", "2", "3", "4" }, match);
+                _clock.text = trigger.ClockTag == 0 ? "" : BuffRules.Tag(trigger.ClockTag);
+                _clock.promptText = "选择时钟 Tag";
                 _interval.text = trigger.Interval.ToString();
-                _tags.numItems = 0;
+                _onCreate.selected = trigger.TriggerOnCreate;
+                _onCreate.visible = true;
+                _pickClock.visible = true;
+                ShowCondition(false);
                 return;
             }
 
+            _onCreate.visible = false;
+            _pickClock.visible = false;
             if (_pick == Pick.Signal && _index >= 0 && _index < _buff.SignalTriggers.Count)
             {
                 var trigger = _buff.SignalTriggers[_index];
                 _signal.text = trigger.SignalId == 0 ? "" : new BuffSignalId(trigger.SignalId).ToString();
                 _cooldown.text = trigger.Interval.ToString();
-                BuffChoices.Enum(
-                    _query,
-                    new[] { "未设置", "全部满足", "满足任意", "全部不满足" },
-                    new[] { "0", "1", "2", "3" },
-                    trigger.Query);
-                _tags.numItems = trigger.Tags.Count;
+                ShowCondition(true);
+                if (_condition != null)
+                    _condition.SetText(FormulaField.Shown(trigger.Condition));
             }
+            else
+            {
+                ShowCondition(false);
+            }
+        }
+
+        void ShowCondition(bool visible)
+        {
+            if (_condition != null && _condition.View != null)
+                _condition.View.visible = visible;
+        }
+
+        static void Place(GComponent view, string name, float x, float y)
+        {
+            var child = view.GetChild(name);
+            if (child != null)
+                child.SetXY(x, y);
+        }
+
+        static void SetLabel(GComponent view, string name, string text)
+        {
+            if (view.GetChild(name) is GTextField label)
+                label.text = text;
+        }
+
+        static void Hide(GComponent view, string name)
+        {
+            var child = view.GetChild(name);
+            if (child != null)
+                child.visible = false;
         }
 
         void OnPeriodic(EventContext context)
@@ -195,8 +318,7 @@ namespace UILogic
 
             _buff.PeriodicTriggers.Add(new BuffPeriodicTriggerConfig
             {
-                Scope = (int)BuffClockScope.Global,
-                IteratorId = LibraryBuff.FrameIterator.Value,
+                Match = (int)TagMatch.Downward,
                 Interval = 1,
             });
             _pick = Pick.Periodic;
@@ -214,7 +336,7 @@ namespace UILogic
 
             _buff.SignalTriggers.Add(new BuffSignalTriggerConfig
             {
-                Query = (int)BuffTagQuery.All,
+                Condition = FormulaField.DefaultCondition,
             });
             _pick = Pick.Signal;
             _index = _buff.SignalTriggers.Count - 1;
@@ -222,21 +344,32 @@ namespace UILogic
             _commit();
         }
 
+        void RemovePeriodic()
+        {
+            if (_pick != Pick.Periodic || _index < 0 || _index >= _buff.PeriodicTriggers.Count)
+                return;
+            _buff.PeriodicTriggers.RemoveAt(_index);
+            ClearPick();
+        }
+
+        void RemoveSignal()
+        {
+            if (_pick != Pick.Signal || _index < 0 || _index >= _buff.SignalTriggers.Count)
+                return;
+            _buff.SignalTriggers.RemoveAt(_index);
+            ClearPick();
+        }
+
         void RemoveTrigger()
         {
-            if (_pick == Pick.Periodic && _index >= 0 && _index < _buff.PeriodicTriggers.Count)
-            {
-                _buff.PeriodicTriggers.RemoveAt(_index);
-            }
-            else if (_pick == Pick.Signal && _index >= 0 && _index < _buff.SignalTriggers.Count)
-            {
-                _buff.SignalTriggers.RemoveAt(_index);
-            }
-            else
-            {
-                return;
-            }
+            if (_pick == Pick.Periodic)
+                RemovePeriodic();
+            else if (_pick == Pick.Signal)
+                RemoveSignal();
+        }
 
+        void ClearPick()
+        {
             _pick = Pick.None;
             _index = -1;
             _effect = -1;
@@ -273,67 +406,30 @@ namespace UILogic
             _commit();
         }
 
-        void AddTag()
-        {
-            var trigger = Signal();
-            if (trigger == null)
-            {
-                return;
-            }
-
-            PanelTagPick.Show(id =>
-            {
-                if (id == 0 || trigger.Tags.IndexOf(id) >= 0)
-                {
-                    return;
-                }
-
-                trigger.Tags.Add(id);
-                _commit();
-            });
-        }
-
-        void WriteScope()
+        void WriteMatch()
         {
             var trigger = Periodic();
-            if (_suppress || trigger == null || !int.TryParse(_scope.value, out var scope) || scope == trigger.Scope)
-            {
+            if (_suppress || trigger == null || !int.TryParse(_iterator.value, out var match) || match == trigger.Match)
                 return;
-            }
 
-            trigger.Scope = scope;
+            trigger.Match = match;
             _commit();
         }
 
-        void WriteIterator()
-        {
-            var trigger = Periodic();
-            if (_suppress || trigger == null || !ulong.TryParse(_iterator.value, out var id) || id == trigger.IteratorId)
-            {
-                return;
-            }
-
-            trigger.IteratorId = id;
-            _commit();
-        }
-
-        void WriteClock()
+        void PickClock()
         {
             var trigger = Periodic();
             if (_suppress || trigger == null)
-            {
                 return;
-            }
 
-            var text = (_clock.text ?? "").Trim();
-            if (text.Length == 0 || !BuffRules.TryParsePair(text, out var id) || id == trigger.IteratorId)
+            PanelTagPick.Show(id =>
             {
+                if (id == trigger.ClockTag)
+                    return;
+                trigger.ClockTag = id;
                 _commit();
-                return;
-            }
-
-            trigger.IteratorId = id;
-            _commit();
+                Refresh();
+            });
         }
 
         void WriteInterval()
@@ -361,6 +457,16 @@ namespace UILogic
             }
 
             trigger.Interval = interval;
+            _commit();
+        }
+
+        void WriteOnCreate()
+        {
+            var trigger = Periodic();
+            if (_suppress || trigger == null || _onCreate.selected == trigger.TriggerOnCreate)
+                return;
+
+            trigger.TriggerOnCreate = _onCreate.selected;
             _commit();
         }
 
@@ -423,15 +529,15 @@ namespace UILogic
             _commit();
         }
 
-        void WriteQuery()
+        void WriteCondition()
         {
             var trigger = Signal();
-            if (_suppress || trigger == null || !int.TryParse(_query.value, out var query) || query == trigger.Query)
-            {
+            if (_suppress || trigger == null || _condition == null)
                 return;
-            }
-
-            trigger.Query = query;
+            var text = _condition.Text ?? "";
+            if (text == (trigger.Condition ?? ""))
+                return;
+            trigger.Condition = text;
             _commit();
         }
 
@@ -440,7 +546,10 @@ namespace UILogic
             var trigger = _buff.PeriodicTriggers[index];
             var row = (UI_ItemSpell)obj;
             row.title = "每 " + trigger.Interval + " 步";
-            row.m_meta.text = BuffRules.Scope(trigger.Scope) + " · " + BuffRules.Iterator(trigger.IteratorId);
+            row.m_meta.text = BuffRules.Tag(trigger.ClockTag)
+                + " · "
+                + BuffRules.Match(trigger.Match)
+                + (trigger.TriggerOnCreate ? " · 创建时触发" : "");
             row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
             row.selected = _pick == Pick.Periodic && index == _index;
         }
@@ -450,7 +559,8 @@ namespace UILogic
             var trigger = _buff.SignalTriggers[index];
             var row = (UI_ItemSpell)obj;
             row.title = trigger.SignalId == 0 ? "未设置信号" : new BuffSignalId(trigger.SignalId).ToString();
-            row.m_meta.text = "冷却 " + trigger.Interval + " · " + BuffRules.Query(trigger.Query);
+            var condition = FormulaField.Shown(trigger.Condition);
+            row.m_meta.text = "冷却 " + trigger.Interval + " · " + condition;
             row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
             row.selected = _pick == Pick.Signal && index == _index;
         }
@@ -469,29 +579,6 @@ namespace UILogic
             row.m_meta.text = BuffRules.EffectMeta(effect);
             row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
             row.selected = index == _effect;
-        }
-
-        void RenderTag(int index, GObject obj)
-        {
-            var trigger = Signal();
-            if (trigger == null || index >= trigger.Tags.Count)
-            {
-                return;
-            }
-
-            var captured = index;
-            var row = (UI_ItemSpellLine)obj;
-            row.m_title.text = BuffRules.Tag(trigger.Tags[captured]);
-            row.m_btnRemove.onClick.Set(() =>
-            {
-                if (captured < 0 || captured >= trigger.Tags.Count)
-                {
-                    return;
-                }
-
-                trigger.Tags.RemoveAt(captured);
-                _commit();
-            });
         }
 
         BuffPeriodicTriggerConfig Periodic()

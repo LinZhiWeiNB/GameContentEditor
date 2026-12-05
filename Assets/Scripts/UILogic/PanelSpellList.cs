@@ -23,6 +23,8 @@ namespace UILogic
         readonly List<Row> _shown = new List<Row>();
         SpellData _selected;
         bool _selectedOwned;
+        GTextInput _nameInput;
+        bool _fillingName;
 
         public override void Start(object[] data)
         {
@@ -37,6 +39,7 @@ namespace UILogic
             DeleteGesture.Bind(this, DeleteSpell);
             view.m_btnCopy.onClick.Set(CopySpell);
             view.m_btnEdit.onClick.Set(EditSpell);
+            BindName();
             Reload();
             ClearSelection();
         }
@@ -44,6 +47,8 @@ namespace UILogic
         public override void OnShow()
         {
             DeleteGesture.Bind(this, DeleteSpell);
+            if (view != null && _selected != null)
+                ShowDetail();
         }
 
         public override void OnClose()
@@ -78,8 +83,8 @@ namespace UILogic
                     Spell = spell,
                     Owned = owned,
                     Source = source ?? "",
-                    Title = id.ToString(),
-                    Meta = Summary(spell, owned, source),
+                    Title = ProjectSession.SpellName(spell.Id),
+                    Meta = id + "  ·  " + Summary(spell, owned, source),
                 });
             }
         }
@@ -91,8 +96,10 @@ namespace UILogic
             for (var i = 0; i < _rows.Count; i++)
             {
                 var row = _rows[i];
+                var idText = new SpellId(row.Spell.Id).ToString();
                 if (query.Length > 0
                     && row.Title.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0
+                    && idText.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0
                     && row.Meta.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0)
                     continue;
                 _shown.Add(row);
@@ -139,13 +146,15 @@ namespace UILogic
         {
             var spell = _selected;
             view.m_cDetail.selectedIndex = (int)UI_PanelSpellList.EcDetail.已选中;
+            view.m_basicTitle.text = ProjectSession.SpellName(spell.Id);
+            FillName(spell.Id);
             view.m_btnEdit.grayed = false;
             view.m_btnEdit.touchable = true;
             view.m_valueId.text = new SpellId(spell.Id).ToString();
             view.m_valueActivation.text = ActivationLabel(spell.Activation);
             view.m_valueDuration.text = spell.DurationFrames.ToString();
             view.m_valueCooldown.text = spell.CooldownFrames.ToString();
-            view.m_valueAdmission.text = AdmissionLabel(spell.Admission);
+            ShowAdmission(spell);
         }
 
         void ClearSelection()
@@ -153,6 +162,33 @@ namespace UILogic
             _selected = null;
             _selectedOwned = false;
             view.m_cDetail.selectedIndex = (int)UI_PanelSpellList.EcDetail.未选中;
+            FillName(0);
+            ShowAdmission(null);
+        }
+
+        void BindName()
+        {
+            _nameInput = view.GetChild("inputName") as GTextInput;
+            if (_nameInput == null)
+                return;
+            _nameInput.onFocusOut.Add(CommitName);
+        }
+
+        void FillName(ulong id)
+        {
+            if (_nameInput == null)
+                return;
+            _fillingName = true;
+            _nameInput.text = id == 0 ? "" : ProjectSession.SpellRemark(id);
+            _fillingName = false;
+        }
+
+        void CommitName()
+        {
+            if (_fillingName || _nameInput == null || _selected == null)
+                return;
+            ProjectSession.SetSpellName(_selected.Id, _nameInput.text);
+            Reload();
         }
 
         void AddSpell()
@@ -162,6 +198,7 @@ namespace UILogic
             {
                 Id = SpellId.Combine(ProjectSession.AuthorId, NextLocalId()).Value,
                 Activation = (int)SpellActivation.Active,
+                AdmissionCondition = FormulaField.DefaultCondition,
             };
             ProjectSession.OwnModule.Spells.Add(spell);
             ProjectSession.Save();
@@ -186,10 +223,25 @@ namespace UILogic
 
             if (own == null) return;
             spells.Remove(own);
+            if (!SpellRemains(own.Id))
+                ProjectSession.ForgetSpellName(own.Id);
             ProjectSession.Save();
             _selected = null;
             Reload();
             ClearSelection();
+        }
+
+        bool SpellRemains(ulong id)
+        {
+            if (ProjectSession.FindSpell(ProjectSession.OwnModule, id) != null)
+                return true;
+            for (var i = 0; i < ProjectSession.Sources.Count; i++)
+            {
+                if (ProjectSession.FindSpell(ProjectSession.Sources[i].Module, id) != null)
+                    return true;
+            }
+
+            return false;
         }
 
         void CopySpell()
@@ -197,6 +249,7 @@ namespace UILogic
             if (_selected == null || !ProjectSession.IsOpen || ProjectSession.OwnModule == null) return;
             var copy = _selected.Clone();
             copy.Id = SpellId.Combine(ProjectSession.AuthorId, NextLocalId()).Value;
+            ProjectSession.CarrySpellName(_selected.Id, copy.Id);
             ProjectSession.OwnModule.Spells.Add(copy);
             ProjectSession.Save();
             _selected = copy;
@@ -250,6 +303,41 @@ namespace UILogic
             return text;
         }
 
+        void ShowAdmission(SpellData spell)
+        {
+            var formula = view.GetChild("admission");
+            if (formula != null)
+            {
+                formula.visible = false;
+                Place("deriveTitle", 312);
+                Place("deriveBlank", 352, 180);
+                Place("unitTitle", 556);
+                Place("unitBlank", 596, 260);
+            }
+
+            var label = view.GetChild("labelAdmission");
+            if (label != null)
+                label.visible = true;
+            var value = view.GetChild("valueAdmission") as GTextField;
+            if (value == null)
+                return;
+            value.visible = true;
+            var live = spell == null
+                ? null
+                : ProjectSession.FindSpell(ProjectSession.OwnModule, spell.Id) ?? spell;
+            value.text = FormulaField.Shown(live == null ? "" : live.AdmissionCondition);
+        }
+
+        void Place(string name, float y, float height = -1f)
+        {
+            var child = view.GetChild(name);
+            if (child == null)
+                return;
+            child.y = y;
+            if (height >= 0f)
+                child.SetSize(child.width, height);
+        }
+
         static string ActivationLabel(int activation)
         {
             switch ((SpellActivation)activation)
@@ -257,17 +345,6 @@ namespace UILogic
                 case SpellActivation.Active: return "主动";
                 case SpellActivation.Passive: return "被动";
                 default: return "未设置";
-            }
-        }
-
-        static string AdmissionLabel(int admission)
-        {
-            switch ((BuffTagQuery)admission)
-            {
-                case BuffTagQuery.All: return "全部满足";
-                case BuffTagQuery.Any: return "满足任意";
-                case BuffTagQuery.NotAny: return "全部不满足";
-                default: return "无";
             }
         }
     }

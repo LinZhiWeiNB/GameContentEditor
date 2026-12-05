@@ -11,7 +11,7 @@ namespace UILogic
     {
         UI_PanelUnitEdit view;
         UnitRecord _record;
-        readonly List<ulong> _attributes = new List<ulong>();
+        readonly List<ulong> _presetAttributes = new List<ulong>();
         readonly List<ulong> _active = new List<ulong>();
         readonly List<ulong> _passive = new List<ulong>();
         bool _applying;
@@ -59,15 +59,16 @@ namespace UILogic
 
         void RenderAll()
         {
-            _attributes.Clear();
+            _presetAttributes.Clear();
             _active.Clear();
             _passive.Clear();
+            view.m_labelPreset.text = "单位预设";
             if (_record == null || _record.Unit == null)
             {
                 view.m_cOrigin.selectedIndex = (int)UI_PanelUnitEdit.EcOrigin.本项目;
                 view.m_valueId.text = "";
                 view.m_btnSpine.title = "选择 Spine 骨骼";
-                view.m_btnPreset.title = "选择属性预设";
+                view.m_btnPreset.title = "选择单位预设";
                 view.m_values.numItems = 0;
                 view.m_activeSpells.numItems = 0;
                 view.m_passiveSpells.numItems = 0;
@@ -83,14 +84,14 @@ namespace UILogic
                     + "」的本地差异。游戏按玩家设置的模组载入顺序覆盖，更晚载入的模组会盖过这里的修改。";
             }
 
+            view.m_title.text = ProjectSession.UnitName(_record.Unit.Id);
             view.m_valueId.text = new SpellId(_record.Unit.Id).ToString();
-            _attributes.AddRange(UnitCatalogs.Attributes());
+            UnitCatalogs.CollectPresetAttributes(_record.Unit.PresetId, _presetAttributes);
             UnitCatalogs.Spells(_active, _passive);
             view.m_spineHint.text = UnitCatalogs.SpineKeys().Count == 0
                 ? "资源列表里还没有 Spine 骨骼。"
                 : "点按钮，从资源列表里选择一个 Spine 骨骼。";
             RenderSpineButton();
-            KeepOnePreset();
             RenderPresetButton();
             RenderValues();
             RenderSpellRows(view.m_activeSpells, _record.Unit.ActiveSpells);
@@ -107,35 +108,11 @@ namespace UILogic
             UnitLibrary.Commit(_record);
         }
 
-        void KeepOnePreset()
-        {
-            var unit = Unit();
-            if (unit == null || unit.PresetAttributes.Count <= 1)
-            {
-                return;
-            }
-
-            var keep = unit.PresetAttributes[0];
-            unit.PresetAttributes.Clear();
-            unit.PresetAttributes.Add(keep);
-            for (var i = unit.Values.Count - 1; i >= 0; i--)
-            {
-                if (unit.Values[i].AttributeId != keep)
-                {
-                    unit.Values.RemoveAt(i);
-                }
-            }
-
-            Commit();
-        }
-
         void RenderPresetButton()
         {
             var unit = Unit();
-            var chosen = unit != null && unit.PresetAttributes.Count > 0 ? unit.PresetAttributes[0] : 0UL;
-            view.m_btnPreset.title = unit == null || unit.PresetAttributes.Count == 0
-                ? "选择属性预设"
-                : UnitCatalogs.AttributeLabel(chosen);
+            var title = unit == null ? "" : UnitCatalogs.PresetLine(unit.PresetId);
+            view.m_btnPreset.title = title.Length == 0 ? "选择单位预设" : title;
         }
 
         void PickPreset()
@@ -146,32 +123,39 @@ namespace UILogic
                 return;
             }
 
-            var keys = new List<string>();
-            var titles = new List<string>();
-            for (var i = 0; i < _attributes.Count; i++)
+            var presets = new List<UnitPreset>();
+            UnitCatalogs.CollectPresets(presets);
+            var keys = new List<string>(presets.Count);
+            var titles = new List<string>(presets.Count);
+            for (var i = 0; i < presets.Count; i++)
             {
-                keys.Add(_attributes[i].ToString());
-                titles.Add(UnitCatalogs.AttributeLabel(_attributes[i]));
+                keys.Add(presets[i].Id.ToString());
+                titles.Add(UnitCatalogs.PresetTitle(presets[i]));
             }
 
-            PanelUnitPick.Show("选择属性预设", keys, titles, key =>
+            PanelUnitPick.Show("选择单位预设", keys, titles, key =>
             {
-                if (!ulong.TryParse(key, out var id))
+                if (!ulong.TryParse(key, out var id) || UnitCatalogs.FindPreset(id) == null)
                 {
                     return;
                 }
 
-                unit.PresetAttributes.Clear();
-                unit.PresetAttributes.Add(id);
+                unit.PresetId = id;
+                UnitCatalogs.CollectPresetAttributes(id, _presetAttributes);
                 for (var i = unit.Values.Count - 1; i >= 0; i--)
                 {
-                    if (unit.Values[i].AttributeId != id)
+                    if (!_presetAttributes.Contains(unit.Values[i].AttributeId))
                     {
                         unit.Values.RemoveAt(i);
                     }
                 }
 
-                UnitCatalogs.SetRaw(unit, id, UnitCatalogs.Raw(unit, id));
+                for (var i = 0; i < _presetAttributes.Count; i++)
+                {
+                    var attribute = _presetAttributes[i];
+                    UnitCatalogs.SetRaw(unit, attribute, UnitCatalogs.Raw(unit, attribute));
+                }
+
                 Commit();
                 RenderPresetButton();
                 RenderValues();
@@ -184,10 +168,12 @@ namespace UILogic
             _applying = true;
             view.m_values.itemRenderer = (index, obj) =>
             {
-                var id = unit.PresetAttributes[index];
+                var id = _presetAttributes[index];
                 var row = (UI_ItemValue)obj;
+                var kind = AttributeNumbers.Kind(id);
                 row.m_title.text = UnitCatalogs.AttributeLabel(id);
-                row.m_input.text = UnitCatalogs.Raw(unit, id).ToString();
+                row.m_input.restrict = AttributeNumbers.Restrict(kind);
+                row.m_input.text = AttributeNumbers.FormatUnit(unit, id);
                 row.m_input.onChanged.Set(() =>
                 {
                     if (_applying)
@@ -195,12 +181,25 @@ namespace UILogic
                         return;
                     }
 
-                    long.TryParse(row.m_input.text, out var raw);
-                    UnitCatalogs.SetRaw(unit, id, raw);
+                    if (!AttributeNumbers.TryParse(row.m_input.text, kind, out var stored))
+                    {
+                        return;
+                    }
+
+                    AttributeNumbers.Set(unit, id, stored);
                     Commit();
                 });
+                row.m_input.onFocusOut.Set(() =>
+                {
+                    if (_applying)
+                    {
+                        return;
+                    }
+
+                    row.m_input.text = AttributeNumbers.FormatUnit(unit, id);
+                });
             };
-            view.m_values.numItems = unit.PresetAttributes.Count;
+            view.m_values.numItems = _presetAttributes.Count;
             _applying = false;
         }
 

@@ -131,6 +131,47 @@ namespace UILogic
             return buff != null && (BuffDurationPolicy)buff.DurationPolicy == BuffDurationPolicy.Instant;
         }
 
+        public static string FrameTitle(ulong id)
+        {
+            return ProjectSession.BuffName(id);
+        }
+
+        public static string FrameDetail(ulong id, int stacks, int remain)
+        {
+            var text = stacks + "层";
+            var buff = Defined(id);
+            if (buff == null)
+                return text;
+            switch ((BuffDurationPolicy)buff.DurationPolicy)
+            {
+                case BuffDurationPolicy.Infinite:
+                    return text + " · 永久";
+                case BuffDurationPolicy.Instant:
+                    return text + " · 瞬时";
+                case BuffDurationPolicy.Duration:
+                    if ((BuffDurationMode)buff.DurationMode == BuffDurationMode.PerLayer)
+                        return text + " · 按层";
+                    return text + " · 剩余 " + remain;
+                default:
+                    return text;
+            }
+        }
+
+        static BuffDefinitionConfig Defined(ulong id)
+        {
+            var buff = ProjectSession.FindBuff(ProjectSession.OwnModule, id);
+            if (buff != null)
+                return buff;
+            for (var i = 0; i < ProjectSession.Sources.Count; i++)
+            {
+                buff = ProjectSession.FindBuff(ProjectSession.Sources[i].Module, id);
+                if (buff != null)
+                    return buff;
+            }
+
+            return null;
+        }
+
         public static string Policy(int value)
         {
             switch ((BuffDurationPolicy)value)
@@ -192,15 +233,12 @@ namespace UILogic
             }
         }
 
-        public static string Query(int value)
+        public static string Match(int mode)
         {
-            switch ((BuffTagQuery)value)
-            {
-                case BuffTagQuery.All: return "全部满足";
-                case BuffTagQuery.Any: return "满足任意";
-                case BuffTagQuery.NotAny: return "全部不满足";
-                default: return "无";
-            }
+            return mode == (int)TagMatch.Exact ? "精确"
+                : mode == (int)TagMatch.Upward ? "向上"
+                : mode == (int)TagMatch.Any ? "任意"
+                : "向下";
         }
 
         public static string Scope(int value)
@@ -240,7 +278,7 @@ namespace UILogic
                 return "当前策略不使用";
             }
 
-            return buff.DurationSteps + " 步 · " + Scope(buff.DurationScope) + " · " + Iterator(buff.DurationIterator);
+            return buff.DurationSteps + " 步 · " + Tag(buff.DurationClockTag) + " · " + Match(buff.DurationMatch);
         }
 
         public static string Exclusive(BuffDefinitionConfig buff)
@@ -255,12 +293,32 @@ namespace UILogic
 
         public static string Requirement(BuffDefinitionConfig buff)
         {
-            if (buff.RequiredTags.Count == 0)
+            return Gate(
+                BuffGate.Requirement((BuffGateMode)buff.RequirementMode, buff.RequirementCondition),
+                buff.RequirementTags,
+                buff.RequirementCondition,
+                false);
+        }
+
+        public static string Immunity(BuffDefinitionConfig buff)
+        {
+            return Gate(
+                BuffGate.Immunity((BuffGateMode)buff.ImmunityMode),
+                buff.ImmunityTags,
+                buff.ImmunityCondition,
+                true);
+        }
+
+        static string Gate(BuffGateMode mode, RepeatedField<ulong> tags, string formula, bool immunity)
+        {
+            if (mode == BuffGateMode.Custom)
             {
-                return "无";
+                if (immunity)
+                    return string.IsNullOrWhiteSpace(formula) ? "0" : formula;
+                return FormulaField.Shown(formula);
             }
 
-            return Query(buff.Requirement) + " · " + JoinTags(buff.RequiredTags);
+            return (mode == BuffGateMode.All ? "全部" : "任意") + " · " + JoinTags(tags);
         }
 
         public static string Effects(BuffDefinitionConfig buff)
@@ -325,34 +383,13 @@ namespace UILogic
                 return "";
             }
 
-            var id = new BuffEffectId(effect.EffectId);
-            if (id == LibraryBuff.AddModifierEffect)
-            {
-                return "登记修改器";
-            }
-
-            if (id == LibraryBuff.RequestCurrentValueEffect)
-            {
-                return "改当前值";
-            }
-
-            if (id == LibraryBuff.GrantTagEffect)
-            {
-                return "授予标签";
-            }
-
-            if (id == LibraryBuff.RemoveTagEffect)
-            {
-                return "移除标签";
-            }
-
             var imported = BuffEffectLibrary.Find(effect.EffectId);
             if (imported != null)
             {
                 return imported.Label;
             }
 
-            return "自定义 " + id;
+            return "自定义 " + new BuffEffectId(effect.EffectId);
         }
 
         public static string EffectMeta(BuffEffectConfig effect)
@@ -562,9 +599,9 @@ namespace UILogic
                 changed = true;
             }
 
-            if (buff.DurationIterator == 0)
+            if (buff.DurationMatch == 0)
             {
-                buff.DurationIterator = LibraryBuff.FrameIterator.Value;
+                buff.DurationMatch = (int)TagMatch.Downward;
                 changed = true;
             }
 

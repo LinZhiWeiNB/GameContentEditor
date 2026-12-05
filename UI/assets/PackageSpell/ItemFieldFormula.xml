@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="528,244">
+  <displayList>
+    <text id="n0_fld05" name="title" xy="0,0" size="528,22" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="公式">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <graph id="n1_fld05" name="bg" xy="0,26" size="528,96" type="rect" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <text id="n2_fld05" name="input" xy="12,26" size="504,96" fontSize="14" color="#e8e6e3" autoSize="none" text="" input="true" prompt="属性(目标, 0:1, 当前) * 层数">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <component id="n3_fld05" name="btnSymbols" src="tip01" fileName="ButtonTip.xml" xy="28,-3" size="18,28"/>
+    <component id="n4_fld05" name="btnAttribute" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="0,128" size="64,32">
+      <Button title="属性"/>
+    </component>
+    <component id="n5_fld05" name="btnTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="68,128" size="64,32">
+      <Button title="标签"/>
+    </component>
+    <component id="n7_fld05" name="btnBuff" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="136,128" size="64,32">
+      <Button title="状态"/>
+    </component>
+    <component id="n6_fld05" name="btnElement" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="204,128" size="64,32">
+      <Button title="元素"/>
+    </component>
+    <text id="n8_fld05" name="hint" xy="0,168" size="528,72" fontSize="12" color="#8d887e" autoSize="none" text="比较 &gt; &gt;= &lt; &lt;= == !=。&amp; | ! 组合，大于 0 算成立。单位只用于 == 和 !=。标签匹配可写精确、向上、向下、任意，不写按向下。">
+      <relation target="" sidePair="width-width"/>
+    </text>
+  </displayList>
+</component>

@@ -53,7 +53,7 @@ namespace UILogic
         public static string SpellLabel(ulong id)
         {
             var spell = FindSpell(id);
-            var text = new SpellId(id).ToString();
+            var text = ProjectSession.SpellName(id) + "  " + new SpellId(id);
             if (spell == null) return text;
             return text + "  " + (spell.Activation == (int)SpellActivation.Passive ? "被动" : "主动");
         }
@@ -170,6 +170,41 @@ namespace UILogic
             if (!string.IsNullOrEmpty(preset.Name))
                 return preset.Name;
             return "预设 " + new SpellId(preset.Id).LocalId;
+        }
+
+        public static string PresetLine(ulong presetId)
+        {
+            if (presetId == 0)
+                return "";
+            var preset = FindPreset(presetId);
+            if (preset == null)
+                return "预设 " + new SpellId(presetId).LocalId;
+            return PresetTitle(preset);
+        }
+
+        public static void CollectPresetAttributes(ulong presetId, List<ulong> into)
+        {
+            into.Clear();
+            var preset = FindPreset(presetId);
+            if (preset == null)
+                return;
+            for (var i = 0; i < preset.Attributes.Count; i++)
+            {
+                var id = preset.Attributes[i];
+                if (id == 0)
+                    continue;
+                var seen = false;
+                for (var j = 0; j < into.Count; j++)
+                {
+                    if (into[j] != id)
+                        continue;
+                    seen = true;
+                    break;
+                }
+
+                if (!seen)
+                    into.Add(id);
+            }
         }
 
         public static void SetRaw(EditorUnit unit, ulong attributeId, long raw)

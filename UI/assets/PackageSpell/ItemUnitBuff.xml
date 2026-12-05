@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="278,28">
+  <displayList>
+    <text id="n0_ubuf" name="title" xy="0,0" size="154,28" fontSize="13" color="#e8e6e3" vAlign="middle" autoSize="shrink" singleLine="true" text="Buff">
+      <relation target="n1_ubuf" sidePair="rightext-left"/>
+    </text>
+    <text id="n1_ubuf" name="detail" xy="158,0" size="120,28" fontSize="12" color="#b7b2a8" align="right" vAlign="middle" autoSize="shrink" singleLine="true" text="1层">
+      <relation target="" sidePair="right-right"/>
+    </text>
+  </displayList>
+</component>

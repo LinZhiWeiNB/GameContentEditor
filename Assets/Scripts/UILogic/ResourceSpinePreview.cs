@@ -144,6 +144,18 @@ namespace UILogic
             return true;
         }
 
+        public void Refit()
+        {
+            if (_preview == null || _frame == null || !_preview.visible)
+                return;
+            Place(_frame);
+            if (_holder == null)
+                return;
+            _holder.relations.ClearAll();
+            _holder.SetXY(0, 0);
+            _holder.SetSize(_preview.width, _preview.height);
+        }
+
         void Place(GGraph frame)
         {
             _preview.SetXY(frame.x, frame.y);

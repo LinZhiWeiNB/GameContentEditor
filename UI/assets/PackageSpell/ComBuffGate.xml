@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="512,776">
+  <displayList>
+    <graph id="n0_cbf08" name="card" xy="0,0" size="512,776" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <text id="n1_cbf08" name="title" xy="16,16" size="300,22" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="施加条件">
+      <relation target="" sidePair="left-left,top-top,rightext-right"/>
+    </text>
+    <component id="n2_cbf08" name="btnAdd" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="376,46" size="120,32">
+      <relation target="" sidePair="right-right,top-top"/>
+      <Button title="添加"/>
+    </component>
+    <component id="n3_cbf08" name="combo" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="16,46" size="348,32">
+      <relation target="n2_cbf08" sidePair="rightext-left"/>
+      <relation target="" sidePair="left-left,top-top"/>
+      <ComboBox visibleItemCount="8"/>
+    </component>
+    <list id="n4_cbf08" name="tags" xy="16,90" size="480,670" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2linr1" autoClearItems="true">
+      <relation target="" sidePair="width-width,bottomext-bottom"/>
+    </list>
+    <component id="n5_cbf08" name="formula" src="fld05" fileName="ItemFieldFormula.xml" xy="16,90" size="480,244" visible="false">
+      <relation target="" sidePair="width-width"/>
+    </component>
+  </displayList>
+</component>

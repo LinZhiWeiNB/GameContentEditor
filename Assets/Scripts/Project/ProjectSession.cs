@@ -22,6 +22,7 @@ namespace GameContentEditor
         public string ExportLocation;
         public string ModDirectory;
         public uint RenderPlugins;
+        public uint GameKind;
     }
 
     /// <summary>
@@ -40,6 +41,40 @@ namespace GameContentEditor
                 return rate == 0 ? DefaultLogicFrameRate : rate;
             }
         }
+
+        /// <summary>
+        /// 当前项目的摆放方式。游戏开发者用存档里的选择，模组用已载入的游戏数据包。
+        /// </summary>
+        public static uint GameKind
+        {
+            get
+            {
+                if (Archive == null)
+                {
+                    return (uint)GameDataGameKind.Free;
+                }
+
+                if (AuthorId != 0)
+                {
+                    for (int i = 0; i < Sources.Count; i++)
+                    {
+                        if (Sources[i].IsGame)
+                        {
+                            return Sources[i].GameKind;
+                        }
+                    }
+
+                    return (uint)GameDataGameKind.Free;
+                }
+
+                return Archive.GameKind;
+            }
+        }
+
+        public static bool SquareGrid => GameKind == (uint)GameDataGameKind.SquareGrid;
+
+        /// <summary>技能预览在每帧结束为逻辑帧时钟提交一次步进。整个项目共用。</summary>
+        public static bool LiveFrameStep => Archive != null && Archive.LiveFrameStep != 0;
 
         public static ProjectArchiveFile Archive { get; private set; }
         public static string ArchivePath { get; private set; }
@@ -186,7 +221,7 @@ namespace GameContentEditor
             return 0;
         }
 
-        public static bool UpdateSettings(string name, string folder, uint renderPlugins, uint logicFrameRate, out string error)
+        public static bool UpdateSettings(string name, string folder, uint renderPlugins, uint logicFrameRate, uint gameKind, out string error)
         {
             error = null;
             if (!IsOpen)
@@ -245,6 +280,7 @@ namespace GameContentEditor
             var previousName = Archive.Name;
             var previousPlugins = Archive.RenderPlugins;
             var previousRate = Archive.LogicFrameRate;
+            var previousKind = Archive.GameKind;
             if (!SamePath(oldDir, folder))
             {
                 for (int i = 0; i < Archive.LoadedSources.Count; i++)
@@ -259,6 +295,7 @@ namespace GameContentEditor
             if (AuthorId == 0)
             {
                 Archive.RenderPlugins = renderPlugins;
+                Archive.GameKind = gameKind;
             }
 
             try
@@ -271,6 +308,7 @@ namespace GameContentEditor
                 Archive.Name = previousName;
                 Archive.RenderPlugins = previousPlugins;
                 Archive.LogicFrameRate = previousRate;
+                Archive.GameKind = previousKind;
                 Archive.LoadedSources.Clear();
                 Archive.LoadedSources.AddRange(previousSources);
                 error = "存档没有写出去。";
@@ -503,6 +541,143 @@ namespace GameContentEditor
             }
         }
 
+        public static string UnitName(ulong id)
+        {
+            return Remark(Archive == null ? null : Archive.UnitNames, id, new SpellId(id).LocalId, "单位");
+        }
+
+        public static string UnitRemark(ulong id)
+        {
+            return StoredRemark(Archive == null ? null : Archive.UnitNames, id);
+        }
+
+        public static void SetUnitName(ulong id, string name)
+        {
+            SetRemark(Archive == null ? null : Archive.UnitNames, id, name);
+        }
+
+        public static void CarryUnitName(ulong fromId, ulong toId)
+        {
+            CarryRemark(Archive == null ? null : Archive.UnitNames, fromId, toId);
+        }
+
+        public static void ForgetUnitName(ulong id)
+        {
+            if (Archive != null)
+            {
+                Archive.UnitNames.Remove(id);
+            }
+        }
+
+        public static string BuffName(ulong id)
+        {
+            return Remark(Archive == null ? null : Archive.BuffNames, id, new BuffId(id).LocalId, "Buff");
+        }
+
+        public static string BuffRemark(ulong id)
+        {
+            return StoredRemark(Archive == null ? null : Archive.BuffNames, id);
+        }
+
+        public static void SetBuffName(ulong id, string name)
+        {
+            SetRemark(Archive == null ? null : Archive.BuffNames, id, name);
+        }
+
+        public static void CarryBuffName(ulong fromId, ulong toId)
+        {
+            CarryRemark(Archive == null ? null : Archive.BuffNames, fromId, toId);
+        }
+
+        public static void ForgetBuffName(ulong id)
+        {
+            if (Archive != null)
+            {
+                Archive.BuffNames.Remove(id);
+            }
+        }
+
+        public static string SpellName(ulong id)
+        {
+            return Remark(Archive == null ? null : Archive.SpellNames, id, new SpellId(id).LocalId, "技能");
+        }
+
+        public static string SpellRemark(ulong id)
+        {
+            return StoredRemark(Archive == null ? null : Archive.SpellNames, id);
+        }
+
+        public static void SetSpellName(ulong id, string name)
+        {
+            SetRemark(Archive == null ? null : Archive.SpellNames, id, name);
+        }
+
+        public static void CarrySpellName(ulong fromId, ulong toId)
+        {
+            CarryRemark(Archive == null ? null : Archive.SpellNames, fromId, toId);
+        }
+
+        public static void ForgetSpellName(ulong id)
+        {
+            if (Archive != null)
+            {
+                Archive.SpellNames.Remove(id);
+            }
+        }
+
+        static string Remark(Dictionary<ulong, string> names, ulong id, uint localId, string kind)
+        {
+            if (names != null && names.TryGetValue(id, out var name) && !string.IsNullOrEmpty(name))
+            {
+                return name;
+            }
+
+            return kind + " " + localId;
+        }
+
+        static string StoredRemark(Dictionary<ulong, string> names, ulong id)
+        {
+            if (names != null && names.TryGetValue(id, out var name) && name != null)
+            {
+                return name;
+            }
+
+            return "";
+        }
+
+        static void SetRemark(Dictionary<ulong, string> names, ulong id, string name)
+        {
+            if (!IsOpen || names == null)
+            {
+                return;
+            }
+
+            name = (name ?? "").Trim();
+            if (name.Length == 0)
+            {
+                names.Remove(id);
+            }
+            else
+            {
+                names[id] = name;
+            }
+
+            Save();
+        }
+
+        static void CarryRemark(Dictionary<ulong, string> names, ulong fromId, ulong toId)
+        {
+            if (names == null || fromId == toId)
+            {
+                return;
+            }
+
+            if (names.TryGetValue(fromId, out var name) && !string.IsNullOrEmpty(name))
+            {
+                names[toId] = name;
+            }
+        }
+
         public static bool TryChangeLocalId(AttributeDefinitionConfig definition, uint localId, out string error)
         {
             error = null;
@@ -590,7 +765,7 @@ namespace GameContentEditor
             return copy;
         }
 
-        static SpellData FindSpell(SpellModuleData module, ulong id)
+        public static SpellData FindSpell(SpellModuleData module, ulong id)
         {
             if (module == null)
             {
@@ -667,7 +842,30 @@ namespace GameContentEditor
             }
 
             OwnModule.Buffs.Remove(definition);
+            if (!BuffRemains(definition.Id))
+            {
+                ForgetBuffName(definition.Id);
+            }
+
             Save();
+        }
+
+        static bool BuffRemains(ulong id)
+        {
+            if (FindBuff(OwnModule, id) != null)
+            {
+                return true;
+            }
+
+            for (var i = 0; i < Sources.Count; i++)
+            {
+                if (FindBuff(Sources[i].Module, id) != null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public static BuffDefinitionConfig FindBuff(SpellModuleData module, ulong id)
@@ -728,6 +926,7 @@ namespace GameContentEditor
                     ? info.ModDirectory
                     : info.DirectoryName ?? "",
                 RenderPlugins = info.RenderPlugins,
+                GameKind = info.GameKind,
             };
             return true;
         }

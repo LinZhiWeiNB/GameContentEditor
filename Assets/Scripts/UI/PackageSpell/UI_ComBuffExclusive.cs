@@ -10,7 +10,6 @@ namespace PackageSpell
         public const string PackageName = "PackageSpell";
         public const string ResName = "ComBuffExclusive";
         public GGraph m_card;
-        public GGraph m_cardNote;
         public GTextField m_labelGroup;
         public GTextField m_valueGroup;
         public PackageCommon.UI_ButtonSecondary m_btnPick;
@@ -18,7 +17,6 @@ namespace PackageSpell
         public GTextField m_labelPriority;
         public GGraph m_bgPriority;
         public GTextInput m_inputPriority;
-        public GTextField m_note;
         public const string URL = "ui://skl4p8n2cbf03";
 
         public static UI_ComBuffExclusive CreateInstance()
@@ -31,15 +29,13 @@ namespace PackageSpell
             base.ConstructFromXML(xml);
 
             m_card = (GGraph)GetChildAt(0);
-            m_cardNote = (GGraph)GetChildAt(1);
-            m_labelGroup = (GTextField)GetChildAt(2);
-            m_valueGroup = (GTextField)GetChildAt(3);
-            m_btnPick = (PackageCommon.UI_ButtonSecondary)GetChildAt(4);
-            m_btnClear = (PackageCommon.UI_ButtonSecondary)GetChildAt(5);
-            m_labelPriority = (GTextField)GetChildAt(6);
-            m_bgPriority = (GGraph)GetChildAt(7);
-            m_inputPriority = (GTextInput)GetChildAt(8);
-            m_note = (GTextField)GetChildAt(9);
+            m_labelGroup = (GTextField)GetChildAt(1);
+            m_valueGroup = (GTextField)GetChildAt(2);
+            m_btnPick = (PackageCommon.UI_ButtonSecondary)GetChildAt(3);
+            m_btnClear = (PackageCommon.UI_ButtonSecondary)GetChildAt(4);
+            m_labelPriority = (GTextField)GetChildAt(5);
+            m_bgPriority = (GGraph)GetChildAt(6);
+            m_inputPriority = (GTextInput)GetChildAt(7);
         }
     }
 }

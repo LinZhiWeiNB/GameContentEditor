@@ -69,6 +69,9 @@ namespace PackageSpell
         public GGraph m_cardUnits;
         public GTextField m_basicTitle;
         public PackageCommon.UI_ButtonSecondary m_btnEdit;
+        public GTextField m_labelName;
+        public GGraph m_bgName;
+        public GTextInput m_inputName;
         public GTextField m_labelId;
         public GTextField m_valueId;
         public GTextField m_labelActivation;
@@ -119,21 +122,24 @@ namespace PackageSpell
             m_cardUnits = (GGraph)GetChildAt(19);
             m_basicTitle = (GTextField)GetChildAt(20);
             m_btnEdit = (PackageCommon.UI_ButtonSecondary)GetChildAt(21);
-            m_labelId = (GTextField)GetChildAt(22);
-            m_valueId = (GTextField)GetChildAt(23);
-            m_labelActivation = (GTextField)GetChildAt(24);
-            m_valueActivation = (GTextField)GetChildAt(25);
-            m_labelDuration = (GTextField)GetChildAt(26);
-            m_valueDuration = (GTextField)GetChildAt(27);
-            m_labelCooldown = (GTextField)GetChildAt(28);
-            m_valueCooldown = (GTextField)GetChildAt(29);
-            m_labelAdmission = (GTextField)GetChildAt(30);
-            m_valueAdmission = (GTextField)GetChildAt(31);
-            m_deriveTitle = (GTextField)GetChildAt(32);
-            m_deriveBlank = (GGraph)GetChildAt(33);
-            m_unitTitle = (GTextField)GetChildAt(34);
-            m_unitBlank = (GGraph)GetChildAt(35);
-            m_detail = (GGroup)GetChildAt(36);
+            m_labelName = (GTextField)GetChildAt(22);
+            m_bgName = (GGraph)GetChildAt(23);
+            m_inputName = (GTextInput)GetChildAt(24);
+            m_labelId = (GTextField)GetChildAt(25);
+            m_valueId = (GTextField)GetChildAt(26);
+            m_labelActivation = (GTextField)GetChildAt(27);
+            m_valueActivation = (GTextField)GetChildAt(28);
+            m_labelDuration = (GTextField)GetChildAt(29);
+            m_valueDuration = (GTextField)GetChildAt(30);
+            m_labelCooldown = (GTextField)GetChildAt(31);
+            m_valueCooldown = (GTextField)GetChildAt(32);
+            m_labelAdmission = (GTextField)GetChildAt(33);
+            m_valueAdmission = (GTextField)GetChildAt(34);
+            m_deriveTitle = (GTextField)GetChildAt(35);
+            m_deriveBlank = (GGraph)GetChildAt(36);
+            m_unitTitle = (GTextField)GetChildAt(37);
+            m_unitBlank = (GGraph)GetChildAt(38);
+            m_detail = (GGroup)GetChildAt(39);
         }
     }
 }

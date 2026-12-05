@@ -52,10 +52,13 @@
     <graph id="n46_mns02" name="cardBasic" xy="496,16" size="1088,272" group="n40_mns02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n47_mns02" name="cardDerive" xy="496,300" size="1088,240" group="n40_mns02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
     <graph id="n48_mns02" name="cardUnits" xy="496,548" size="1088,316" group="n40_mns02" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <text id="n12_mns02" name="basicTitle" xy="512,28" size="140,32" group="n40_mns02" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="基础信息"/>
-    <component id="n13_mns02" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="660,26" size="120,36" group="n40_mns02">
+    <text id="n12_mns02" name="basicTitle" xy="512,28" size="220,32" group="n40_mns02" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="基础信息"/>
+    <component id="n13_mns02" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="748,26" size="120,36" group="n40_mns02">
       <Button title="编辑"/>
     </component>
+    <text id="n60_mns02" name="labelName" xy="884,32" size="56,24" group="n40_mns02" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="备注名"/>
+    <graph id="n61_mns02" name="bgName" xy="944,26" size="616,36" group="n40_mns02" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n62_mns02" name="inputName" xy="956,26" size="592,36" group="n40_mns02" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" prompt="[color=#8d8270]给这个技能起个备注名[/color]"/>
     <text id="n14_mns02" name="labelId" xy="512,84" size="140,28" group="n40_mns02" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标识"/>
     <text id="n15_mns02" name="valueId" xy="668,84" size="400,28" group="n40_mns02" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0:1"/>
     <text id="n16_mns02" name="labelActivation" xy="512,124" size="140,28" group="n40_mns02" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="激活"/>

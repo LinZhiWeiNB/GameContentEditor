@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="294,340">
+  <displayList>
+    <graph id="n0_utb3" name="cardValues" xy="0,0" size="294,340" type="rect" lineSize="0" fillColor="#ff32363f" corner="8">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <text id="n1_utb3" name="labelPreset" xy="8,8" size="120,28" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="单位预设"/>
+    <component id="n2_utb3" name="btnPreset" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="136,8" size="150,28">
+      <relation target="" sidePair="right-right"/>
+      <Button title="选择"/>
+    </component>
+    <text id="n3_utb3" name="valueEmpty" xy="8,44" size="278,24" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="选择单位预设后编辑默认值">
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <list id="n4_utb3" name="values" xy="8,44" size="278,288" overflow="hidden" lineGap="4" defaultItem="ui://skl4p8n2uval1" autoClearItems="true" scrollItemToViewOnClick="false">
+      <relation target="" sidePair="width-width"/>
+    </list>
+    <text id="n5_utb3" name="report" xy="8,8" size="278,324" visible="false" fontSize="13" color="#e8e6e3" autoSize="none" text="">
+      <relation target="" sidePair="width-width"/>
+    </text>
+  </displayList>
+</component>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1088,252">
+  <displayList>
+    <graph id="n0_ulp1" name="bg" xy="0,0" size="1088,252" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <text id="n1_ulp1" name="labelSpine" xy="16,12" size="220,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="Spine 骨骼"/>
+    <text id="n2_ulp1" name="valueSpine" xy="240,12" size="704,24" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="未选择">
+      <relation target="n6_ulp1" sidePair="rightext-left"/>
+    </text>
+    <component id="n6_ulp1" name="btnOpenResource" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="952,8" size="120,32">
+      <relation target="" sidePair="right-right"/>
+      <Button title="打开资源"/>
+    </component>
+    <text id="n3_ulp1" name="previewLabel" xy="16,44" size="120,22" fontSize="13" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="预览"/>
+    <graph id="n4_ulp1" name="preview" xy="16,72" size="1056,164" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <component id="n5_ulp1" name="spinePreview" src="spn17" fileName="SpinePreview.xml" pkg="res4p8n2" xy="16,72" size="1056,164" visible="false">
+      <relation target="n4_ulp1" sidePair="width-width,height-height,left-left,top-top"/>
+    </component>
+  </displayList>
+</component>

@@ -29,6 +29,10 @@ namespace PackageSpell
             /// null
             /// <summary>
             单位 = 3,
+            /// <summary>
+            /// null
+            /// <summary>
+            Spine效果 = 4,
         }
 
         public EcInspect GetSelectedIndexEcInspect()
@@ -44,6 +48,8 @@ namespace PackageSpell
         public UI_ComSkillInspect m_skillInspect;
         public UI_ComSpineInspect m_spineInspect;
         public UI_ComUnitInspect m_unitInspect;
+        public UI_ScrollBarV m_unitScroll;
+        public UI_ComSpineEffect m_spineEffect;
         public const string URL = "ui://skl4p8n2insp01";
 
         public static UI_ComInspect CreateInstance()
@@ -64,6 +70,8 @@ namespace PackageSpell
             m_skillInspect = (UI_ComSkillInspect)GetChildAt(5);
             m_spineInspect = (UI_ComSpineInspect)GetChildAt(6);
             m_unitInspect = (UI_ComUnitInspect)GetChildAt(7);
+            m_unitScroll = (UI_ScrollBarV)GetChildAt(8);
+            m_spineEffect = (UI_ComSpineEffect)GetChildAt(9);
         }
     }
 }

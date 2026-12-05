@@ -13,6 +13,7 @@
     <component id="n87_mns01" name="progress" src="s0uwd" fileName="ComProgress.xml" xy="168,28" size="1432,241">
       <relation target="" sidePair="rightext-right,bottomext-bottom"/>
     </component>
+    <component id="n90_trn1" name="transport" src="trn01" fileName="ComTransport.xml" xy="8,8"/>
     <component id="n88_s0uw" name="scrollH" src="s0uwg" fileName="ScrollBarH.xml" xy="176,258" size="1423,10">
       <relation target="" sidePair="bottom-bottom,rightext-right"/>
     </component>
