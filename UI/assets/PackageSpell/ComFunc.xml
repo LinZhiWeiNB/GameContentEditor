@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="320,630">
+<component size="320,720">
   <controller name="cSpine" pages="0,关,1,开" selected="0"/>
   <displayList>
-    <graph id="n0_mns01" name="funcPane" xy="0,0" size="320,630" type="rect" lineSize="0" fillColor="#ff1e2128"/>
+    <graph id="n0_mns01" name="funcPane" xy="0,0" size="320,720" type="rect" lineSize="0" fillColor="#ff1e2128"/>
     <graph id="n19_mns01" name="cardUnit" xy="8,52" size="304,196" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
-    <graph id="n20_mns01" name="cardSkill" xy="8,256" size="304,168" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
-    <graph id="n21_mns01" name="cardSpine" xy="8,468" size="304,160" group="n18_mns01" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <graph id="n20_mns01" name="cardSkill" xy="8,256" size="304,212" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <graph id="n21_mns01" name="cardSpine" xy="8,512" size="304,160" group="n18_mns01" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
     <component id="n7_mns01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,12" size="88,36">
       <Button title="返回"/>
     </component>
@@ -30,20 +30,23 @@
     <component id="n90_s0uw" name="btnDeleteKey" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,336" size="288,36">
       <Button title="删除关键帧"/>
     </component>
-    <component id="n96_adm" name="btnAdmission" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,380" size="288,36">
+    <component id="n97_cool" name="btnAddCooldown" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,380" size="288,36">
+      <Button title="创建冷却帧"/>
+    </component>
+    <component id="n96_adm" name="btnAdmission" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,424" size="288,36">
       <Button title="配置准入条件"/>
     </component>
-    <text id="n16_mns01" name="funcSpine" xy="16,476" size="288,20" group="n18_mns01" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="Spine"/>
-    <component id="n17_mns01" name="btnAddClip" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,504" size="288,36" group="n18_mns01">
+    <text id="n16_mns01" name="funcSpine" xy="16,520" size="288,20" group="n18_mns01" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="Spine"/>
+    <component id="n17_mns01" name="btnAddClip" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,548" size="288,36" group="n18_mns01">
       <Button title="创建动画片段"/>
     </component>
-    <component id="n22_sfx" name="btnAddGroup" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,544" size="288,36" group="n18_mns01">
+    <component id="n22_sfx" name="btnAddGroup" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,588" size="288,36" group="n18_mns01">
       <Button title="更换群组"/>
     </component>
-    <component id="n23_sfx" name="btnAddSkin" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,584" size="288,36" group="n18_mns01">
+    <component id="n23_sfx" name="btnAddSkin" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,628" size="288,36" group="n18_mns01">
       <Button title="更换皮肤"/>
     </component>
-    <group id="n18_mns01" name="spineBlock" xy="8,468" size="304,160" advanced="true">
+    <group id="n18_mns01" name="spineBlock" xy="8,512" size="304,160" advanced="true">
       <gearDisplay controller="cSpine" pages="1"/>
     </group>
   </displayList>

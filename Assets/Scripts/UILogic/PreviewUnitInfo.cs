@@ -28,6 +28,9 @@ namespace UILogic
         static readonly Color32 EndedBuffDetail = new Color32(0x6E, 0x6A, 0x64, 0xFF);
         static bool _missing;
         static bool _buffMissing;
+        static float _designWidth = -1f;
+        static float _panelExtra;
+        static float _deltaColumn = -1f;
 
         public static void Clear()
         {
@@ -114,6 +117,7 @@ namespace UILogic
 
         static void Fill(GComponent view, PreviewActor actor, bool editing)
         {
+            FitWidth(view);
             CollectTags(actor, Leaves);
             CollectBuffs(actor, editing, Buffs);
             CollectResources(actor, editing, Ids, Currents, Maxes, Deltas);
@@ -256,6 +260,8 @@ namespace UILogic
             var change = row.GetChild("delta") as GTextField;
             if (title != null)
                 title.text = resource || number != null ? name : name + "  " + shown;
+            if (change != null && _deltaColumn > 0f)
+                change.SetSize(_deltaColumn, change.height);
             PaintDelta(change, delta);
             if (change != null)
                 change.SetXY(row.width - change.width, change.y);
@@ -283,6 +289,45 @@ namespace UILogic
                 fill.SetXY(track.x, track.y);
                 fill.SetSize(barW * ratio, track.height);
             }
+        }
+
+        static void FitWidth(GComponent view)
+        {
+            if (view == null)
+                return;
+            if (_designWidth < 0f)
+            {
+                _designWidth = view.width;
+                _panelExtra = MeasureDelta(view);
+            }
+
+            var width = _designWidth + _panelExtra;
+            if (!Mathf.Approximately(view.width, width))
+                view.SetSize(width, view.height);
+        }
+
+        static float MeasureDelta(GComponent view)
+        {
+            var list = view.GetChild("attrs") as GList;
+            if (list == null || string.IsNullOrEmpty(list.defaultItem))
+                return 0f;
+            var row = UIPackage.CreateObjectFromURL(list.defaultItem) as GComponent;
+            var change = row == null ? null : row.GetChild("delta") as GTextField;
+            if (change == null)
+            {
+                row?.Dispose();
+                return 0f;
+            }
+
+            var designed = change.width;
+            change.autoSize = AutoSizeType.Both;
+            change.text = "+888888";
+            var need = Mathf.Ceil(change.textWidth) + 2f;
+            if (need < 8f)
+                need = 56f;
+            _deltaColumn = Mathf.Max(designed, need);
+            row.Dispose();
+            return _deltaColumn - designed;
         }
 
         static void PaintDelta(GTextField change, string delta)

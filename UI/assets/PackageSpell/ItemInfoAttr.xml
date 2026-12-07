@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="145,19">
+<component size="174,19">
   <displayList>
     <text id="n0_iatr" name="title" xy="0,0" size="44,19" fontSize="12" color="#e8e6e3" vAlign="middle" autoSize="shrink" singleLine="true" text="属性属性"/>
     <text id="n3_iatr" name="value" xy="45,0" size="73,19" fontSize="12" color="#e8e6e3" align="right" vAlign="middle" autoSize="none" singleLine="true" text=""/>
     <graph id="n1_iatr" name="track" xy="45,5" size="73,8" type="rect" lineSize="0" fillColor="#ff2a2e38" corner="4"/>
     <graph id="n2_iatr" name="fill" xy="45,5" size="73,8" type="rect" lineSize="0" fillColor="#ff3db86a" corner="4"/>
-    <text id="n4_iatr" name="delta" xy="118,0" size="27,19" fontSize="12" color="#b0aca6" align="right" vAlign="middle" autoSize="shrink" singleLine="true" text="0"/>
+    <text id="n4_iatr" name="delta" xy="118,0" size="56,19" fontSize="12" color="#b0aca6" align="right" vAlign="middle" autoSize="shrink" singleLine="true" text="0"/>
   </displayList>
 </component>

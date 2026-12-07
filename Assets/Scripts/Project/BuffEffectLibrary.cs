@@ -226,6 +226,7 @@ namespace GameContentEditor
             public Type ValueType;
             public string ValueField;
             public string NumberField;
+            public string TextField;
         }
 
         public static void ListStored(List<StoredAssembly> into)
@@ -809,6 +810,7 @@ namespace GameContentEditor
                 Loaded[path] = assembly;
                 LoadedNames.Add(name);
                 FormulaElements.Collect(assembly);
+                BuffEvents.Collect(assembly);
                 return true;
             }
             catch (Exception failure)
@@ -953,6 +955,14 @@ namespace GameContentEditor
                     continue;
                 }
 
+                if (slots[i].Type == EditorToolType.Party)
+                {
+                    var party = TakeKind(unused, FieldType.Int32) ?? TakeKind(unused, FieldType.SInt32);
+                    slots[i].ValueField = party == null ? null : party.Name;
+                    slots[i].TextField = PairPartyText(unused, party);
+                    continue;
+                }
+
                 var field = Take(unused, slots[i]);
                 if (field != null)
                 {
@@ -972,6 +982,35 @@ namespace GameContentEditor
                 slots[i].ValueField = text == null ? null : text.Name;
                 slots[i].NumberField = number == null ? null : number.Name;
             }
+        }
+
+        static string PairPartyText(List<FieldDescriptor> unused, FieldDescriptor party)
+        {
+            if (party == null || string.IsNullOrEmpty(party.Name))
+            {
+                return null;
+            }
+
+            var name = party.Name;
+            const string suffix = "_party";
+            if (name.EndsWith(suffix, StringComparison.Ordinal))
+            {
+                name = name.Substring(0, name.Length - suffix.Length);
+            }
+
+            for (var i = 0; i < unused.Count; i++)
+            {
+                if (unused[i].FieldType != FieldType.String || unused[i].Name != name)
+                {
+                    continue;
+                }
+
+                var field = unused[i];
+                unused.RemoveAt(i);
+                return field.Name;
+            }
+
+            return null;
         }
 
         static FieldDescriptor Take(List<FieldDescriptor> unused, EditorSlot slot)
@@ -1032,6 +1071,7 @@ namespace GameContentEditor
             {
                 case EditorToolType.Attribute:
                 case EditorToolType.Tag:
+                case EditorToolType.Buff:
                     return field.FieldType == FieldType.UInt64 || field.FieldType == FieldType.Fixed64;
                 case EditorToolType.Dropdown:
                     return field.FieldType == FieldType.Int32 || field.FieldType == FieldType.SInt32;

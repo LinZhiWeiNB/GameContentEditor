@@ -24,7 +24,7 @@ namespace PackageSpell
             /// <summary>
             /// null
             /// <summary>
-            信号 = 2,
+            事件 = 2,
         }
 
         public EcPick GetSelectedIndexEcPick()

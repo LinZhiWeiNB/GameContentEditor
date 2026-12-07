@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using FairyGUI;
+using GameContentEditor;
 using RebornFrame.Spell;
 
 namespace UILogic
@@ -60,9 +62,16 @@ namespace UILogic
 
         public Action Changed;
 
+        public string EmptyHintText = EmptyHint;
+
+        public string ReadyHint = "运行时按定点计算。大于 0 算条件成立。";
+
         public const string DefaultCondition = "1";
 
-        public string Text => Input == null ? "" : Input.text ?? "";
+        /// <summary>当前正在编辑的事件字段。只出现在元素列表里。</summary>
+        public static string[] EventFields;
+
+        public string Text => Canonical(Input == null ? "" : Input.text ?? "");
 
         public static string Shown(string value)
         {
@@ -109,6 +118,45 @@ namespace UILogic
             {
                 caption.text = title;
             }
+
+            PlaceTip(View);
+        }
+
+        static void PlaceTip(GComponent view)
+        {
+            if (view == null)
+            {
+                return;
+            }
+
+            var title = view.GetChild("title") as GTextField;
+            var button = view.GetChild("btnSymbols");
+            if (title == null || button == null)
+            {
+                return;
+            }
+
+            var width = title.width;
+            var height = title.height;
+            var sizing = title.autoSize;
+            title.autoSize = AutoSizeType.Both;
+            var textWidth = title.textWidth;
+            title.autoSize = sizing;
+            title.SetSize(width, height);
+            if (textWidth < 8f)
+            {
+                var length = string.IsNullOrEmpty(title.text) ? 1 : title.text.Length;
+                textWidth = title.textFormat.size * length;
+            }
+
+            var x = title.x + textWidth + 6f;
+            var limit = view.width - button.width;
+            if (x > limit)
+            {
+                x = limit;
+            }
+
+            button.SetXY(x, button.y);
         }
 
         public void SetPrompt(string prompt)
@@ -127,33 +175,65 @@ namespace UILogic
             }
 
             _suppress = true;
-            Input.text = text ?? "";
+            Input.text = Canonical(text ?? "");
             ShowHint(Input.text);
             _suppress = false;
         }
 
         static void FitButtons(GComponent view)
         {
+            var width = view.width;
+            var height = view.height < 240f ? 240f : view.height;
+            const float hintH = 72f;
+            const float buttonH = 32f;
+            var hintY = height - hintH;
+            var buttonY = hintY - 8f - buttonH;
+            const float inputY = 26f;
+            var inputH = buttonY - 8f - inputY;
+            if (inputH < 96f)
+            {
+                inputH = 96f;
+                buttonY = inputY + inputH + 8f;
+                hintY = buttonY + buttonH + 8f;
+            }
+
+            var title = view.GetChild("title");
+            if (title != null)
+                title.SetSize(width, 22);
+            PlaceTip(view);
+
+            var bg = view.GetChild("bg");
+            if (bg != null)
+            {
+                bg.SetXY(0, inputY);
+                bg.SetSize(width, inputH);
+            }
+
+            var input = view.GetChild("input");
+            if (input != null)
+            {
+                input.SetXY(12, inputY);
+                input.SetSize(width - 24f, inputH);
+            }
+
             var names = new[] { "btnAttribute", "btnTag", "btnBuff", "btnElement" };
             var x = 0f;
             for (var i = 0; i < names.Length; i++)
             {
                 var button = view.GetChild(names[i]);
                 if (button == null)
-                {
                     continue;
-                }
 
-                button.SetXY(x, 128);
-                button.SetSize(64, 32);
+                button.SetSize(64, 32, true);
+                button.SetXY(x, buttonY);
                 x += 68;
             }
 
             var hint = view.GetChild("hint");
             if (hint != null)
             {
-                hint.SetXY(0, 168);
-                hint.SetSize(view.width, 72);
+                hint.SetXY(0, hintY);
+                hint.SetSize(width, hintH);
             }
         }
 
@@ -232,12 +312,12 @@ namespace UILogic
 
             if (string.IsNullOrWhiteSpace(text))
             {
-                Hint.text = EmptyHint;
+                Hint.text = EmptyHintText ?? EmptyHint;
                 return;
             }
 
-            Hint.text = FormulaProgram.TryCompile(text, out _, out var error)
-                ? "运行时按定点计算。大于 0 算条件成立。"
+            Hint.text = FormulaProgram.TryCompile(Canonical(text), EventFields, out _, out var error)
+                ? ReadyHint
                 : error;
         }
 
@@ -321,32 +401,49 @@ namespace UILogic
 
         void InsertAttribute()
         {
-            PickUnit(unit =>
+            var attributes = new List<AttributeDefinitionConfig>();
+            BuffRules.CollectAttributes(attributes);
+            var items = new List<string>();
+            for (var i = 0; i < attributes.Count; i++)
             {
-                var attributes = new List<AttributeDefinitionConfig>();
-                BuffRules.CollectAttributes(attributes);
-                var items = new List<string>();
-                for (var i = 0; i < attributes.Count; i++)
-                {
-                    items.Add(BuffRules.Attribute(attributes[i].Id));
-                }
+                items.Add(BuffRules.Attribute(attributes[i].Id));
+            }
 
-                PanelPickList.Show(new PanelPickList.Request
+            PanelPickList.Show(new PanelPickList.Request
+            {
+                Title = "插入属性",
+                Hint = "先选属性，再选目标、来源或编号。",
+                Items = items,
+                OnPick = chosen =>
                 {
-                    Title = "插入属性",
-                    Hint = "插到公式光标处。",
-                    Items = items,
-                    OnPick = chosen =>
+                    var index = items.IndexOf(chosen);
+                    if (index < 0)
                     {
-                        var index = items.IndexOf(chosen);
-                        if (index < 0)
-                        {
-                            return;
-                        }
+                        return;
+                    }
 
-                        InsertAttributeValue(unit, attributes[index]);
-                    },
-                });
+                    PickAttributeUse(attributes[index]);
+                },
+            });
+        }
+
+        void PickAttributeUse(AttributeDefinitionConfig definition)
+        {
+            PanelPickList.Show(new PanelPickList.Request
+            {
+                Title = "读取方式",
+                Hint = "目标、来源接着选怎么取值。编号直接插入属性标识。",
+                Items = new List<string> { "目标", "来源", "编号" },
+                OnPick = chosen =>
+                {
+                    if (chosen == "编号")
+                    {
+                        InsertAttributeId(definition);
+                        return;
+                    }
+
+                    InsertAttributeValue(chosen, definition);
+                },
             });
         }
 
@@ -397,6 +494,96 @@ namespace UILogic
                 Items = new List<string> { "基础最大值", "最终最大值" },
                 OnPick = chosen => Insert(AttributeToken(unit, id, chosen == "基础最大值" ? "基础最大" : "最终最大")),
             });
+        }
+
+        void InsertAttributeId(AttributeDefinitionConfig definition)
+        {
+            var id = new AttributeId(definition.Id);
+            Insert("属性编号(" + id.AuthorId + ":" + id.LocalId + ")");
+        }
+
+        /// <summary>把编辑器里看到的属性名字换回编译用的模组:本地。</summary>
+        public static string Canonical(string text)
+        {
+            return RewriteAttributeIds(text);
+        }
+
+        static string RewriteAttributeIds(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return text ?? "";
+            }
+
+            const string head = "属性编号(";
+            var result = new StringBuilder();
+            var index = 0;
+            while (index < text.Length)
+            {
+                var at = text.IndexOf(head, index, StringComparison.Ordinal);
+                if (at < 0)
+                {
+                    result.Append(text, index, text.Length - index);
+                    break;
+                }
+
+                result.Append(text, index, at - index);
+                var bodyStart = at + head.Length;
+                var end = text.IndexOf(')', bodyStart);
+                if (end < 0)
+                {
+                    result.Append(text, at, text.Length - at);
+                    break;
+                }
+
+                var body = text.Substring(bodyStart, end - bodyStart);
+                result.Append(head);
+                result.Append(ToAttributeId(body));
+                result.Append(')');
+                index = end + 1;
+            }
+
+            return result.ToString();
+        }
+
+        static string ToAttributeId(string body)
+        {
+            if (TrySplitId(body, out _, out _))
+            {
+                return body;
+            }
+
+            var attributes = new List<AttributeDefinitionConfig>();
+            BuffRules.CollectAttributes(attributes);
+            AttributeId found = default;
+            var count = 0;
+            for (var index = 0; index < attributes.Count; index++)
+            {
+                var id = new AttributeId(attributes[index].Id);
+                if (ProjectSession.AttributeName(attributes[index].Id, id.LocalId) != body)
+                {
+                    continue;
+                }
+
+                found = id;
+                count++;
+            }
+
+            return count == 1 ? found.AuthorId + ":" + found.LocalId : body;
+        }
+
+        static bool TrySplitId(string body, out uint author, out uint local)
+        {
+            author = 0;
+            local = 0;
+            var split = (body ?? "").IndexOf(':');
+            if (split <= 0 || split >= body.Length - 1)
+            {
+                return false;
+            }
+
+            return uint.TryParse(body.Substring(0, split), out author)
+                   && uint.TryParse(body.Substring(split + 1), out local);
         }
 
         static string AttributeToken(string unit, AttributeId id, string mode)
@@ -452,13 +639,19 @@ namespace UILogic
         {
             FormulaElements.CollectLoaded();
             var names = new List<string>();
+            if (EventFields != null)
+            {
+                for (var index = 0; index < EventFields.Length; index++)
+                    names.Add("事件." + EventFields[index]);
+            }
+
             FormulaElements.CopyNames(names);
             PanelPickList.Show(new PanelPickList.Request
             {
                 Title = "插入元素",
-                Hint = "项目里标了 FormulaElement 的静态方法。",
+                Hint = "事件字段，以及项目里标了 FormulaElement 的静态方法。",
                 Items = names,
-                OnPick = chosen => Insert(chosen + "("),
+                OnPick = chosen => Insert(chosen.StartsWith("事件.") ? chosen : chosen + "("),
             });
         }
 
@@ -467,7 +660,7 @@ namespace UILogic
             PanelPickList.Show(new PanelPickList.Request
             {
                 Title = "选择单位",
-                Hint = "目标是正在筛选的单位，来源是给出效果或施放技能的单位。两者只能用 == 或 != 比较，缺一边算不相等。",
+                Hint = "目标或来源。",
                 Items = new List<string> { "目标", "来源" },
                 OnPick = next,
             });
@@ -484,7 +677,10 @@ namespace UILogic
                 + ">  >=  <  <=  ==  !=\n"
                 + "& 并且    | 或者    ! 否定\n"
                 + "大于 0 算成立\n"
+                + "目标：此buff的目标\n"
+                + "来源：此buff的来源\n"
                 + "目标 == 来源    目标 != 来源\n"
+                + "属性(事件.字段, 1:2, 当前)  字段的原始位是稳定编号\n"
                 + "标签(目标, 8:1) 默认向下\n"
                 + "标签(目标, 8:1, 精确) 还可写向上、向下、任意");
         }

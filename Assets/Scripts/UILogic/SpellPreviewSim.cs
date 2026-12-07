@@ -240,6 +240,8 @@ namespace UILogic
         {
             if (module == null)
                 return;
+            for (var i = 0; i < module.Spells.Count; i++)
+                clocks.Add(module.Spells[i].CooldownClockTag);
             for (var i = 0; i < module.Buffs.Count; i++)
             {
                 clocks.Add(module.Buffs[i].DurationClockTag);

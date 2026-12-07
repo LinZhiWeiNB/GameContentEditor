@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="161,120">
+<component size="190,120">
   <displayList>
-    <graph id="n2_uinf" name="bg" xy="0,0" size="161,120" type="rect" lineColor="#ff6a7280" fillColor="#c01a1e26" corner="6">
+    <graph id="n2_uinf" name="bg" xy="0,0" size="190,120" type="rect" lineColor="#ff6a7280" fillColor="#c01a1e26" corner="6">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
-    <list id="n0_uinf" name="tags" xy="8,8" size="145,22" layout="flow_hz" selectionMode="none" overflow="hidden" lineGap="4" colGap="4" defaultItem="ui://skl4p8n2itag1" autoClearItems="true">
+    <list id="n0_uinf" name="tags" xy="8,8" size="174,22" layout="flow_hz" selectionMode="none" overflow="hidden" lineGap="4" colGap="4" defaultItem="ui://skl4p8n2itag1" autoClearItems="true">
       <relation target="" sidePair="width-width"/>
     </list>
-    <list id="n3_uinf" name="buffs" xy="8,36" size="145,18" selectionMode="none" overflow="hidden" lineGap="2" defaultItem="ui://skl4p8n2ibuf1" autoClearItems="true">
+    <list id="n3_uinf" name="buffs" xy="8,36" size="174,18" selectionMode="none" overflow="hidden" lineGap="2" defaultItem="ui://skl4p8n2ibuf1" autoClearItems="true">
       <relation target="" sidePair="width-width"/>
     </list>
-    <list id="n1_uinf" name="attrs" xy="8,60" size="145,48" selectionMode="none" overflow="hidden" lineGap="4" defaultItem="ui://skl4p8n2iatr1" autoClearItems="true">
+    <list id="n1_uinf" name="attrs" xy="8,60" size="174,48" selectionMode="none" overflow="hidden" lineGap="4" defaultItem="ui://skl4p8n2iatr1" autoClearItems="true">
       <relation target="" sidePair="width-width"/>
     </list>
   </displayList>

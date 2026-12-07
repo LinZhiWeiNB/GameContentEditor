@@ -6,6 +6,7 @@ using FairyGUI;
 using Google.Protobuf;
 using PackageAtrribute;
 using PackageCommon;
+using PackageResource;
 using PackageSpell;
 using RebornFrame.GameData;
 using RebornFrame.Spell;
@@ -37,6 +38,12 @@ namespace UILogic
             public int Match;
             public bool LinkCast = true;
             public bool Cooldown;
+            public bool End;
+            public bool Interrupt;
+            public bool LegacyCooldown;
+            public string StepsFormula = "1";
+            public ulong ClockTag;
+            public int ClockMatch = 3;
             public string Condition = "";
             public readonly List<ulong> Tags = new List<ulong>();
             public readonly List<ulong> Buffs = new List<ulong>();
@@ -95,6 +102,10 @@ namespace UILogic
         GComponent _scrollH;
         GComponent _scrollV;
         float _scrollable;
+        float _laneOrigin = -1f;
+        float _progressY = -1f;
+        bool _timelineLayout;
+        bool _timelineSized;
         BlobAssetReference<SpellCatalogBlob> _previewCatalog;
         bool _ignoreProgress;
         bool _progressBound;
@@ -117,6 +128,7 @@ namespace UILogic
         GComponent _inspect;
         GComponent _skillInspect;
         FormulaField _conditionField;
+        FormulaField _cooldownField;
         GComponent _spineInspect;
         GComponent _unitInspect;
         GComponent _unitScroll;
@@ -244,6 +256,7 @@ namespace UILogic
             Btn(_func, "btnSwitchUnit").onClick.Set(ToggleUnits);
             Label(_func, "unitName").text = "未选择";
             Btn(_func, "btnAddKey").onClick.Set(AddSkillKey);
+            BindCooldownButton();
             BindAdmissionButton();
             Btn(_func, "btnAddDummy").onClick.Set(() => SpellPreviewStage.AddDummy());
             BindLiveStep();
@@ -319,6 +332,12 @@ namespace UILogic
             SpellPreviewStage.Changed += OnStageChanged;
             RestoreLayout();
             _entered = true;
+            if (_timeline != null && !_timelineSized)
+            {
+                _timelineSized = true;
+                _timeline.onSizeChanged.Add(OnTimelineSize);
+            }
+
             RecordLogic();
             PoseAll();
         }
@@ -328,7 +347,9 @@ namespace UILogic
             DeleteGesture.Bind(this, OnDeletePressed);
             BindTransportKeys();
             BindTransport();
-            if (!_entered || !SkillSelected()) return;
+            if (!_entered) return;
+            LayoutTimeline();
+            if (!SkillSelected()) return;
             ApplyInspector();
             RunPreviewSim();
         }
@@ -1635,6 +1656,8 @@ namespace UILogic
             AddPlugin(mask, GameDataRenderPlugins.Animation, TrackKind.Animation, "动画");
             LoadTracks();
             EnsureStartKey();
+            EnsureEndKey();
+            EnsureInterruptKey();
             RenderTracks();
         }
 
@@ -1672,6 +1695,30 @@ namespace UILogic
         {
             var key = new KeyFrame { Frame = PreviewFrame(), Condition = FormulaField.DefaultCondition };
             SkillTrack().Keys.Add(key);
+            PackSkillTracks();
+            SelectKey(key);
+            RecordLogic();
+        }
+
+        void AddCooldownKey()
+        {
+            var keys = SkillTrack().Keys;
+            for (var i = 0; i < keys.Count; i++)
+            {
+                if (!keys[i].Cooldown) continue;
+                SelectKey(keys[i]);
+                return;
+            }
+
+            var key = new KeyFrame
+            {
+                Frame = Mathf.Max(1, PreviewFrame()),
+                Cooldown = true,
+                StepsFormula = "1",
+                ClockMatch = 3,
+                Condition = FormulaField.DefaultCondition,
+            };
+            keys.Add(key);
             PackSkillTracks();
             SelectKey(key);
             RecordLogic();
@@ -1722,12 +1769,51 @@ namespace UILogic
                 var keys = _tracks[i].Keys;
                 for (var k = 0; k < keys.Count; k++)
                 {
-                    if (keys[k].Frame <= 0) return false;
+                    if (IsStartKey(keys[k])) return false;
                 }
             }
 
             SkillTrack().Keys.Insert(0, new KeyFrame { Frame = 0, Condition = FormulaField.DefaultCondition });
             return true;
+        }
+
+        bool EnsureEndKey()
+        {
+            var keys = SkillTrack().Keys;
+            for (var i = 0; i < keys.Count; i++)
+            {
+                if (keys[i].End) return false;
+            }
+
+            keys.Add(new KeyFrame { End = true, Condition = FormulaField.DefaultCondition });
+            return true;
+        }
+
+        bool EnsureInterruptKey()
+        {
+            var keys = SkillTrack().Keys;
+            for (var i = 0; i < keys.Count; i++)
+            {
+                if (keys[i].Interrupt) return false;
+            }
+
+            keys.Add(new KeyFrame { Interrupt = true, Condition = FormulaField.DefaultCondition });
+            return true;
+        }
+
+        void PlaceSpecialKeys()
+        {
+            var end = ContentFrames() + 1;
+            for (var i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i].Kind != TrackKind.Skill) continue;
+                var keys = _tracks[i].Keys;
+                for (var k = 0; k < keys.Count; k++)
+                {
+                    if (keys[k].End) keys[k].Frame = end;
+                    else if (keys[k].Interrupt) keys[k].Frame = end + 1;
+                }
+            }
         }
 
         int PreviewFrame()
@@ -1740,12 +1826,14 @@ namespace UILogic
 
         void PackSkillTracks()
         {
+            PlaceSpecialKeys();
             KeyFrame selected = null;
             if (_track >= 0 && _track < _tracks.Count && _key >= 0 && _key < _tracks[_track].Keys.Count)
                 selected = _tracks[_track].Keys[_key];
 
             var plugins = new List<Track>();
             var events = new List<KeyFrame>();
+            var tail = new List<KeyFrame>();
             var laneOf = new Dictionary<KeyFrame, int>();
             var orderOf = new Dictionary<KeyFrame, int>();
             var lane = 0;
@@ -1762,6 +1850,12 @@ namespace UILogic
                 for (var k = 0; k < keys.Count; k++)
                 {
                     var key = keys[k];
+                    if (key.End || key.Interrupt)
+                    {
+                        tail.Add(key);
+                        continue;
+                    }
+
                     events.Add(key);
                     laneOf[key] = lane;
                     orderOf[key] = order++;
@@ -1802,6 +1896,8 @@ namespace UILogic
 
             if (lanes.Count == 0)
                 lanes.Add(new List<KeyFrame>());
+            tail.Sort((a, b) => a.Frame.CompareTo(b.Frame));
+            lanes[0].AddRange(tail);
 
             _tracks.Clear();
             for (var i = 0; i < lanes.Count; i++)
@@ -1858,6 +1954,13 @@ namespace UILogic
                       && _track < _tracks.Count
                       && _key >= 0
                       && _key < _tracks[_track].Keys.Count;
+            if (can)
+            {
+                var key = _tracks[_track].Keys[_key];
+                if (key.End || key.Interrupt || IsStartKey(key))
+                    can = false;
+            }
+
             button.grayed = !can;
             button.touchable = can;
         }
@@ -1875,9 +1978,9 @@ namespace UILogic
             var home = key.Frame;
             var edge = 0;
             var spine = false;
-            var locked = skill && key.Frame <= 0 && !key.Cooldown;
+            var locked = skill && (key.End || key.Interrupt || IsStartKey(key));
             var row = new List<PlacedClip>();
-            if (skill && (key.Cooldown || key.Frame <= 0))
+            if (skill && (key.Cooldown || key.End || key.Interrupt || key.Frame <= 0))
             {
                 var page = button.GetController("button");
                 if (page != null)
@@ -1948,7 +2051,9 @@ namespace UILogic
 
                 button.x = x;
                 if (skill)
-                    button.title = Mathf.Max(0, Mathf.RoundToInt(x / px)).ToString();
+                    button.title = key.Cooldown || key.End || key.Interrupt || key.Frame <= 0
+                        ? SkillKeyTitle(key)
+                        : Mathf.Max(0, Mathf.RoundToInt(button.x / px)).ToString();
                 else
                     PlaceTails();
             });
@@ -1958,6 +2063,9 @@ namespace UILogic
                 if (skill)
                 {
                     key.Frame = Mathf.Max(key.Cooldown ? 1 : 0, Mathf.RoundToInt(button.x / px));
+                    if (key.LegacyCooldown)
+                        key.LegacyCooldown = false;
+                    button.title = SkillKeyTitle(key);
                     RecordLogic();
                 }
                 else
@@ -2014,20 +2122,42 @@ namespace UILogic
             });
         }
 
+        static bool IsStartKey(KeyFrame key)
+        {
+            return key != null && !key.End && !key.Interrupt && !key.Cooldown && key.Frame <= 0;
+        }
+
         static string SkillKindLabel(KeyFrame key)
         {
+            if (key.End) return "结束帧";
+            if (key.Interrupt) return "打断帧";
             if (key.Cooldown) return "冷却帧";
             if (key.Frame <= 0) return "开始帧";
             return "事件帧";
         }
 
+        static string SkillKeyTitle(KeyFrame key)
+        {
+            if (key.End) return "结束";
+            if (key.Interrupt) return "打断";
+            if (key.Cooldown) return "冷却";
+            if (key.Frame <= 0) return "开始";
+            return key.Frame.ToString();
+        }
+
         static void PaintSkillKey(GButton button, KeyFrame key)
         {
             var bg = (button as UI_ItemKey)?.m_bg;
-            if (bg == null || (!key.Cooldown && key.Frame > 0)) return;
+            if (bg == null || (!key.Cooldown && !key.End && !key.Interrupt && key.Frame > 0)) return;
             var page = button.GetController("button");
             var index = page == null ? 0 : page.selectedIndex;
-            bg.color = key.Cooldown ? CooldownColor(index) : StartColor(index);
+            bg.color = key.End
+                ? EndColor(index)
+                : key.Interrupt
+                    ? InterruptColor(index)
+                    : key.Cooldown
+                        ? CooldownColor(index)
+                        : StartColor(index);
         }
 
         static Color32 StartColor(int page)
@@ -2049,6 +2179,28 @@ namespace UILogic
                 case 1: return new Color32(140, 102, 184, 255);
                 case 3: return new Color32(158, 122, 204, 255);
                 default: return new Color32(92, 61, 120, 255);
+            }
+        }
+
+        static Color32 EndColor(int page)
+        {
+            switch (page)
+            {
+                case 2: return new Color32(46, 122, 92, 255);
+                case 1: return new Color32(64, 150, 114, 255);
+                case 3: return new Color32(92, 176, 140, 255);
+                default: return new Color32(32, 96, 72, 255);
+            }
+        }
+
+        static Color32 InterruptColor(int page)
+        {
+            switch (page)
+            {
+                case 2: return new Color32(168, 64, 64, 255);
+                case 1: return new Color32(196, 86, 86, 255);
+                case 3: return new Color32(214, 118, 118, 255);
+                default: return new Color32(140, 48, 48, 255);
             }
         }
 
@@ -2126,6 +2278,7 @@ namespace UILogic
                 if (_conditionField != null)
                     _conditionField.SetText(FormulaField.Shown(key.Condition));
                 RenderBuffRows();
+                ShowCooldownClock(key);
             }
             else if (track.Kind == TrackKind.Spine && key.EffectId != 0)
             {
@@ -2178,6 +2331,7 @@ namespace UILogic
 
         void PlaceKeys(float px)
         {
+            PlaceSpecialKeys();
             var keys = KeysPane();
             if (keys == null) return;
             RefreshCasterClips();
@@ -2198,7 +2352,7 @@ namespace UILogic
                     var effect = !skill && frame.EffectId != 0;
                     var button = skill ? (GButton)UI_ItemKey.CreateInstance() : ClipButton();
                     button.name = skill ? "key" : effect ? "effect" : track.Kind == TrackKind.Spine ? "clip" : "span";
-                    button.title = skill ? frame.Frame.ToString() : effect ? EffectLabel(frame) : ClipLabel(frame);
+                    button.title = skill ? SkillKeyTitle(frame) : effect ? EffectLabel(frame) : ClipLabel(frame);
                     button.selected = t == _track && k == _key;
                     var start = skill ? frame.Frame / LogicRate() : frame.StartSeconds;
                     var length = ClipLengthSeconds(frame, skill);
@@ -2261,8 +2415,29 @@ namespace UILogic
             }
         }
 
+        void OnTimelineSize()
+        {
+            if (!_entered || _timelineLayout) return;
+            LayoutTimeline();
+        }
+
         void LayoutTimeline()
         {
+            if (_timelineLayout) return;
+            _timelineLayout = true;
+            try
+            {
+                LayoutTimelineBody();
+            }
+            finally
+            {
+                _timelineLayout = false;
+            }
+        }
+
+        void LayoutTimelineBody()
+        {
+            PlaceSpecialKeys();
             BindTimelineScroll();
             var marks = Piece(_timeline, "marks");
             var tracks = Piece(_timeline, "tracks");
@@ -2270,12 +2445,20 @@ namespace UILogic
             var keys = KeysPane();
             if (marks == null || tracks == null || progress == null || keys == null) return;
 
+            ReleaseLaneRelations(marks, progress);
+            if (_laneOrigin < 0f)
+                _laneOrigin = keys.x;
+            else
+                keys.x = _laneOrigin;
+            if (_progressY < 0f)
+                _progressY = progress.y;
+
             var kept = ScrollPerc(keys);
-            var laneX = tracks.x + keys.x;
+            var laneX = tracks.x + _laneOrigin;
             var laneW = keys.width;
             marks.SetXY(laneX, marks.y);
             marks.SetSize(laneW, marks.height);
-            progress.SetXY(laneX, progress.y);
+            progress.SetXY(laneX, _progressY);
             progress.SetSize(laneW, progress.height);
             if (_scrollH != null)
             {
@@ -2325,11 +2508,13 @@ namespace UILogic
             var slider = progress.GetChild("progress") as GSlider;
             if (slider != null)
             {
+                slider.RemoveRelation(slider.parent, RelationType.Width);
                 _ignoreProgress = true;
-                slider.x = 0f;
+                slider.SetXY(0f, 0f);
                 slider.max = span / LogicRate();
                 slider.SetSize(timeline, slider.height);
                 slider.opaque = true;
+                SnapPlayhead(slider);
                 _ignoreProgress = false;
                 BindProgress(slider);
             }
@@ -2345,8 +2530,36 @@ namespace UILogic
             Stretch(keys, "extent");
             Stretch(progress, "pad");
             ApplyScrollX(kept);
+            if (slider != null)
+                slider.SetXY(0f, 0f);
             UpdateScrollBars();
             Timers.inst.CallLater(RefreshScrollLater);
+        }
+
+        static void ReleaseLaneRelations(GComponent marks, GComponent progress)
+        {
+            DropStretch(marks);
+            DropStretch(progress);
+        }
+
+        static void DropStretch(GComponent com)
+        {
+            if (com?.parent == null) return;
+            com.RemoveRelation(com.parent, RelationType.RightExt_Right);
+            com.RemoveRelation(com.parent, RelationType.Width);
+        }
+
+        static void SnapPlayhead(GSlider slider)
+        {
+            var bar = slider.GetChild("bar");
+            if (bar == null) return;
+            var edge = bar.x + bar.width;
+            var grip = slider.GetChild("grip");
+            if (grip != null)
+                grip.x = edge - grip.width * 0.5f;
+            var line = slider.GetChild("n3");
+            if (line != null)
+                line.x = edge - line.width * 0.5f;
         }
 
         void PlaceMarks(GComponent marks, float px, int span)
@@ -2524,6 +2737,8 @@ namespace UILogic
         {
             var pane = com?.scrollPane;
             if (pane == null) return;
+            if (Mathf.Approximately(pane.posX, pos))
+                pane.posX = pos > 0f ? pos - 1f : pos + 1f;
             pane.posX = pos;
         }
 
@@ -2974,7 +3189,7 @@ namespace UILogic
                 var skill = _tracks[i].Kind == TrackKind.Skill;
                 for (var k = 0; k < keys.Count; k++)
                 {
-                    if (skill && keys[k].Cooldown)
+                    if (skill && (keys[k].End || keys[k].Interrupt || keys[k].LegacyCooldown))
                         continue;
                     var end = skill
                         ? keys[k].Frame
@@ -3074,25 +3289,230 @@ namespace UILogic
                 addBuff.onClick.Set(OpenBuffPick);
         }
 
+        static readonly (string Name, float Y)[] SkillInspectRows =
+        {
+            ("cardTags", 0f),
+            ("labelTags", 8f),
+            ("btnAddTag", 4f),
+            ("castLink", 36f),
+            ("btnCastTip", 36f),
+            ("labelMatch", 72f),
+            ("comboMatch", 94f),
+            ("tags", 134f),
+            ("cardConditions", 250f),
+            ("ownerCondition", 258f),
+            ("condition", 258f),
+            ("cardBuffs", 514f),
+            ("labelBuffs", 522f),
+            ("btnAddBuff", 518f),
+            ("buffs", 554f),
+        };
+
+        void ShowCooldownClock(KeyFrame key)
+        {
+            var root = SkillRoot();
+            if (root == null) return;
+            EnsureCooldownClock(root);
+            var show = key != null && key.Cooldown;
+            SetVisible(root, "cooldownFormula", show);
+            SetVisible(root, "btnCooldownClock", show);
+            SetVisible(root, "comboClock", show);
+            PlaceSkillInspect(show);
+            if (!show) return;
+
+            if (_cooldownField != null)
+                _cooldownField.SetText(key.LegacyCooldown ? key.Frame.ToString() : key.StepsFormula ?? "");
+            var clock = root.GetChild("btnCooldownClock") as GButton;
+            if (clock != null)
+                clock.title = key.ClockTag == 0 ? "选择时钟" : BuffRules.Tag(key.ClockTag);
+            var match = root.GetChild("comboClock") as GComboBox;
+            if (match != null)
+                match.value = key.ClockMatch >= 1 && key.ClockMatch <= 4 ? key.ClockMatch.ToString() : "3";
+        }
+
+        void PlaceSkillInspect(bool cooldown)
+        {
+            var root = SkillRoot();
+            if (root == null) return;
+            var shift = cooldown ? 344f : 0f;
+            for (var i = 0; i < SkillInspectRows.Length; i++)
+            {
+                var child = root.GetChild(SkillInspectRows[i].Name);
+                if (child != null)
+                    child.y = SkillInspectRows[i].Y + shift;
+            }
+
+            root.SetBoundsChangedFlag();
+        }
+
+        void EnsureCooldownClock(GComponent root)
+        {
+            if (root.GetChild("cooldownFormula") == null)
+            {
+                var formula = UI_ItemFieldFormula.CreateInstance();
+                formula.name = "cooldownFormula";
+                PlaceSized(formula, 8f, 8f, 288f, 244f);
+                root.AddChild(formula);
+                _cooldownField = FormulaField.Bind(formula, "spell-cooldown-steps");
+                if (_cooldownField != null)
+                {
+                    _cooldownField.SetTitle("冷却时长");
+                    _cooldownField.SetPrompt("1");
+                    _cooldownField.EmptyHintText = "结果按整数步取整。没有时钟时，按法术更新帧递减。";
+                    _cooldownField.ReadyHint = "结果按整数步取整。没有时钟时，按法术更新帧递减。";
+                    _cooldownField.Changed = OnCooldownSteps;
+                }
+            }
+
+            if (root.GetChild("btnCooldownClock") == null)
+            {
+                var clock = UI_ButtonSecondary.CreateInstance();
+                clock.name = "btnCooldownClock";
+                clock.title = "选择时钟";
+                PlaceSized(clock, 8f, 260f, 288f, 36f);
+                clock.onClick.Set(PickCooldownClock);
+                root.AddChild(clock);
+            }
+            else
+            {
+                PlaceSized(root.GetChild("btnCooldownClock"), 8f, 260f, 288f, 36f);
+            }
+
+            if (root.GetChild("comboClock") == null)
+            {
+                var match = UI_ComboValue.CreateInstance();
+                match.name = "comboClock";
+                PlaceSized(match, 8f, 304f, 288f, 32f);
+                match.items = new[] { "精确", "向上", "向下", "任意" };
+                match.values = new[] { "1", "2", "3", "4" };
+                match.onChanged.Add(WriteCooldownMatch);
+                root.AddChild(match);
+            }
+            else
+            {
+                PlaceSized(root.GetChild("comboClock"), 8f, 304f, 288f, 32f);
+            }
+        }
+
+        static void PlaceSized(GObject child, float x, float y, float width, float height)
+        {
+            if (child == null) return;
+            child.SetSize(width, height, true);
+            child.SetXY(x, y);
+        }
+
+        static void SetVisible(GComponent root, string name, bool visible)
+        {
+            var child = root.GetChild(name);
+            if (child != null)
+                child.visible = visible;
+        }
+
+        void OnCooldownSteps()
+        {
+            if (_applying || !SkillSelected() || !Current().Cooldown || _cooldownField == null) return;
+            var text = (_cooldownField.Text ?? "").Trim();
+            var key = Current();
+            if (key.LegacyCooldown && text == key.Frame.ToString()) return;
+            if (!key.LegacyCooldown && text == (key.StepsFormula ?? "").Trim()) return;
+
+            key.LegacyCooldown = false;
+            key.StepsFormula = text;
+            RecordLogic();
+        }
+
+        void WriteCooldownMatch()
+        {
+            if (_applying || !SkillSelected() || !Current().Cooldown) return;
+            var match = SkillRoot()?.GetChild("comboClock") as GComboBox;
+            if (match == null || !int.TryParse(match.value, out var mode)) return;
+            var key = Current();
+            if (key.ClockMatch == mode && !key.LegacyCooldown) return;
+            key.LegacyCooldown = false;
+            if (string.IsNullOrWhiteSpace(key.StepsFormula))
+                key.StepsFormula = "1";
+            key.ClockMatch = mode;
+            RecordLogic();
+        }
+
+        void PickCooldownClock()
+        {
+            if (_applying || !SkillSelected() || !Current().Cooldown) return;
+            PanelTagPick.Show(id =>
+            {
+                if (!SkillSelected() || !Current().Cooldown) return;
+                var key = Current();
+                if (key.ClockTag == id && !key.LegacyCooldown) return;
+                key.LegacyCooldown = false;
+                if (string.IsNullOrWhiteSpace(key.StepsFormula))
+                    key.StepsFormula = "1";
+                key.ClockTag = id;
+                RecordLogic();
+                ShowCooldownClock(key);
+            });
+        }
+
+        void BindCooldownButton()
+        {
+            var button = Btn(_func, "btnAddCooldown");
+            if (button == null && _func != null)
+            {
+                var delete = Btn(_func, "btnDeleteKey");
+                var admission = Btn(_func, "btnAdmission");
+                var y = delete != null ? delete.y + delete.height + 8f : 380f;
+                var created = UI_ButtonSecondary.CreateInstance();
+                created.name = "btnAddCooldown";
+                created.title = "创建冷却帧";
+                PlaceSized(created, 16f, y, 288f, 36f);
+                _func.AddChild(created);
+                if (admission != null)
+                    admission.y = y + 44f;
+                var card = _func.GetChild("cardSkill");
+                if (card != null)
+                    card.SetSize(card.width, card.height + 44f);
+                Shift(_func, "cardSpine", 44f);
+                Shift(_func, "funcSpine", 44f);
+                Shift(_func, "btnAddClip", 44f);
+                Shift(_func, "btnAddGroup", 44f);
+                Shift(_func, "btnAddSkin", 44f);
+                button = created;
+            }
+
+            if (button != null)
+                button.onClick.Set(AddCooldownKey);
+        }
+
+        static void Shift(GComponent view, string name, float dy)
+        {
+            var child = view == null ? null : view.GetChild(name);
+            if (child != null)
+                child.y += dy;
+        }
+
         void BindAdmissionButton()
         {
             var button = Btn(_func, "btnAdmission");
             if (button == null && _func != null)
             {
+                var cooldown = Btn(_func, "btnAddCooldown");
+                var y = cooldown != null ? cooldown.y + 44f : 380f;
                 var created = UI_ButtonSecondary.CreateInstance();
                 created.name = "btnAdmission";
                 created.title = "配置准入条件";
-                created.SetXY(16, 380);
-                created.SetSize(288, 36);
+                PlaceSized(created, 16f, y, 288f, 36f);
                 _func.AddChild(created);
                 var card = _func.GetChild("cardSkill");
                 if (card != null)
-                    card.SetSize(card.width, 168);
-                Move(_func, "cardSpine", 468);
-                Move(_func, "funcSpine", 476);
-                Move(_func, "btnAddClip", 504);
-                Move(_func, "btnAddGroup", 544);
-                Move(_func, "btnAddSkin", 584);
+                    card.SetSize(card.width, y + 36f - card.y + 8f);
+                if (cooldown == null)
+                {
+                    Move(_func, "cardSpine", 468);
+                    Move(_func, "funcSpine", 476);
+                    Move(_func, "btnAddClip", 504);
+                    Move(_func, "btnAddGroup", 544);
+                    Move(_func, "btnAddSkin", 584);
+                }
+
                 button = created;
             }
 
@@ -4109,7 +4529,7 @@ namespace UILogic
         void RecordLogic()
         {
             if (!_entered || _spellId == 0) return;
-            if (EnsureStartKey())
+            if (EnsureStartKey() | EnsureEndKey() | EnsureInterruptKey())
                 RenderTracks();
             WriteLogic();
             _logicDirty = true;
@@ -4173,6 +4593,12 @@ namespace UILogic
             if (spell.Activation != (int)SpellActivation.Passive && frames > 0)
                 spell.DurationFrames = frames;
             spell.Events.Clear();
+            spell.EndEvent = null;
+            spell.InterruptEvent = null;
+            spell.CooldownEvent = null;
+            spell.CooldownClockTag = 0;
+            spell.CooldownMatch = 0;
+            spell.CooldownSteps = "";
             var cooldownFrame = 0;
             for (var i = 0; i < _tracks.Count; i++)
             {
@@ -4180,13 +4606,40 @@ namespace UILogic
                 var keys = _tracks[i].Keys;
                 for (var k = 0; k < keys.Count; k++)
                 {
-                    if (keys[k].Cooldown)
+                    var key = keys[k];
+                    if (key.End)
                     {
-                        cooldownFrame = keys[k].Frame;
+                        spell.EndEvent = ToSpecial(key, SpellEventTrigger.OnEnd);
                         continue;
                     }
 
-                    spell.Events.Add(ToEvent(keys[k]));
+                    if (key.Interrupt)
+                    {
+                        spell.InterruptEvent = ToSpecial(key, SpellEventTrigger.OnEnd);
+                        continue;
+                    }
+
+                    if (key.Cooldown)
+                    {
+                        if (spell.Activation == (int)SpellActivation.Passive)
+                            continue;
+                        if (key.LegacyCooldown)
+                        {
+                            cooldownFrame = key.Frame;
+                            continue;
+                        }
+
+                        var formula = (key.StepsFormula ?? "").Trim();
+                        spell.CooldownSteps = formula;
+                        if (int.TryParse(formula, out var literal) && literal >= 0)
+                            cooldownFrame = literal;
+                        spell.CooldownClockTag = key.ClockTag;
+                        spell.CooldownMatch = key.ClockMatch;
+                        spell.CooldownEvent = ToEvent(key);
+                        continue;
+                    }
+
+                    spell.Events.Add(ToEvent(key));
                 }
             }
 
@@ -4216,6 +4669,29 @@ namespace UILogic
             for (var i = 0; i < key.Tags.Count; i++) evt.Tags.Add(key.Tags[i]);
             for (var i = 0; i < key.Buffs.Count; i++) evt.BuffIds.Add(key.Buffs[i]);
             return evt;
+        }
+
+        static SpellEventConfig ToSpecial(KeyFrame key, SpellEventTrigger trigger)
+        {
+            var evt = ToEvent(key);
+            evt.Trigger = (int)trigger;
+            evt.Frame = 0;
+            return evt;
+        }
+
+        static KeyFrame FromSpecial(SpellEventConfig evt, bool end)
+        {
+            var key = new KeyFrame
+            {
+                End = end,
+                Interrupt = !end,
+                Match = evt.Match,
+                LinkCast = evt.IgnoreCastMask == 0,
+                Condition = evt.TargetCondition ?? "",
+            };
+            key.Tags.AddRange(evt.Tags);
+            key.Buffs.AddRange(evt.BuffIds);
+            return key;
         }
 
         void WritePresentation()
@@ -4299,12 +4775,32 @@ namespace UILogic
                 skill.Keys.Add(key);
             }
 
-            if (spell.CooldownFrames > 0)
+            if (spell.EndEvent != null && spell.EndEvent.Trigger != 0)
+                skill.Keys.Add(FromSpecial(spell.EndEvent, end: true));
+            if (spell.InterruptEvent != null && spell.InterruptEvent.Trigger != 0)
+                skill.Keys.Add(FromSpecial(spell.InterruptEvent, end: false));
+            if (spell.CooldownEvent != null && spell.CooldownEvent.Trigger != 0)
+            {
+                var cooldown = FromSpecial(spell.CooldownEvent, end: false);
+                cooldown.End = false;
+                cooldown.Interrupt = false;
+                cooldown.Cooldown = true;
+                cooldown.Frame = spell.CooldownEvent.Frame;
+                cooldown.StepsFormula = string.IsNullOrWhiteSpace(spell.CooldownSteps)
+                    ? Mathf.Max(0, spell.CooldownFrames).ToString()
+                    : spell.CooldownSteps;
+                cooldown.ClockTag = spell.CooldownClockTag;
+                cooldown.ClockMatch = spell.CooldownMatch == 0 ? 3 : spell.CooldownMatch;
+                skill.Keys.Add(cooldown);
+            }
+            else if (spell.CooldownFrames > 0)
             {
                 skill.Keys.Add(new KeyFrame
                 {
                     Frame = spell.CooldownFrames,
                     Cooldown = true,
+                    LegacyCooldown = true,
+                    StepsFormula = spell.CooldownFrames.ToString(),
                 });
             }
 

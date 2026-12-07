@@ -153,7 +153,9 @@ namespace UILogic
             view.m_valueId.text = new SpellId(spell.Id).ToString();
             view.m_valueActivation.text = ActivationLabel(spell.Activation);
             view.m_valueDuration.text = spell.DurationFrames.ToString();
-            view.m_valueCooldown.text = spell.CooldownFrames.ToString();
+            view.m_valueCooldown.text = string.IsNullOrWhiteSpace(spell.CooldownSteps)
+                ? spell.CooldownFrames.ToString()
+                : spell.CooldownSteps;
             ShowAdmission(spell);
         }
 

@@ -697,30 +697,6 @@ namespace UILogic
             box.value = text;
         }
 
-        public static void Iterator(GComboBox box, ulong id)
-        {
-            var labels = new System.Collections.Generic.List<string>();
-            var values = new System.Collections.Generic.List<string>();
-            if (id == 0)
-            {
-                labels.Add("未设置");
-                values.Add("0");
-            }
-
-            labels.Add("逻辑帧");
-            values.Add(LibraryBuff.FrameIterator.Value.ToString());
-            labels.Add("回合");
-            values.Add(LibraryBuff.RoundIterator.Value.ToString());
-            if (id != 0 && id != LibraryBuff.FrameIterator.Value && id != LibraryBuff.RoundIterator.Value)
-            {
-                labels.Add(new BuffIteratorId(id).ToString());
-                values.Add(id.ToString());
-            }
-
-            box.items = labels.ToArray();
-            box.values = values.ToArray();
-            box.value = id.ToString();
-        }
     }
 
     static class BuffInstant

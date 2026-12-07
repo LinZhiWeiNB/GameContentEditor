@@ -106,9 +106,9 @@ namespace UILogic
                 changed = true;
             }
 
-            if (buff.SignalTriggers.Count > 0)
+            if (buff.EventTriggers.Count > 0)
             {
-                buff.SignalTriggers.Clear();
+                buff.EventTriggers.Clear();
                 changed = true;
             }
 
@@ -241,36 +241,6 @@ namespace UILogic
                 : "向下";
         }
 
-        public static string Scope(int value)
-        {
-            switch ((BuffClockScope)value)
-            {
-                case BuffClockScope.Target: return "目标";
-                case BuffClockScope.Source: return "来源";
-                default: return "全局";
-            }
-        }
-
-        public static string Iterator(ulong id)
-        {
-            if (id == 0)
-            {
-                return "未设置";
-            }
-
-            if (id == LibraryBuff.FrameIterator.Value)
-            {
-                return "逻辑帧";
-            }
-
-            if (id == LibraryBuff.RoundIterator.Value)
-            {
-                return "回合";
-            }
-
-            return new BuffIteratorId(id).ToString();
-        }
-
         public static string Duration(BuffDefinitionConfig buff)
         {
             if ((BuffDurationPolicy)buff.DurationPolicy != BuffDurationPolicy.Duration)
@@ -330,7 +300,7 @@ namespace UILogic
 
         public static string Triggers(BuffDefinitionConfig buff)
         {
-            return "周期 " + buff.PeriodicTriggers.Count + " · 信号 " + buff.SignalTriggers.Count;
+            return "周期 " + buff.PeriodicTriggers.Count + " · 事件 " + buff.EventTriggers.Count;
         }
 
         public static string Tag(ulong id)
@@ -374,6 +344,39 @@ namespace UILogic
             }
 
             return text.ToString();
+        }
+
+        public static string PartyLabel(string formula, int party)
+        {
+            if (!string.IsNullOrWhiteSpace(formula))
+            {
+                var text = formula.Trim();
+                if (text != "目标" && text != "来源" && text != "target" && text != "source")
+                {
+                    return text;
+                }
+            }
+
+            return party == (int)BuffEffectParty.Source ? "此buff的来源" : "此buff的目标";
+        }
+
+        static string AimLabel(int party, string formula, bool sourceSide)
+        {
+            if (!string.IsNullOrWhiteSpace(formula))
+            {
+                var text = formula.Trim();
+                if (text != "目标" && text != "来源" && text != "target" && text != "source")
+                {
+                    return text;
+                }
+            }
+
+            if (sourceSide)
+            {
+                return party == 1 ? "此buff的目标" : "此buff的来源";
+            }
+
+            return party == 2 ? "此buff的来源" : "此buff的目标";
         }
 
         public static string EffectTitle(BuffEffectConfig effect)
@@ -428,6 +431,46 @@ namespace UILogic
                 if (id == LibraryBuff.RemoveTagEffect)
                 {
                     return Tag(RemoveTagBuffEffectConfig.Parser.ParseFrom(effect.Parameters).Tag);
+                }
+
+                if (id == LibraryBuff.ApplyBuffEffect)
+                {
+                    var message = ApplyBuffEffectConfig.Parser.ParseFrom(effect.Parameters);
+                    var buff = message.BuffId == 0 ? "未选择" : ProjectSession.BuffName(message.BuffId);
+                    var to = effect.TargetParty != 0 || !string.IsNullOrWhiteSpace(effect.Target)
+                        ? AimLabel(effect.TargetParty, effect.Target, false)
+                        : PartyLabel(message.Target, message.TargetParty);
+                    var from = effect.SourceParty != 0 || !string.IsNullOrWhiteSpace(effect.Source)
+                        ? AimLabel(effect.SourceParty, effect.Source, true)
+                        : PartyLabel(message.Source, message.SourceParty);
+                    return buff + " · " + to + " · " + from;
+                }
+
+                if (id == LibraryBuff.WriteEventFieldEffect)
+                {
+                    var message = WriteEventFieldBuffEffectConfig.Parser.ParseFrom(effect.Parameters);
+                    if (message.Entries.Count == 0)
+                    {
+                        return "未填写";
+                    }
+
+                    var text = new StringBuilder();
+                    for (var index = 0; index < message.Entries.Count; index++)
+                    {
+                        if (string.IsNullOrWhiteSpace(message.Entries[index].Formula))
+                        {
+                            continue;
+                        }
+
+                        if (text.Length > 0)
+                        {
+                            text.Append(" · ");
+                        }
+
+                        text.Append(message.Entries[index].Field);
+                    }
+
+                    return text.Length == 0 ? "未填写" : text.ToString();
                 }
             }
             catch (Exception)
@@ -649,9 +692,9 @@ namespace UILogic
                 }
             }
 
-            for (var i = 0; i < buff.SignalTriggers.Count; i++)
+            for (var i = 0; i < buff.EventTriggers.Count; i++)
             {
-                var trigger = buff.SignalTriggers[i];
+                var trigger = buff.EventTriggers[i];
                 if (trigger != null)
                 {
                     changed |= Unscale(trigger.Effects);

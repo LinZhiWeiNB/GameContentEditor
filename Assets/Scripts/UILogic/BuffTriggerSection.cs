@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FairyGUI;
 using Google.Protobuf.Collections;
 using PackageCommon;
@@ -32,7 +33,6 @@ namespace UILogic
         readonly GTextInput _interval;
         readonly GButton _onCreate;
         readonly GTextInput _signal;
-        readonly GTextInput _cooldown;
         readonly FormulaField _condition;
         readonly GList _effects;
         readonly BuffEffectForm _form;
@@ -59,61 +59,52 @@ namespace UILogic
             SetLabel(view, "labelIterator", "匹配方式");
             Hide(view, "labelClock");
             _scope.visible = false;
-            var clockBg = view.GetChild("bgClock");
-            if (clockBg != null)
-            {
-                clockBg.SetXY(596, 0);
-                clockBg.SetSize(268, 32);
-            }
-
-            _clock.SetXY(608, 0);
-            _clock.SetSize(244, 32);
             _clock.editable = false;
-            Place(view, "labelInterval", 468, 88);
-            Place(view, "bgInterval", 596, 88);
             _pickClock = view.GetChild("btnPickClock") as GButton;
             if (_pickClock == null)
             {
                 var button = UI_ButtonSecondary.CreateInstance();
                 button.name = "btnPickClock";
                 button.title = "选择";
-                button.SetXY(876, 0);
-                button.SetSize(80, 32);
                 view.AddChild(button);
                 _pickClock = button;
             }
+
             _interval = (GTextInput)view.GetChild("inputInterval");
-            _interval.SetXY(608, 88);
             _onCreate = view.GetChild("toggleOnCreate") as GButton;
             if (_onCreate == null)
             {
                 var check = UI_ButtonCheck.CreateInstance();
                 check.name = "toggleOnCreate";
                 check.title = "创建时触发";
-                check.SetXY(596, 132);
-                check.SetSize(200, 28);
                 view.AddChild(check);
                 _onCreate = check;
             }
 
+            SetLabel(view, "labelSignal", "事件");
+            SetLabel(view, "labelSignalId", "事件");
             _signal = (GTextInput)view.GetChild("inputSignal");
-            _cooldown = (GTextInput)view.GetChild("inputCooldown");
+            _signal.editable = false;
+            _signal.promptText = "选择事件";
+            Hide(view, "labelCooldown");
+            Hide(view, "bgCooldown");
+            Hide(view, "inputCooldown");
             Hide(view, "labelQuery");
             Hide(view, "comboQuery");
             Hide(view, "labelTags");
             Hide(view, "btnAddTag");
             Hide(view, "tags");
+            Hide(view, "btnRemoveTrigger");
             var formula = view.GetChild("signalCondition") as GComponent;
             if (formula == null)
             {
                 formula = UI_ItemFieldFormula.CreateInstance();
                 formula.name = "signalCondition";
-                formula.SetXY(468, 88);
-                formula.SetSize(488, 240);
                 view.AddChild(formula);
             }
 
-            _condition = FormulaField.Bind(formula, "buff-signal:" + buff.Id);
+            Arrange(view);
+            _condition = FormulaField.Bind(formula, "buff-event:" + buff.Id);
             if (_condition != null)
             {
                 _condition.SetTitle("条件");
@@ -122,7 +113,11 @@ namespace UILogic
             }
 
             _effects = (GList)view.GetChild("triggerEffects");
-            _form = new BuffEffectForm((GComponent)view.GetChild("form"), () => !BuffRules.IsInstant(buff), commit);
+            _form = new BuffEffectForm(
+                (GComponent)view.GetChild("form"),
+                () => !BuffRules.IsInstant(buff),
+                commit,
+                WritableEventFields);
             _addPeriodic.onClick.Set(AddPeriodic);
             _addSignal.onClick.Set(AddSignal);
             if (_removePeriodic != null)
@@ -142,10 +137,8 @@ namespace UILogic
             _pickClock.onClick.Set(PickClock);
             _clock.onClick.Set(PickClock);
             _interval.onFocusOut.Add(WriteInterval);
-            _onCreate.SetXY(596, 132);
             _onCreate.onChanged.Add(WriteOnCreate);
-            _signal.onFocusOut.Add(WriteSignal);
-            _cooldown.onFocusOut.Add(WriteCooldown);
+            _signal.onClick.Set(PickEvent);
             ShowCondition(false);
         }
 
@@ -164,7 +157,7 @@ namespace UILogic
             var signalSelected = !instant
                 && _pick == Pick.Signal
                 && _index >= 0
-                && _index < _buff.SignalTriggers.Count;
+                && _index < _buff.EventTriggers.Count;
             if (_removePeriodic != null)
             {
                 _removePeriodic.touchable = periodicSelected;
@@ -187,7 +180,7 @@ namespace UILogic
                 _pick = Pick.None;
                 _index = -1;
             }
-            else if (_pick == Pick.Signal && _index >= _buff.SignalTriggers.Count)
+            else if (_pick == Pick.Signal && _index >= _buff.EventTriggers.Count)
             {
                 _pick = Pick.None;
                 _index = -1;
@@ -195,7 +188,7 @@ namespace UILogic
 
             _pickController.selectedIndex = (int)_pick;
             _periodics.numItems = _buff.PeriodicTriggers.Count;
-            _signals.numItems = _buff.SignalTriggers.Count;
+            _signals.numItems = _buff.EventTriggers.Count;
             FillFields();
             var effects = Effects();
             if (effects == null || _effect >= effects.Count)
@@ -222,23 +215,25 @@ namespace UILogic
                 _onCreate.visible = true;
                 _pickClock.visible = true;
                 ShowCondition(false);
+                FormulaField.EventFields = null;
                 return;
             }
 
             _onCreate.visible = false;
             _pickClock.visible = false;
-            if (_pick == Pick.Signal && _index >= 0 && _index < _buff.SignalTriggers.Count)
+            if (_pick == Pick.Signal && _index >= 0 && _index < _buff.EventTriggers.Count)
             {
-                var trigger = _buff.SignalTriggers[_index];
-                _signal.text = trigger.SignalId == 0 ? "" : new BuffSignalId(trigger.SignalId).ToString();
-                _cooldown.text = trigger.Interval.ToString();
+                var trigger = _buff.EventTriggers[_index];
+                _signal.text = EventTitle(trigger.EventId);
                 ShowCondition(true);
                 if (_condition != null)
                     _condition.SetText(FormulaField.Shown(trigger.Condition));
+                FormulaField.EventFields = EventFieldNames(trigger.EventId);
             }
             else
             {
                 ShowCondition(false);
+                FormulaField.EventFields = null;
             }
         }
 
@@ -248,11 +243,98 @@ namespace UILogic
                 _condition.View.visible = visible;
         }
 
+        static void Arrange(GComponent view)
+        {
+            var width = view.width < 1200f ? 1568f : view.width;
+            var height = view.height < 400f ? 776f : view.height;
+            const float gap = 16f;
+            const float leftW = 400f;
+            const float midW = 440f;
+            const float pad = 16f;
+            var leftH = (height - gap) * 0.5f;
+            var midX = leftW + gap;
+            var rightX = midX + midW + gap;
+            var rightW = width - rightX;
+            var fieldX = midX + pad;
+            var inner = midW - pad * 2f;
+
+            Box(view, "cardPeriodic", 0, 0, leftW, leftH);
+            Place(view, "labelPeriodic", pad, pad);
+            Size(view, "labelPeriodic", 160, 28);
+            var addX = leftW - pad - 88f - 8f - 88f;
+            var removeX = leftW - pad - 88f;
+            Box(view, "btnAddPeriodic", addX, pad, 88, 28);
+            Box(view, "btnRemovePeriodic", removeX, pad, 88, 28);
+            Box(view, "periodics", 8, 56, leftW - 16f, leftH - 68f);
+
+            var signalY = leftH + gap;
+            Box(view, "cardSignal", 0, signalY, leftW, leftH);
+            Place(view, "labelSignal", pad, signalY + pad);
+            Size(view, "labelSignal", 160, 28);
+            Box(view, "btnAddSignal", addX, signalY + pad, 88, 28);
+            Box(view, "btnRemoveSignal", removeX, signalY + pad, 88, 28);
+            Box(view, "signals", 8, signalY + 56f, leftW - 16f, leftH - 68f);
+
+            Box(view, "emptyHint", midX, pad, width - midX - pad, 28);
+
+            Box(view, "cardPeriodicFields", midX, 0, midW, 270);
+            Place(view, "labelScope", fieldX, 16);
+            Size(view, "labelScope", inner, 22);
+            Box(view, "bgClock", fieldX, 42, inner - 92f, 32);
+            Box(view, "inputClock", fieldX + 12f, 42, inner - 116f, 32);
+            Box(view, "btnPickClock", fieldX + inner - 84f, 42, 84, 32);
+            Place(view, "labelIterator", fieldX, 86);
+            Size(view, "labelIterator", inner, 22);
+            Box(view, "comboIterator", fieldX, 112, inner, 32);
+            Place(view, "labelInterval", fieldX, 156);
+            Size(view, "labelInterval", inner, 22);
+            Box(view, "bgInterval", fieldX, 182, inner, 32);
+            Box(view, "inputInterval", fieldX + 12f, 182, inner - 24f, 32);
+            Box(view, "toggleOnCreate", fieldX, 226, 220, 28);
+
+            const float formulaY = 86f;
+            const float formulaH = 320f;
+            Box(view, "cardSignalFields", midX, 0, midW, formulaY + formulaH + pad);
+            Place(view, "labelSignalId", fieldX, 16);
+            Size(view, "labelSignalId", inner, 22);
+            Box(view, "bgSignal", fieldX, 42, inner, 32);
+            Box(view, "inputSignal", fieldX + 12f, 42, inner - 24f, 32);
+            Box(view, "signalCondition", fieldX, formulaY, inner, formulaH);
+
+            const float effectListH = 168f;
+            var effectCardH = 56f + effectListH + 12f;
+            Box(view, "cardEffects", rightX, 0, rightW, effectCardH);
+            Place(view, "labelEffects", rightX + pad, pad);
+            Size(view, "labelEffects", 160, 28);
+            var effectRemoveX = rightX + rightW - pad - 88f;
+            Box(view, "btnAddEffect", effectRemoveX - 8f - 88f, pad, 88, 28);
+            Box(view, "btnRemoveEffect", effectRemoveX, pad, 88, 28);
+            Box(view, "triggerEffects", rightX + 8f, 56f, rightW - 16f, effectListH);
+            var formY = effectCardH + gap;
+            Box(view, "form", rightX, formY, rightW, height - formY);
+        }
+
         static void Place(GComponent view, string name, float x, float y)
         {
             var child = view.GetChild(name);
             if (child != null)
                 child.SetXY(x, y);
+        }
+
+        static void Size(GComponent view, string name, float width, float height)
+        {
+            var child = view.GetChild(name);
+            if (child != null)
+                child.SetSize(width, height);
+        }
+
+        static void Box(GComponent view, string name, float x, float y, float width, float height)
+        {
+            var child = view.GetChild(name);
+            if (child == null)
+                return;
+            child.SetXY(x, y);
+            child.SetSize(width, height);
         }
 
         static void SetLabel(GComponent view, string name, string text)
@@ -285,14 +367,14 @@ namespace UILogic
         void OnSignal(EventContext context)
         {
             var index = _signals.GetChildIndex((GObject)context.data);
-            if (index < 0 || index >= _buff.SignalTriggers.Count)
+            if (index < 0 || index >= _buff.EventTriggers.Count)
             {
                 return;
             }
 
             _pick = Pick.Signal;
             _index = index;
-            _effect = _buff.SignalTriggers[index].Effects.Count > 0 ? 0 : -1;
+            _effect = _buff.EventTriggers[index].Effects.Count > 0 ? 0 : -1;
             Refresh();
         }
 
@@ -334,12 +416,12 @@ namespace UILogic
                 return;
             }
 
-            _buff.SignalTriggers.Add(new BuffSignalTriggerConfig
+            _buff.EventTriggers.Add(new BuffEventTriggerConfig
             {
                 Condition = FormulaField.DefaultCondition,
             });
             _pick = Pick.Signal;
-            _index = _buff.SignalTriggers.Count - 1;
+            _index = _buff.EventTriggers.Count - 1;
             _effect = -1;
             _commit();
         }
@@ -354,9 +436,9 @@ namespace UILogic
 
         void RemoveSignal()
         {
-            if (_pick != Pick.Signal || _index < 0 || _index >= _buff.SignalTriggers.Count)
+            if (_pick != Pick.Signal || _index < 0 || _index >= _buff.EventTriggers.Count)
                 return;
-            _buff.SignalTriggers.RemoveAt(_index);
+            _buff.EventTriggers.RemoveAt(_index);
             ClearPick();
         }
 
@@ -470,63 +552,36 @@ namespace UILogic
             _commit();
         }
 
-        void WriteSignal()
+        void PickEvent()
         {
             var trigger = Signal();
             if (_suppress || trigger == null)
-            {
                 return;
-            }
 
-            var text = (_signal.text ?? "").Trim();
-            if (text.Length == 0)
+            var events = new List<BuffEventBase>();
+            BuffEvents.Copy(events);
+            var items = new List<string>(events.Count);
+            for (var index = 0; index < events.Count; index++)
+                items.Add(events[index].Name + "  " + events[index].Id);
+
+            PanelPickList.Show(new PanelPickList.Request
             {
-                if (trigger.SignalId == 0)
+                Title = "选择事件",
+                Hint = "事件由项目里的事件类提供。条件和效果公式可以读它的字段。",
+                Items = items,
+                OnPick = chosen =>
                 {
-                    return;
-                }
-
-                trigger.SignalId = 0;
-                _commit();
-                return;
-            }
-
-            if (!BuffRules.TryParsePair(text, out var id) || id == trigger.SignalId)
-            {
-                _commit();
-                return;
-            }
-
-            trigger.SignalId = id;
-            _commit();
-        }
-
-        void WriteCooldown()
-        {
-            var trigger = Signal();
-            if (_suppress || trigger == null)
-            {
-                return;
-            }
-
-            if (!int.TryParse((_cooldown.text ?? "").Trim(), out var interval))
-            {
-                _commit();
-                return;
-            }
-
-            if (interval < 0)
-            {
-                interval = 0;
-            }
-
-            if (interval == trigger.Interval)
-            {
-                return;
-            }
-
-            trigger.Interval = interval;
-            _commit();
+                    var at = items.IndexOf(chosen);
+                    if (at < 0)
+                        return;
+                    var id = events[at].Id.Value;
+                    if (id == trigger.EventId)
+                        return;
+                    trigger.EventId = id;
+                    _commit();
+                    Refresh();
+                },
+            });
         }
 
         void WriteCondition()
@@ -556,11 +611,10 @@ namespace UILogic
 
         void RenderSignal(int index, GObject obj)
         {
-            var trigger = _buff.SignalTriggers[index];
+            var trigger = _buff.EventTriggers[index];
             var row = (UI_ItemSpell)obj;
-            row.title = trigger.SignalId == 0 ? "未设置信号" : new BuffSignalId(trigger.SignalId).ToString();
-            var condition = FormulaField.Shown(trigger.Condition);
-            row.m_meta.text = "冷却 " + trigger.Interval + " · " + condition;
+            row.title = EventTitle(trigger.EventId);
+            row.m_meta.text = FormulaField.Shown(trigger.Condition);
             row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
             row.selected = _pick == Pick.Signal && index == _index;
         }
@@ -591,14 +645,67 @@ namespace UILogic
             return _buff.PeriodicTriggers[_index];
         }
 
-        BuffSignalTriggerConfig Signal()
+        BuffEventTriggerConfig Signal()
         {
-            if (_pick != Pick.Signal || _index < 0 || _index >= _buff.SignalTriggers.Count)
+            if (_pick != Pick.Signal || _index < 0 || _index >= _buff.EventTriggers.Count)
             {
                 return null;
             }
 
-            return _buff.SignalTriggers[_index];
+            return _buff.EventTriggers[_index];
+        }
+
+        static string EventTitle(ulong id)
+        {
+            if (id == 0)
+                return "未选择事件";
+
+            var found = BuffEvents.Find(new BuffEventId(id));
+            return found == null ? new BuffEventId(id).ToString() : found.Name;
+        }
+
+        string[] WritableEventFields()
+        {
+            var trigger = Signal();
+            if (trigger == null)
+            {
+                return null;
+            }
+
+            if (trigger.EventId == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var found = BuffEvents.Find(new BuffEventId(trigger.EventId));
+            if (found == null || found.Fields == null || found.Fields.Length == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var names = new List<string>();
+            for (var index = 0; index < found.Fields.Length; index++)
+            {
+                var field = found.Fields[index];
+                if (field.Writable && !string.IsNullOrEmpty(field.Name))
+                {
+                    names.Add(field.Name);
+                }
+            }
+
+            return names.ToArray();
+        }
+
+        static string[] EventFieldNames(ulong id)
+        {
+            var found = BuffEvents.Find(new BuffEventId(id));
+            if (found == null || found.Fields == null || found.Fields.Length == 0)
+                return null;
+
+            var names = new string[found.Fields.Length];
+            for (var index = 0; index < found.Fields.Length; index++)
+                names[index] = found.Fields[index].Name;
+            return names;
         }
 
         RepeatedField<BuffEffectConfig> Effects()

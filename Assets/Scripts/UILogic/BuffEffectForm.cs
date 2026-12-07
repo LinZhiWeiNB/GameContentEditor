@@ -33,6 +33,27 @@ namespace UILogic
         bool _suppress;
         int _formulaCount;
         readonly List<RuntimeControl> _runtime = new List<RuntimeControl>();
+        readonly List<WriteBox> _writes = new List<WriteBox>();
+        readonly List<PartyRow> _parties = new List<PartyRow>();
+        readonly Func<string[]> _writableFields;
+        GComboBox _applyBuff;
+        PartyRow _aimTo;
+        PartyRow _aimFrom;
+
+        sealed class WriteBox
+        {
+            public string Name;
+            public FormulaField Field;
+        }
+
+        sealed class PartyRow
+        {
+            public GComboBox Combo;
+            public FormulaField Formula;
+            public string PartyField;
+            public string TextField;
+            public Action Commit;
+        }
 
         sealed class RuntimeControl
         {
@@ -43,11 +64,16 @@ namespace UILogic
             public GTextInput Formula;
         }
 
-        public BuffEffectForm(GComponent view, Func<bool> allowGrant, Action committed)
+        public BuffEffectForm(
+            GComponent view,
+            Func<bool> allowGrant,
+            Action committed,
+            Func<string[]> writableFields = null)
         {
             _view = view;
             _allowGrant = allowGrant;
             _committed = committed;
+            _writableFields = writableFields;
             _kind = view.GetController("cKind");
             _kindBox = (GComboBox)view.GetChild("comboKind");
             _fields = view.GetChild("fields") as GList;
@@ -589,6 +615,14 @@ namespace UILogic
             {
                 message = new RemoveTagBuffEffectConfig();
             }
+            else if (effect == LibraryBuff.ApplyBuffEffect)
+            {
+                message = new ApplyBuffEffectConfig
+                {
+                    TargetParty = (int)BuffEffectParty.Target,
+                    SourceParty = (int)BuffEffectParty.Source,
+                };
+            }
             else
             {
                 var imported = BuffEffectLibrary.Find(id);
@@ -740,7 +774,7 @@ namespace UILogic
 
         void FillFormula()
         {
-            if (UsesRuntimeForm() || _formula == null)
+            if (_writes.Count > 0 || UsesRuntimeForm() || _formula == null)
             {
                 return;
             }
@@ -760,7 +794,18 @@ namespace UILogic
 
         void OnFormula()
         {
-            if (_suppress || _effect == null || _formula == null)
+            if (_suppress || _effect == null)
+            {
+                return;
+            }
+
+            if (_writes.Count > 0)
+            {
+                CommitWrites();
+                return;
+            }
+
+            if (_formula == null)
             {
                 return;
             }
@@ -773,7 +818,7 @@ namespace UILogic
 
             if (FormulaValue() && TryModifier(out var modifier))
             {
-                var modifierText = _formula.text ?? "";
+                var modifierText = FormulaField.Canonical(_formula.text ?? "");
                 if (modifierText == (modifier.Formula ?? ""))
                 {
                     return;
@@ -787,7 +832,7 @@ namespace UILogic
 
             if (FormulaValue() && TryCurrent(out var current))
             {
-                var currentText = _formula.text ?? "";
+                var currentText = FormulaField.Canonical(_formula.text ?? "");
                 if (currentText == (current.Formula ?? ""))
                 {
                     return;
@@ -805,7 +850,7 @@ namespace UILogic
                 return;
             }
 
-            var text = _formula.text ?? "";
+            var text = FormulaField.Canonical(_formula.text ?? "");
             if (text == (formula ?? ""))
             {
                 return;
@@ -900,6 +945,11 @@ namespace UILogic
             _formula = null;
             _formulaField = null;
             _runtime.Clear();
+            _writes.Clear();
+            _parties.Clear();
+            _applyBuff = null;
+            _aimTo = null;
+            _aimFrom = null;
             if (_fields != null)
             {
                 _fields.RemoveChildren(0, -1, true);
@@ -910,6 +960,7 @@ namespace UILogic
                 return;
             }
 
+            AddAim();
             var id = new BuffEffectId(_effect.EffectId);
             var builtin = id == LibraryBuff.AddModifierEffect
                 || id == LibraryBuff.RequestCurrentValueEffect
@@ -940,6 +991,18 @@ namespace UILogic
             if (id == LibraryBuff.GrantTagEffect || id == LibraryBuff.RemoveTagEffect)
             {
                 AddTag();
+                return;
+            }
+
+            if (id == LibraryBuff.WriteEventFieldEffect)
+            {
+                AddWriteFields();
+                return;
+            }
+
+            if (id == LibraryBuff.ApplyBuffEffect)
+            {
+                AddApplyFields();
                 return;
             }
 
@@ -1084,6 +1147,143 @@ namespace UILogic
             ((GButton)row.GetChild("btnPick")).onClick.Set(PickTag);
         }
 
+        bool InEvent()
+        {
+            return _writableFields != null && _writableFields() != null;
+        }
+
+        PartyRow AddParty(string title, int party, string formula, Action commit)
+        {
+            var row = new PartyRow
+            {
+                Combo = AddCombo(title),
+                Formula = AddFormula(null),
+                Commit = commit,
+            };
+            _parties.Add(row);
+            if (row.Formula != null)
+            {
+                row.Formula.Changed = () =>
+                {
+                    if (!_suppress && row.Commit != null)
+                    {
+                        row.Commit();
+                    }
+                };
+            }
+
+            if (row.Combo != null)
+            {
+                row.Combo.onChanged.Add(() =>
+                {
+                    ShowPartyFormula(row);
+                    if (!_suppress && row.Commit != null)
+                    {
+                        row.Commit();
+                    }
+                });
+            }
+
+            FillParty(row, party, formula);
+            return row;
+        }
+
+        void FillParty(PartyRow row, int party, string formula)
+        {
+            if (row == null)
+            {
+                return;
+            }
+
+            var other = IsOtherFormula(formula);
+            var labels = new List<string> { "此buff的目标", "此buff的来源" };
+            var values = new List<string> { "0", "1" };
+            if (InEvent() || other)
+            {
+                labels.Add("其他");
+                values.Add("2");
+            }
+
+            if (row.Combo != null)
+            {
+                row.Combo.items = labels.ToArray();
+                row.Combo.values = values.ToArray();
+                row.Combo.value = PartyChoice(party, formula);
+            }
+
+            if (row.Formula != null)
+            {
+                row.Formula.SetText(other ? formula : "");
+            }
+
+            ShowPartyFormula(row);
+        }
+
+        static string PartyChoice(int party, string formula)
+        {
+            if (IsOtherFormula(formula))
+            {
+                return "2";
+            }
+
+            if (formula == "来源" || formula == "source"
+                || (string.IsNullOrWhiteSpace(formula) && party == (int)BuffEffectParty.Source))
+            {
+                return "1";
+            }
+
+            return "0";
+        }
+
+        static bool IsOtherFormula(string formula)
+        {
+            if (string.IsNullOrWhiteSpace(formula))
+            {
+                return false;
+            }
+
+            var text = formula.Trim();
+            return text != "目标" && text != "来源" && text != "target" && text != "source";
+        }
+
+        static void ReadParty(PartyRow row, out int party, out string formula)
+        {
+            party = (int)BuffEffectParty.Target;
+            formula = "";
+            if (row == null || row.Combo == null)
+            {
+                return;
+            }
+
+            if (row.Combo.value == "1")
+            {
+                party = (int)BuffEffectParty.Source;
+                return;
+            }
+
+            if (row.Combo.value == "2")
+            {
+                formula = row.Formula == null ? "" : row.Formula.Text ?? "";
+            }
+        }
+
+        void ShowPartyFormula(PartyRow row)
+        {
+            var view = row == null || row.Formula == null ? null : row.Formula.View;
+            if (view == null)
+            {
+                return;
+            }
+
+            var show = row.Combo != null && row.Combo.value == "2";
+            view.visible = show;
+            view.SetSize(view.width, show ? 244f : 0f);
+            if (_fields != null)
+            {
+                _fields.EnsureBoundsCorrect();
+            }
+        }
+
         FormulaField AddFormula(string title)
         {
             var row = AddField("ItemFieldFormula", 244f);
@@ -1110,6 +1310,276 @@ namespace UILogic
             return field;
         }
 
+        void AddApplyFields()
+        {
+            var saved = new ApplyBuffEffectConfig
+            {
+                TargetParty = (int)BuffEffectParty.Target,
+                SourceParty = (int)BuffEffectParty.Source,
+            };
+            if (_effect != null && _effect.Parameters != null && _effect.Parameters.Length > 0)
+            {
+                try
+                {
+                    saved = ApplyBuffEffectConfig.Parser.ParseFrom(_effect.Parameters);
+                }
+                catch (Exception)
+                {
+                    saved = new ApplyBuffEffectConfig
+                    {
+                        TargetParty = (int)BuffEffectParty.Target,
+                        SourceParty = (int)BuffEffectParty.Source,
+                    };
+                }
+            }
+
+            _applyBuff = AddCombo("Buff");
+            FillBuffs(_applyBuff, saved.BuffId);
+            if (_applyBuff != null)
+            {
+                _applyBuff.onChanged.Add(CommitApply);
+            }
+
+            _formula = null;
+            _formulaField = null;
+        }
+
+        void AddAim()
+        {
+            var targetParty = _effect.TargetParty;
+            var target = _effect.Target;
+            var sourceParty = _effect.SourceParty;
+            var source = _effect.Source;
+            if (AimUnset(targetParty, target, sourceParty, source)
+                && TryReadApplyPayload(out var payload))
+            {
+                targetParty = payload.TargetParty == (int)BuffEffectParty.Source ? 2 : 0;
+                target = payload.Target;
+                sourceParty = payload.SourceParty == (int)BuffEffectParty.Target ? 1 : 0;
+                source = payload.Source;
+            }
+
+            _aimTo = AddParty("施加给", DropdownParty(targetParty, target, false), target, CommitAim);
+            _aimFrom = AddParty("施加来源", DropdownParty(sourceParty, source, true), source, CommitAim);
+        }
+
+        void CommitAim()
+        {
+            if (_suppress || _effect == null || _aimTo == null)
+            {
+                return;
+            }
+
+            ReadParty(_aimTo, out var targetParty, out var target);
+            ReadParty(_aimFrom, out var sourceParty, out var source);
+            _effect.TargetParty = StoredParty(targetParty, target, false);
+            _effect.Target = target ?? "";
+            _effect.SourceParty = StoredParty(sourceParty, source, true);
+            _effect.Source = source ?? "";
+            if (new BuffEffectId(_effect.EffectId) == LibraryBuff.ApplyBuffEffect)
+            {
+                WriteApplyPayload();
+            }
+
+            _committed();
+        }
+
+        void CommitApply()
+        {
+            if (_suppress || _effect == null)
+            {
+                return;
+            }
+
+            CommitAim();
+        }
+
+        void WriteApplyPayload()
+        {
+            var message = new ApplyBuffEffectConfig
+            {
+                TargetParty = (int)BuffEffectParty.Target,
+                SourceParty = (int)BuffEffectParty.Source,
+            };
+            if (_applyBuff != null && ulong.TryParse(_applyBuff.value, out var buffId))
+            {
+                message.BuffId = buffId;
+            }
+            else if (TryReadApplyPayload(out var saved))
+            {
+                message.BuffId = saved.BuffId;
+            }
+
+            _effect.Version = LibraryBuff.BuiltinPayloadVersion;
+            _effect.Parameters = message.ToByteString();
+        }
+
+        bool TryReadApplyPayload(out ApplyBuffEffectConfig payload)
+        {
+            payload = null;
+            if (_effect == null
+                || new BuffEffectId(_effect.EffectId) != LibraryBuff.ApplyBuffEffect
+                || _effect.Parameters == null
+                || _effect.Parameters.Length == 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                payload = ApplyBuffEffectConfig.Parser.ParseFrom(_effect.Parameters);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        static bool AimUnset(int targetParty, string target, int sourceParty, string source)
+        {
+            return targetParty == 0
+                && sourceParty == 0
+                && string.IsNullOrWhiteSpace(target)
+                && string.IsNullOrWhiteSpace(source);
+        }
+
+        static int DropdownParty(int stored, string formula, bool sourceSide)
+        {
+            if (!string.IsNullOrWhiteSpace(formula) && IsOtherFormula(formula))
+            {
+                return (int)BuffEffectParty.Target;
+            }
+
+            if (sourceSide)
+            {
+                return stored == 1 ? (int)BuffEffectParty.Target : (int)BuffEffectParty.Source;
+            }
+
+            return stored == 2 ? (int)BuffEffectParty.Source : (int)BuffEffectParty.Target;
+        }
+
+        static int StoredParty(int party, string formula, bool sourceSide)
+        {
+            if (!string.IsNullOrWhiteSpace(formula))
+            {
+                return 0;
+            }
+
+            if (sourceSide)
+            {
+                return party == (int)BuffEffectParty.Target ? 1 : 0;
+            }
+
+            return party == (int)BuffEffectParty.Source ? 2 : 0;
+        }
+
+        void AddWriteFields()
+        {
+            var names = _writableFields == null ? null : _writableFields();
+            if (names == null)
+            {
+                AddNote();
+                if (_custom != null)
+                {
+                    _custom.text = "写入事件只在事件触发里可用。";
+                }
+
+                return;
+            }
+
+            if (names.Length == 0)
+            {
+                AddNote();
+                if (_custom != null)
+                {
+                    _custom.text = "这个事件没有可写字段。";
+                }
+
+                return;
+            }
+
+            var saved = ReadWrites();
+            for (var index = 0; index < names.Length; index++)
+            {
+                var name = names[index];
+                var field = AddFormula(name);
+                if (field == null)
+                {
+                    continue;
+                }
+
+                field.SetText(FormulaFor(saved, name));
+                _writes.Add(new WriteBox { Name = name, Field = field });
+            }
+
+            _formula = null;
+            _formulaField = null;
+        }
+
+        void CommitWrites()
+        {
+            if (_effect == null)
+            {
+                return;
+            }
+
+            var message = new WriteEventFieldBuffEffectConfig();
+            for (var index = 0; index < _writes.Count; index++)
+            {
+                var box = _writes[index];
+                var text = box.Field == null ? "" : box.Field.Text ?? "";
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    continue;
+                }
+
+                message.Entries.Add(new WriteEventFieldEntry
+                {
+                    Field = box.Name ?? "",
+                    Formula = text,
+                });
+            }
+
+            Write(message);
+            _committed();
+        }
+
+        WriteEventFieldBuffEffectConfig ReadWrites()
+        {
+            if (_effect == null || _effect.Parameters == null || _effect.Parameters.Length == 0)
+            {
+                return new WriteEventFieldBuffEffectConfig();
+            }
+
+            try
+            {
+                return WriteEventFieldBuffEffectConfig.Parser.ParseFrom(_effect.Parameters);
+            }
+            catch (Exception)
+            {
+                return new WriteEventFieldBuffEffectConfig();
+            }
+        }
+
+        static string FormulaFor(WriteEventFieldBuffEffectConfig message, string name)
+        {
+            if (message == null)
+            {
+                return "";
+            }
+
+            for (var index = 0; index < message.Entries.Count; index++)
+            {
+                if (message.Entries[index].Field == name)
+                {
+                    return message.Entries[index].Formula ?? "";
+                }
+            }
+
+            return "";
+        }
+
         void AddNote()
         {
             var row = AddField("ItemFieldNote", 64f);
@@ -1132,7 +1602,8 @@ namespace UILogic
             if (id == LibraryBuff.AddModifierEffect
                 || id == LibraryBuff.RequestCurrentValueEffect
                 || id == LibraryBuff.GrantTagEffect
-                || id == LibraryBuff.RemoveTagEffect)
+                || id == LibraryBuff.RemoveTagEffect
+                || id == LibraryBuff.ApplyBuffEffect)
             {
                 return false;
             }
@@ -1157,6 +1628,28 @@ namespace UILogic
                 var control = new RuntimeControl { Slot = slot };
                 switch (slot.Type)
                 {
+                    case EditorToolType.Party:
+                    {
+                        var partyRow = AddParty(
+                            slot.Title,
+                            BuffEffectLibrary.ReadInt(message, slot.ValueField),
+                            BuffEffectLibrary.ReadString(message, slot.TextField),
+                            CommitRuntime);
+                        partyRow.PartyField = slot.ValueField;
+                        partyRow.TextField = slot.TextField;
+                        control.Combo = partyRow.Combo;
+                        control.Formula = partyRow.Formula == null ? null : partyRow.Formula.Input;
+                        break;
+                    }
+                    case EditorToolType.Buff:
+                        control.Combo = AddCombo(slot.Title);
+                        FillBuffs(control.Combo, BuffEffectLibrary.ReadULong(message, slot.ValueField));
+                        if (control.Combo != null)
+                        {
+                            control.Combo.onChanged.Add(CommitRuntime);
+                        }
+
+                        break;
                     case EditorToolType.Attribute:
                         control.Combo = AddCombo(slot.Title);
                         FillRuntimeAttribute(control.Combo, BuffEffectLibrary.ReadULong(message, slot.ValueField));
@@ -1216,6 +1709,65 @@ namespace UILogic
                 }
 
                 _runtime.Add(control);
+            }
+        }
+
+        static void FillBuffs(GComboBox box, ulong selected)
+        {
+            if (box == null)
+            {
+                return;
+            }
+
+            var labels = new List<string> { "未选择" };
+            var values = new List<string> { "0" };
+            var seen = new HashSet<ulong>();
+            AddBuffs(ProjectSession.OwnModule, null, seen, labels, values);
+            for (var i = 0; i < ProjectSession.Sources.Count; i++)
+            {
+                var source = ProjectSession.Sources[i];
+                AddBuffs(source.Module, ProjectSession.KindLabel(source), seen, labels, values);
+            }
+
+            if (selected != 0 && !seen.Contains(selected))
+            {
+                labels.Add(ProjectSession.BuffName(selected));
+                values.Add(selected.ToString());
+            }
+
+            box.items = labels.ToArray();
+            box.values = values.ToArray();
+            box.value = selected.ToString();
+        }
+
+        static void AddBuffs(
+            SpellModuleData module,
+            string source,
+            HashSet<ulong> seen,
+            List<string> labels,
+            List<string> values)
+        {
+            if (module == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < module.Buffs.Count; i++)
+            {
+                var buff = module.Buffs[i];
+                if (buff == null || buff.Id == 0 || !seen.Add(buff.Id))
+                {
+                    continue;
+                }
+
+                var title = ProjectSession.BuffName(buff.Id) + "  " + new BuffId(buff.Id);
+                if (!string.IsNullOrEmpty(source))
+                {
+                    title += " · " + source;
+                }
+
+                labels.Add(title);
+                values.Add(buff.Id.ToString());
             }
         }
 
@@ -1288,19 +1840,19 @@ namespace UILogic
             var name = Enum.GetName(enumType, value) ?? "";
             if (enumType == typeof(BuffEffectParty))
             {
-                return name == "Source" ? "这次的来源" : "这次的目标";
+                return name == "Source" ? "当前buff的来源" : "当前buff的目标";
             }
 
             if (enumType == typeof(BuffSourceFilter))
             {
                 if (name == "EffectSource")
                 {
-                    return "来源是这次来源";
+                    return "来源是当前buff的来源";
                 }
 
                 if (name == "EffectTarget")
                 {
-                    return "来源是这次目标";
+                    return "来源是当前buff的目标";
                 }
 
                 return "不看来源";
@@ -1313,7 +1865,7 @@ namespace UILogic
                     return "不指定";
                 }
 
-                return name == "Source" ? "这次的来源" : "这次的目标";
+                return name == "Source" ? "当前buff的来源" : "当前buff的目标";
             }
 
             return string.IsNullOrEmpty(name) ? Convert.ToInt32(value).ToString() : name;
@@ -1399,6 +1951,29 @@ namespace UILogic
 
                 switch (slot.Type)
                 {
+                    case EditorToolType.Party:
+                        for (var p = 0; p < _parties.Count; p++)
+                        {
+                            var partyRow = _parties[p];
+                            if (partyRow.Combo != control.Combo)
+                            {
+                                continue;
+                            }
+
+                            ReadParty(partyRow, out var party, out var partyText);
+                            BuffEffectLibrary.WriteInt(message, partyRow.PartyField, party);
+                            BuffEffectLibrary.WriteString(message, partyRow.TextField, partyText);
+                            break;
+                        }
+
+                        break;
+                    case EditorToolType.Buff:
+                        if (control.Combo != null && ulong.TryParse(control.Combo.value, out var buff))
+                        {
+                            BuffEffectLibrary.WriteULong(message, slot.ValueField, buff);
+                        }
+
+                        break;
                     case EditorToolType.Attribute:
                         if (control.Combo != null && ulong.TryParse(control.Combo.value, out var attribute))
                         {
@@ -1440,7 +2015,7 @@ namespace UILogic
                             break;
                         }
 
-                        var text = control.Formula.text ?? "";
+                        var text = FormulaField.Canonical(control.Formula.text ?? "");
                         BuffEffectLibrary.WriteString(message, slot.ValueField, text);
                         if (!string.IsNullOrEmpty(slot.NumberField) && long.TryParse(text.Trim(), out var bits))
                         {
