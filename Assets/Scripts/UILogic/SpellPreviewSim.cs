@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
-using RebornFrame.Spell;
+using FixedMathSharp;
 using GameContentEditor;
+using RebornFrame.Spell;
 using Unity.Entities;
 using UnityEngine;
 
@@ -17,6 +18,8 @@ namespace UILogic
             public ulong StableId;
             public ulong PresetId;
             public Vector3 Position;
+            public Vector3 Facing;
+            public float Radius;
             public readonly List<ulong> Tags = new List<ulong>();
             public readonly List<ulong> CastTags = new List<ulong>();
             public readonly List<EditorUnitValue> Values = new List<EditorUnitValue>();
@@ -41,6 +44,7 @@ namespace UILogic
         {
             public ulong StableId;
             public Vector3 Position;
+            public Vector3 Facing;
             public readonly List<ulong> Tags = new List<ulong>();
             public readonly List<EditorUnitValue> Attributes = new List<EditorUnitValue>();
             public readonly List<SpellBuffSample> Buffs = new List<SpellBuffSample>();
@@ -101,22 +105,19 @@ namespace UILogic
                     if (seed.StableId == 0)
                         continue;
                     var entity = manager.CreateEntity();
-                    manager.AddComponentData(entity, new PreviewPose
+                    var unit = new UnitCreateData
                     {
-                        X = seed.Position.x,
-                        Y = seed.Position.y,
-                        Z = seed.Position.z,
-                    });
-                    startup.InitializeUnit(entity, seed.StableId);
-                    AttributeAccess.ApplyInitials(manager, entity, Initials(seed));
-                    for (var t = 0; t < seed.Tags.Count; t++)
-                    {
-                        var tag = seed.Tags[t];
-                        if (castMark > 0 && seed.CastTags.Contains(tag))
-                            BuffAccess.TryAddCastTag(manager, entity, new TagId(tag), castMark);
-                        else
-                            BuffAccess.TryAddIntrinsicTag(manager, entity, new TagId(tag));
-                    }
+                        Entity = entity,
+                        StableId = seed.StableId,
+                        Position = ToFixed(seed.Position),
+                        Facing = ToFixed(seed.Facing),
+                        Radius = (Fixed64)seed.Radius,
+                    };
+                    AppendAttributes(manager, ref unit, Initials(seed));
+                    AppendTags(manager, ref unit, seed, castMark);
+
+                    if (!startup.TryRequestCreate(unit))
+                        continue;
 
                     entities.Add(entity);
                     if (owner == 0)
@@ -148,13 +149,27 @@ namespace UILogic
                     for (var i = 0; i < entities.Count; i++)
                     {
                         var entity = entities[i];
-                        if (!manager.Exists(entity))
+                        if (!manager.Exists(entity) || !manager.HasComponent<SpellStableId>(entity))
                             continue;
-                        var pose = manager.GetComponentData<PreviewPose>(entity);
+                        var stableId = manager.GetComponentData<SpellStableId>(entity).Value;
+                        var position = Vector3.zero;
+                        var facing = Vector3.zero;
+                        if (SpellSpaceAccess.TryGetPose(
+                                manager,
+                                stableId,
+                                out var fixedPosition,
+                                out var fixedFacing,
+                                out _))
+                        {
+                            position = ToFloat(fixedPosition);
+                            facing = ToFloat(fixedFacing);
+                        }
+
                         var unit = new Unit
                         {
-                            StableId = manager.GetComponentData<SpellStableId>(entity).Value,
-                            Position = new Vector3(pose.X, pose.Y, pose.Z),
+                            StableId = stableId,
+                            Position = position,
+                            Facing = facing,
                         };
                         SpellUnitSnapshot.CopyTags(manager, entity, tags);
                         SpellUnitSnapshot.CopyAttributes(manager, entity, attributes);
@@ -390,11 +405,57 @@ namespace UILogic
             return false;
         }
 
-        struct PreviewPose : IComponentData
+        static void AppendAttributes(
+            EntityManager manager,
+            ref UnitCreateData unit,
+            List<UnitAttributeInitial> initials)
         {
-            public float X;
-            public float Y;
-            public float Z;
+            if (initials.Count == 0 || !UnitAccess.TryGetCreateAttributes(manager, out var attributes))
+                return;
+            unit.AttributeIndex = attributes.Length;
+            for (var i = 0; i < initials.Count; i++)
+            {
+                var initial = initials[i];
+                attributes.Add(new UnitCreateAttribute
+                {
+                    Id = initial.Id,
+                    Raw = initial.Raw,
+                    HasMax = initial.HasMax,
+                    Max = initial.Max,
+                });
+            }
+
+            unit.AttributeCount = initials.Count;
+        }
+
+        static void AppendTags(EntityManager manager, ref UnitCreateData unit, Seed seed, long castMark)
+        {
+            if (seed.Tags.Count == 0 || !UnitAccess.TryGetCreateTags(manager, out var tags))
+                return;
+            unit.TagIndex = tags.Length;
+            for (var i = 0; i < seed.Tags.Count; i++)
+            {
+                var tag = seed.Tags[i];
+                var cast = castMark > 0 && seed.CastTags.Contains(tag);
+                tags.Add(new UnitCreateTag
+                {
+                    Id = new TagId(tag),
+                    SourceKind = cast ? GameplayTagSourceKind.SpellCast : GameplayTagSourceKind.Intrinsic,
+                    SourceId = cast ? castMark : 0,
+                });
+            }
+
+            unit.TagCount = seed.Tags.Count;
+        }
+
+        static Vector3d ToFixed(Vector3 value)
+        {
+            return new Vector3d((Fixed64)value.x, (Fixed64)value.y, (Fixed64)value.z);
+        }
+
+        static Vector3 ToFloat(Vector3d value)
+        {
+            return new Vector3((float)value.X, (float)value.Y, (float)value.Z);
         }
     }
 }

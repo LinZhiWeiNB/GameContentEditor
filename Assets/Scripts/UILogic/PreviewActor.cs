@@ -37,6 +37,19 @@ namespace UILogic
             HomePosition = transform.position;
         }
 
+        public float BodyRadius()
+        {
+            var box = GetComponent<BoxCollider>();
+            if (box == null)
+                return 1f;
+            var half = box.size * 0.5f;
+            var reach = Mathf.Max(
+                Mathf.Abs(box.center.x) + Mathf.Abs(half.x),
+                Mathf.Abs(box.center.y) + Mathf.Abs(half.y),
+                Mathf.Abs(box.center.z) + Mathf.Abs(half.z));
+            return reach > 0f ? reach : 1f;
+        }
+
         public bool Tracks(ulong id)
         {
             if (UnitCatalogs.IsResource(id))

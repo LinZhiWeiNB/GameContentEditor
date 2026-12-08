@@ -1177,10 +1177,12 @@ namespace UILogic
                 row.Combo.onChanged.Add(() =>
                 {
                     ShowPartyFormula(row);
-                    if (!_suppress && row.Commit != null)
+                    if (_suppress || row.Commit == null || PendingOther(row))
                     {
-                        row.Commit();
+                        return;
                     }
+
+                    row.Commit();
                 });
             }
 
@@ -1217,6 +1219,22 @@ namespace UILogic
             }
 
             ShowPartyFormula(row);
+        }
+
+        static bool OtherChoice(GComboBox combo)
+        {
+            return combo != null && (combo.value == "2" || combo.text == "其他");
+        }
+
+        static bool PendingOther(PartyRow row)
+        {
+            if (!OtherChoice(row == null ? null : row.Combo))
+            {
+                return false;
+            }
+
+            var text = row.Formula == null ? "" : row.Formula.Text;
+            return string.IsNullOrWhiteSpace(text) || !IsOtherFormula(text);
         }
 
         static string PartyChoice(int party, string formula)
@@ -1261,7 +1279,7 @@ namespace UILogic
                 return;
             }
 
-            if (row.Combo.value == "2")
+            if (OtherChoice(row.Combo))
             {
                 formula = row.Formula == null ? "" : row.Formula.Text ?? "";
             }
@@ -1275,7 +1293,7 @@ namespace UILogic
                 return;
             }
 
-            var show = row.Combo != null && row.Combo.value == "2";
+            var show = OtherChoice(row.Combo);
             view.visible = show;
             view.SetSize(view.width, show ? 244f : 0f);
             if (_fields != null)

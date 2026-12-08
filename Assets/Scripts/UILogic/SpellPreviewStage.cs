@@ -350,6 +350,8 @@ namespace UILogic
             {
                 StableId = actor.StableId,
                 Position = actor.HomePosition,
+                Facing = actor.transform.forward,
+                Radius = actor.BodyRadius(),
             };
             seed.PresetId = actor.Unit == null ? actor.PresetId : 0UL;
             seed.HiddenAttributes.AddRange(actor.HiddenAttributes);
@@ -427,6 +429,8 @@ namespace UILogic
                 actor.ShowFrameMarks(true);
                 actor.SetPick(PickOf(frame, unit.StableId));
                 actor.transform.position = unit.Position;
+                if (unit.Facing.sqrMagnitude > 0.0001f)
+                    actor.transform.rotation = Quaternion.LookRotation(unit.Facing, Vector3.up);
                 actor.Tags.Clear();
                 actor.Tags.AddRange(unit.Tags);
                 actor.Buffs.Clear();

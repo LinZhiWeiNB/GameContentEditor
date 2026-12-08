@@ -530,7 +530,9 @@ namespace UILogic
             {
                 var row = obj.asCom;
                 var id = tags[index];
-                const float rowH = 28f;
+                const float lineH = 28f;
+                var rowH = _editing ? 60f : lineH;
+                var lineY = 32f;
                 row.SetSize(list.width, rowH);
                 var mode = row.GetController("cMode");
                 if (mode != null)
@@ -538,35 +540,30 @@ namespace UILogic
                 var remove = row.GetChild("btnRemove") as GButton;
                 var edit = row.GetChild("btnEdit") as GButton;
                 var check = row.GetChild("castLink") as GButton;
-                var cursor = list.width;
                 if (remove != null)
                 {
                     remove.visible = _editing;
-                    remove.SetSize(56f, rowH);
-                    if (_editing)
-                        cursor -= remove.width;
-                    remove.SetXY(cursor, 0f);
+                    remove.SetSize(56f, lineH);
+                    remove.SetXY(list.width - remove.width, _editing ? lineY : 0f);
                     remove.onClick.Set(() => RemoveUnitTag(actor, id));
                 }
 
                 if (edit != null)
                 {
                     edit.visible = _editing;
-                    edit.SetSize(52f, rowH);
-                    if (_editing)
-                        cursor -= edit.width + 4f;
-                    edit.SetXY(cursor, 0f);
+                    edit.SetSize(52f, lineH);
+                    var editX = list.width - 56f - 4f - edit.width;
+                    edit.SetXY(editX, _editing ? lineY : 0f);
                     edit.onClick.Set(() => EditTag(id));
                 }
 
                 if (check != null)
                 {
                     check.visible = _editing;
-                    check.title = "施法";
-                    check.SetSize(72f, rowH);
-                    if (_editing)
-                        cursor -= check.width + 4f;
-                    check.SetXY(cursor, 0f);
+                    check.title = "与本次施法相关";
+                    var checkW = list.width - 56f - 4f - 52f - 4f;
+                    check.SetSize(Mathf.Max(24f, checkW), lineH);
+                    check.SetXY(0f, _editing ? lineY : 0f);
                     check.onChanged.Set(() => SetUnitCast(actor, id, check.selected));
                     check.selected = actor.CastTags.Contains(id);
                 }
@@ -575,10 +572,15 @@ namespace UILogic
                 if (title != null)
                 {
                     title.singleLine = true;
-                    title.autoSize = AutoSizeType.Shrink;
+                    title.autoSize = AutoSizeType.None;
                     title.SetXY(0f, 0f);
-                    title.SetSize(Mathf.Max(24f, cursor - (_editing ? 4f : 0f)), rowH);
+                    title.SetSize(list.width, lineH);
                     title.text = TagPath(id);
+                    if (title.textWidth > title.width)
+                    {
+                        title.autoSize = AutoSizeType.Shrink;
+                        title.SetSize(list.width, lineH);
+                    }
                 }
             };
             list.numItems = tags.Count;
@@ -929,7 +931,7 @@ namespace UILogic
             var spine = UnitBlock("spineBlock");
             var unit = _unitActor == null ? null : _unitActor.Unit;
             var showSpine = _editing && unit != null && !string.IsNullOrEmpty(unit.SpineKey);
-            FitBlock(tags, "cardTags", "tags", "empty", 28f);
+            FitBlock(tags, "cardTags", "tags", "empty", _editing ? 60f : 28f);
             FitBlock(buffs, "cardBuffs", "buffs", "buffEmpty", 28f);
             FitBlock(values, "cardValues", "values", "valueEmpty", 64f);
             FitSpine(spine);
@@ -3647,16 +3649,32 @@ namespace UILogic
             if (list == null || !SkillSelected()) return;
             list.defaultItem = UI_ItemSpellTag.URL;
             var buffs = Current().Buffs;
+            var order = new List<ulong>();
+            var counts = new List<int>();
+            for (var i = 0; i < buffs.Count; i++)
+            {
+                var id = buffs[i];
+                var at = order.IndexOf(id);
+                if (at >= 0)
+                {
+                    counts[at]++;
+                    continue;
+                }
+
+                order.Add(id);
+                counts.Add(1);
+            }
+
             list.itemRenderer = (index, obj) =>
             {
                 var row = (UI_ItemSpellTag)obj;
-                var id = buffs[index];
-                var captured = index;
+                var id = order[index];
+                var count = counts[index];
                 const float rowH = 28f;
                 row.SetSize(list.width, rowH);
                 row.m_btnRemove.SetSize(56f, rowH);
                 row.m_btnRemove.SetXY(list.width - row.m_btnRemove.width, 0f);
-                row.m_btnRemove.onClick.Set(() => RemoveBuff(captured));
+                row.m_btnRemove.onClick.Set(() => RemoveBuff(Current().Buffs.IndexOf(id)));
                 row.m_btnEdit.SetSize(52f, rowH);
                 row.m_btnEdit.SetXY(list.width - 56f - 4f - row.m_btnEdit.width, 0f);
                 row.m_btnEdit.onClick.Set(() => EditBuff(id));
@@ -3664,9 +3682,9 @@ namespace UILogic
                 row.m_title.autoSize = AutoSizeType.Shrink;
                 row.m_title.SetXY(0f, 0f);
                 row.m_title.SetSize(Mathf.Max(24f, list.width - 116f), rowH);
-                row.m_title.text = BuffLabel(id);
+                row.m_title.text = BuffLabel(id, count);
             };
-            list.numItems = buffs.Count;
+            list.numItems = order.Count;
         }
 
         void OpenBuffPick()
@@ -3710,9 +3728,7 @@ namespace UILogic
         void UseBuff(string key)
         {
             if (!SkillSelected() || !ulong.TryParse(key, out var id) || id == 0) return;
-            var buffs = Current().Buffs;
-            if (buffs.Contains(id)) return;
-            buffs.Add(id);
+            Current().Buffs.Add(id);
             ApplyInspector();
             RecordLogic();
         }
@@ -3737,8 +3753,12 @@ namespace UILogic
                 ShowTypeEnum.HideCurrent);
         }
 
-        static string BuffLabel(ulong id)
+        static string BuffLabel(ulong id, int count)
         {
+            var name = ProjectSession.BuffName(id);
+            if (count > 1)
+                name += " x" + count.ToString();
+
             var buff = ProjectSession.FindBuff(ProjectSession.OwnModule, id);
             if (buff == null)
             {
@@ -3749,8 +3769,8 @@ namespace UILogic
                 }
             }
 
-            if (buff == null) return ProjectSession.BuffName(id);
-            return ProjectSession.BuffName(buff.Id) + "  " + new BuffId(buff.Id)
+            if (buff == null) return name;
+            return name + "  " + new BuffId(buff.Id)
                 + " · " + BuffRules.Policy(buff.DurationPolicy);
         }
 
