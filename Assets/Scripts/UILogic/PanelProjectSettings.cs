@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using FairyGUI;
 using PackageLaunch;
@@ -39,6 +40,8 @@ namespace UILogic
             BindCheck(view.m_checkVfx, GameDataRenderPlugins.Vfx);
             BindCheck(view.m_checkSpine, GameDataRenderPlugins.Spine);
             BindCheck(view.m_checkAnimation, GameDataRenderPlugins.Animation);
+            view.m_checkSpine.onChanged.Add(RefreshSpine);
+            BindSpine();
             view.m_btnBack.onClick.Set(RequestClose);
             view.m_btnSave.onClick.Add(Save);
             view.m_btnMigrate.onClick.Add(PickFolder);
@@ -76,6 +79,136 @@ namespace UILogic
                 _gameKind = box.value == "1"
                     ? (uint)GameDataGameKind.SquareGrid
                     : (uint)GameDataGameKind.Free;
+            });
+        }
+
+        void RefreshSpine()
+        {
+            var controller = view.GetController("cSpine");
+            if (controller != null)
+                controller.selectedIndex = (_plugins & GameDataRenderPlugins.Spine) != 0 ? 1 : 0;
+            var root = view.GetChild("spinePreview") as GComponent;
+            var auto = root == null ? null : root.GetController("cAuto");
+            if (auto != null)
+                auto.selectedIndex = ProjectSession.CurrentSpineLook().AutoGroup ? 1 : 0;
+        }
+
+        void BindSpine()
+        {
+            RefreshSpine();
+            var root = view.GetChild("spinePreview") as GComponent;
+            if (root == null)
+                return;
+            var settings = ProjectSession.CurrentSpineLook();
+            var editable = !_mod;
+            BindLook(root, "checkFace", settings.FaceCamera, editable, value => settings.FaceCamera = value);
+            BindLook(root, "checkIgnoreX", settings.IgnoreX, editable, value => settings.IgnoreX = value);
+            BindLook(root, "checkIgnoreY", settings.IgnoreY, editable, value => settings.IgnoreY = value);
+            BindLook(root, "checkIgnoreZ", settings.IgnoreZ, editable, value => settings.IgnoreZ = value);
+            BindLook(root, "checkAuto", settings.AutoGroup, editable, value =>
+            {
+                settings.AutoGroup = value;
+                RefreshSpine();
+            });
+            var help = root.GetChild("btnGroupHelp") as GButton;
+            if (help != null)
+            {
+                help.onClick.Set(() => PanelBlank.Show(
+                    "自动判断群组",
+                    "如果 Spine 动画统一使用正反面或 n 方向设计，可以根据单位朝向和摄像机视角算出当前该用哪个群组。正前方是摄像机看见单位正面的方向，其余群组从正前方按顺时针填写。起始偏移把第一格的中心从正前方顺时针转开：两方向填 0 是前后，填 90 是左右。只做了一半方向时，另一半勾选镜像反转，播放时会把骨架水平翻过来。"));
+            }
+
+            var count = root.GetChild("inputCount") as GTextInput;
+            if (count != null)
+            {
+                count.text = settings.Groups.Count.ToString();
+                count.touchable = editable;
+                if (editable)
+                    count.onChanged.Set(() => ResizeDirections(root, settings, count));
+            }
+
+            var offset = root.GetChild("inputOffset") as GTextInput;
+            if (offset != null)
+            {
+                offset.text = settings.GroupOffsetDegrees.ToString("0.##");
+                offset.touchable = editable;
+                if (editable)
+                {
+                    offset.onChanged.Set(() =>
+                    {
+                        var text = (offset.text ?? "").Trim();
+                        if (text.Length == 0 || text == "-" || text == "." || text == "-.")
+                            return;
+                        if (float.TryParse(text, out var degrees))
+                            settings.GroupOffsetDegrees = degrees;
+                    });
+                }
+            }
+
+            var list = root.GetChild("directions") as GList;
+            if (list == null)
+                return;
+            list.itemRenderer = (index, obj) => RenderDirection(settings, index, obj, editable);
+            list.numItems = settings.Groups.Count;
+        }
+
+        static void BindLook(GComponent root, string name, bool selected, bool editable, Action<bool> assign)
+        {
+            var check = root.GetChild(name) as GButton;
+            if (check == null)
+                return;
+            check.selected = selected;
+            check.touchable = editable;
+            if (editable)
+                check.onChanged.Set(() => assign(check.selected));
+        }
+
+        static void ResizeDirections(GComponent root, SpineLookSettings settings, GTextInput count)
+        {
+            var text = (count.text ?? "").Trim();
+            var value = 0;
+            if (text.Length > 0 && !int.TryParse(text, out value))
+                return;
+            settings.Resize(value);
+            var list = root.GetChild("directions") as GList;
+            if (list != null)
+                list.numItems = settings.Groups.Count;
+        }
+
+        static void RenderDirection(SpineLookSettings settings, int index, GObject item, bool editable)
+        {
+            var row = item.asCom;
+            if (row == null)
+                return;
+            if (row.GetChild("title") is GTextField title)
+                title.text = index == 0
+                    ? (Mathf.Abs(settings.GroupOffsetDegrees) < 0.5f ? "正前方" : "起始")
+                    : "顺时针 " + index;
+            if (row.GetChild("input") is GTextInput input)
+            {
+                input.touchable = editable;
+                input.text = index < settings.Groups.Count ? settings.Groups[index] ?? "" : "";
+                if (editable)
+                {
+                    input.onChanged.Set(() =>
+                    {
+                        if (index < settings.Groups.Count)
+                            settings.Groups[index] = input.text ?? "";
+                    });
+                }
+            }
+
+            if (!(row.GetChild("checkMirror") is GButton mirror))
+                return;
+            mirror.selected = index < settings.Mirrors.Count && settings.Mirrors[index];
+            mirror.touchable = editable;
+            if (!editable)
+                return;
+            mirror.onChanged.Set(() =>
+            {
+                while (settings.Mirrors.Count <= index)
+                    settings.Mirrors.Add(false);
+                settings.Mirrors[index] = mirror.selected;
             });
         }
 

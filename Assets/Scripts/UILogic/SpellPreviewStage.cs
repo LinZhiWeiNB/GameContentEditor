@@ -406,10 +406,39 @@ namespace UILogic
             return value.Copy();
         }
 
+        readonly Dictionary<ulong, Transform> _shots = new Dictionary<ulong, Transform>();
+
+        public static Transform PreviewRoot
+        {
+            get
+            {
+                if (_stage == null)
+                    _stage = FindAnyObjectByType<SpellPreviewStage>();
+                return _stage == null ? null : _stage.transform;
+            }
+        }
+
+        public static void ShowProjectiles(IReadOnlyList<SpellPreviewSim.Shot> shots)
+        {
+            if (_stage == null)
+                _stage = FindAnyObjectByType<SpellPreviewStage>();
+            if (_stage == null)
+                return;
+            var frame = new SpellPreviewSim.Frame();
+            if (shots != null)
+            {
+                for (var i = 0; i < shots.Count; i++)
+                    frame.Projectiles.Add(shots[i]);
+            }
+
+            _stage.ApplyShots(frame);
+        }
+
         public static void ApplyFrame(SpellPreviewSim.Frame frame, SpellPreviewSim.Frame previous)
         {
             if (_stage == null || frame == null)
                 return;
+            _stage.ApplyShots(frame);
             var actors = _stage.GetComponentsInChildren<PreviewActor>(true);
             for (var i = 0; i < frame.Units.Count; i++)
             {
@@ -464,6 +493,72 @@ namespace UILogic
                 actor.ShowFrameMarks(true);
                 actor.SetPick(PickOf(frame, actor.StableId));
             }
+        }
+
+        void ApplyShots(SpellPreviewSim.Frame frame)
+        {
+            var keep = new HashSet<ulong>();
+            var shots = frame.Projectiles;
+            for (var i = 0; i < shots.Count; i++)
+            {
+                var shot = shots[i];
+                keep.Add(shot.Id);
+                if (!_shots.TryGetValue(shot.Id, out var mark) || mark == null)
+                {
+                    var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    body.name = "Projectile";
+                    var collider = body.GetComponent<Collider>();
+                    if (collider != null)
+                        Destroy(collider);
+                    body.transform.SetParent(transform, false);
+                    body.transform.localScale = Vector3.one * 0.35f;
+                    mark = body.transform;
+                    _shots[shot.Id] = mark;
+                }
+
+                mark.gameObject.SetActive(true);
+                mark.position = shot.Position;
+                var renderer = mark.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    var color = shot.Phase == 2
+                        ? new Color(1f, 0.45f, 0.2f)
+                        : shot.Phase == 0
+                            ? new Color(0.45f, 0.82f, 1f)
+                            : shot.Phase == 3
+                                ? new Color(0.55f, 0.55f, 0.58f)
+                                : new Color(0.95f, 0.82f, 0.28f);
+                    var block = new MaterialPropertyBlock();
+                    block.SetColor("_BaseColor", color);
+                    block.SetColor("_Color", color);
+                    renderer.SetPropertyBlock(block);
+                }
+            }
+
+            var stale = new List<ulong>();
+            foreach (var pair in _shots)
+            {
+                if (pair.Value == null || !keep.Contains(pair.Key))
+                    stale.Add(pair.Key);
+            }
+
+            for (var i = 0; i < stale.Count; i++)
+            {
+                if (_shots.TryGetValue(stale[i], out var mark) && mark != null)
+                    Destroy(mark.gameObject);
+                _shots.Remove(stale[i]);
+            }
+        }
+
+        void ClearShots()
+        {
+            foreach (var pair in _shots)
+            {
+                if (pair.Value != null)
+                    Destroy(pair.Value.gameObject);
+            }
+
+            _shots.Clear();
         }
 
         static SpellPreviewSim.Unit PreviousUnit(SpellPreviewSim.Frame frame, ulong stableId)
@@ -547,6 +642,7 @@ namespace UILogic
         void Hide()
         {
             Unbind();
+            ClearShots();
             _gesture = GestureNone;
             Select(null, false);
             ReleaseCaster();

@@ -38,6 +38,9 @@
     <component id="n10_mnw01" name="btnBuff" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="524,192" size="120,36" group="n60_mnw01">
       <Button title="Buff"/>
     </component>
+    <component id="n67_mnw01" name="btnProjectile" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="652,192" size="120,36" group="n60_mnw01">
+      <Button title="弹道"/>
+    </component>
     <graph id="n14_mnw01" name="divResource" xy="48,256" size="1504,1" group="n60_mnw01" type="rect" lineSize="0" fillColor="#ff3a3e48">
       <relation target="" sidePair="width-width"/>
     </graph>

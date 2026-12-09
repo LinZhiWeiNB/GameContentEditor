@@ -24,5 +24,42 @@
       <Button title="添加"/>
     </component>
     <list id="n39_mns01" name="buffs" xy="8,554" size="288,96" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2tagr1" autoClearItems="true"/>
+    <graph id="n40_shot" name="cardShot" xy="0,670" size="304,460" group="n60_shot" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <text id="n41_shot" name="labelShot" xy="8,678" size="176,18" group="n60_shot" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="弹道"/>
+    <component id="n42_shot" name="btnPickShot" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="192,674" size="104,28" group="n60_shot">
+      <Button title="选择"/>
+    </component>
+    <text id="n43_shot" name="valueShot" xy="8,708" size="288,22" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="未选择弹道"/>
+    <text id="n44_shot" name="labelShotMotion" xy="8,736" size="160,18" group="n60_shot" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="运动"/>
+    <component id="n45_shot" name="btnShotMotion" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="176,730" size="120,28" group="n60_shot">
+      <Button title="直线"/>
+    </component>
+    <text id="n46_shot" name="labelShotSpeed" xy="8,768" size="288,18" group="n60_shot" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="速度（每逻辑帧距离）"/>
+    <graph id="n47_shot" name="bgShotSpeed" xy="8,788" size="288,32" group="n60_shot" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n48_shot" name="inputShotSpeed" xy="16,788" size="272,32" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="8" input="true" restrict="[0-9.]"/>
+    <text id="n49_shot" name="labelShotDistance" xy="8,828" size="288,18" group="n60_shot" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="直线距离"/>
+    <graph id="n50_shot" name="bgShotDistance" xy="8,848" size="288,32" group="n60_shot" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n51_shot" name="inputShotDistance" xy="16,848" size="272,32" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="12" input="true" restrict="[0-9.]"/>
+    <text id="n52_shot" name="labelShotRadius0" xy="8,888" size="140,18" group="n60_shot" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="起始半径"/>
+    <text id="n53_shot" name="labelShotRadius1" xy="156,888" size="140,18" group="n60_shot" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="结束半径"/>
+    <graph id="n54_shot" name="bgShotRadius0" xy="8,908" size="140,32" group="n60_shot" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n55_shot" name="bgShotRadius1" xy="156,908" size="140,32" group="n60_shot" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n56_shot" name="inputShotRadius0" xy="16,908" size="124,32" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0.5" input="true" restrict="[0-9.]"/>
+    <text id="n57_shot" name="inputShotRadius1" xy="164,908" size="124,32" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0.5" input="true" restrict="[0-9.]"/>
+    <component id="n58_shot" name="shotDestroy" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="8,948" size="288,28" group="n60_shot">
+      <Button title="命中后销毁"/>
+    </component>
+    <component id="n59_shot" name="shotDodge" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="8,980" size="288,28" group="n60_shot">
+      <Button title="可被躲避（仅追踪）"/>
+    </component>
+    <text id="n62_shot" name="labelShotOrigin" xy="8,1016" size="288,18" group="n60_shot" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="相对施法者"/>
+    <graph id="n63_shot" name="bgShotX" xy="8,1036" size="92,32" group="n60_shot" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n64_shot" name="bgShotY" xy="108,1036" size="92,32" group="n60_shot" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n65_shot" name="bgShotZ" xy="208,1036" size="88,32" group="n60_shot" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n66_shot" name="inputShotX" xy="12,1036" size="84,32" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="X" restrict="[-0-9.]"/>
+    <text id="n67_shot" name="inputShotY" xy="112,1036" size="84,32" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="Y" restrict="[-0-9.]"/>
+    <text id="n68_shot" name="inputShotZ" xy="212,1036" size="80,32" group="n60_shot" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="Z" restrict="[-0-9.]"/>
+    <text id="n61_shot" name="shotNote" xy="8,1076" size="288,40" group="n60_shot" fontSize="12" color="#8d887e" autoSize="none" text="位置相对施法者的朝向。这些数值写在技能弹道帧上。"/>
+    <group id="n60_shot" name="shot" xy="0,670" size="304,460" advanced="true" visible="false"/>
   </displayList>
 </component>

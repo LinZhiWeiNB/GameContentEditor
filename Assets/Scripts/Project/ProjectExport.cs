@@ -126,6 +126,13 @@ namespace GameContentEditor
                 GameDataKinds.SpellModuleKey,
                 GameDataKinds.SpellModule,
                 ProjectSession.OwnModule.ToByteArray()));
+            if (content.Role == GameDataRole.Game && ProjectSession.Archive != null && ProjectSession.Archive.SpineLook != null)
+            {
+                content.Entries.Add(new GameDataEntry(
+                    SpineLookSettings.PackageKey,
+                    SpineLookSettings.PackageKind,
+                    ProjectSession.Archive.SpineLook.Write().ToByteArray()));
+            }
             var presets = ProjectSession.Archive == null ? null : ProjectSession.Archive.UnitPresets;
             if (presets != null && presets.Count > 0)
             {

@@ -35,6 +35,9 @@ namespace GameContentEditor
         public readonly Dictionary<ulong, string> UnitNames = new Dictionary<ulong, string>();
         public readonly Dictionary<ulong, string> BuffNames = new Dictionary<ulong, string>();
         public readonly Dictionary<ulong, string> SpellNames = new Dictionary<ulong, string>();
+        public readonly List<ProjectileRecord> Projectiles = new List<ProjectileRecord>();
+        public readonly List<SpellProjectileFrame> SpellProjectileFrames = new List<SpellProjectileFrame>();
+        public SpineLookSettings SpineLook = new SpineLookSettings();
 
         public byte[] Write()
         {
@@ -102,6 +105,33 @@ namespace GameContentEditor
             WriteNames(output, 21, UnitNames);
             WriteNames(output, 22, BuffNames);
             WriteNames(output, 23, SpellNames);
+            for (int i = 0; i < Projectiles.Count; i++)
+            {
+                if (Projectiles[i] == null)
+                {
+                    continue;
+                }
+
+                output.WriteTag(24, WireFormat.WireType.LengthDelimited);
+                output.WriteBytes(Projectiles[i].Write());
+            }
+
+            for (int i = 0; i < SpellProjectileFrames.Count; i++)
+            {
+                if (SpellProjectileFrames[i] == null)
+                {
+                    continue;
+                }
+
+                output.WriteTag(25, WireFormat.WireType.LengthDelimited);
+                output.WriteBytes(SpellProjectileFrames[i].Write());
+            }
+
+            if (SpineLook != null)
+            {
+                output.WriteTag(26, WireFormat.WireType.LengthDelimited);
+                output.WriteBytes(SpineLook.Write());
+            }
 
             output.Flush();
             return stream.ToArray();
@@ -184,6 +214,15 @@ namespace GameContentEditor
                         break;
                     case 23:
                         ReadName(input.ReadBytes(), archive.SpellNames);
+                        break;
+                    case 24:
+                        archive.Projectiles.Add(ProjectileRecord.Read(input.ReadBytes()));
+                        break;
+                    case 25:
+                        archive.SpellProjectileFrames.Add(SpellProjectileFrame.Read(input.ReadBytes()));
+                        break;
+                    case 26:
+                        archive.SpineLook = SpineLookSettings.Read(input.ReadBytes());
                         break;
                     default:
                         input.SkipLastField();

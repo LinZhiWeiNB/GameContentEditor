@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="360,560">
+  <controller name="cMotion" pages="0,直线,1,追踪" selected="0"/>
+  <displayList>
+    <graph id="n0_prj03" name="bg" xy="0,0" size="360,560" type="rect" lineSize="0" fillColor="#ff1e2128">
+      <relation target="" sidePair="height-height"/>
+    </graph>
+    <component id="n1_prj03" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,12" size="88,36">
+      <Button title="返回"/>
+    </component>
+    <text id="n2_prj03" name="title" xy="112,16" size="220,28" fontSize="18" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="弹道"/>
+    <text id="n3_prj03" name="labelName" xy="16,60" size="328,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="备注名"/>
+    <graph id="n4_prj03" name="bgName" xy="16,82" size="328,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n5_prj03" name="inputName" xy="28,82" size="304,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" prompt="[color=#8d8270]给这个弹道起个备注名[/color]"/>
+    <text id="n6_prj03" name="identity" xy="16,122" size="328,20" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <text id="n7_prj03" name="labelMotion" xy="16,152" size="328,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="预览运动"/>
+    <component id="n8_prj03" name="motionLinear" src="g8bt4" fileName="ButtonRadio.xml" pkg="cmn4p8n2" xy="16,174" size="328,28">
+      <Button checked="true" title="直线" controller="cMotion" page="0"/>
+    </component>
+    <component id="n9_prj03" name="motionHoming" src="g8bt4" fileName="ButtonRadio.xml" pkg="cmn4p8n2" xy="16,206" size="328,28">
+      <Button title="追踪" controller="cMotion" page="1"/>
+    </component>
+    <text id="n10_prj03" name="labelSpeed" xy="16,246" size="328,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="速度（每逻辑帧距离）"/>
+    <graph id="n11_prj03" name="bgSpeed" xy="16,268" size="328,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n12_prj03" name="inputSpeed" xy="28,268" size="304,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="1" input="true" restrict="[0-9.]"/>
+    <text id="n13_prj03" name="labelDistance" xy="16,308" size="328,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="直线距离"/>
+    <graph id="n14_prj03" name="bgDistance" xy="16,330" size="328,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n15_prj03" name="inputDistance" xy="28,330" size="304,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="10" input="true" restrict="[0-9.]"/>
+    <text id="n16_prj03" name="labelRadius0" xy="16,370" size="160,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="起始半径"/>
+    <text id="n17_prj03" name="labelRadius1" xy="184,370" size="160,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="结束半径"/>
+    <graph id="n18_prj03" name="bgRadius0" xy="16,392" size="160,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n19_prj03" name="bgRadius1" xy="184,392" size="160,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n20_prj03" name="inputRadius0" xy="28,392" size="136,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0.5" input="true" restrict="[0-9.]"/>
+    <text id="n21_prj03" name="inputRadius1" xy="196,392" size="136,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0.5" input="true" restrict="[0-9.]"/>
+    <component id="n22_prj03" name="destroyHit" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="16,436" size="328,28">
+      <Button title="命中第一个单位后销毁"/>
+    </component>
+    <component id="n23_prj03" name="dodgeable" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="16,468" size="328,28">
+      <Button title="可被躲避（仅追踪）"/>
+    </component>
+    <text id="n25_prj03" name="labelOrigin" xy="16,500" size="328,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="世界位置"/>
+    <graph id="n26_prj03" name="bgOriginX" xy="16,520" size="104,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n27_prj03" name="bgOriginY" xy="128,520" size="104,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n28_prj03" name="bgOriginZ" xy="240,520" size="104,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n29_prj03" name="inputOriginX" xy="24,520" size="88,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="X" restrict="[-0-9.]"/>
+    <text id="n30_prj03" name="inputOriginY" xy="136,520" size="88,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="Y" restrict="[-0-9.]"/>
+    <text id="n31_prj03" name="inputOriginZ" xy="248,520" size="88,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="Z" restrict="[-0-9.]"/>
+    <text id="n24_prj03" name="motionNote" xy="16,554" size="328,6" fontSize="1" color="#8d887e" autoSize="none" text=""/>
+  </displayList>
+</component>

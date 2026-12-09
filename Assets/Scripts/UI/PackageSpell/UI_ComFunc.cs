@@ -46,6 +46,7 @@ namespace PackageSpell
         public PackageCommon.UI_ButtonSecondary m_btnDeleteKey;
         public PackageCommon.UI_ButtonSecondary m_btnAddCooldown;
         public PackageCommon.UI_ButtonSecondary m_btnAdmission;
+        public PackageCommon.UI_ButtonSecondary m_btnAddProjectile;
         public GTextField m_funcSpine;
         public PackageCommon.UI_ButtonSecondary m_btnAddClip;
         public PackageCommon.UI_ButtonSecondary m_btnAddGroup;
@@ -81,11 +82,12 @@ namespace PackageSpell
             m_btnDeleteKey = (PackageCommon.UI_ButtonSecondary)GetChildAt(15);
             m_btnAddCooldown = (PackageCommon.UI_ButtonSecondary)GetChildAt(16);
             m_btnAdmission = (PackageCommon.UI_ButtonSecondary)GetChildAt(17);
-            m_funcSpine = (GTextField)GetChildAt(18);
-            m_btnAddClip = (PackageCommon.UI_ButtonSecondary)GetChildAt(19);
-            m_btnAddGroup = (PackageCommon.UI_ButtonSecondary)GetChildAt(20);
-            m_btnAddSkin = (PackageCommon.UI_ButtonSecondary)GetChildAt(21);
-            m_spineBlock = (GGroup)GetChildAt(22);
+            m_btnAddProjectile = (PackageCommon.UI_ButtonSecondary)GetChildAt(18);
+            m_funcSpine = (GTextField)GetChildAt(19);
+            m_btnAddClip = (PackageCommon.UI_ButtonSecondary)GetChildAt(20);
+            m_btnAddGroup = (PackageCommon.UI_ButtonSecondary)GetChildAt(21);
+            m_btnAddSkin = (PackageCommon.UI_ButtonSecondary)GetChildAt(22);
+            m_spineBlock = (GGroup)GetChildAt(23);
         }
     }
 }

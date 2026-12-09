@@ -9,6 +9,7 @@ using RebornFrame.Spell;
 using RebornFrame.Spell.Animation;
 using RebornFrame.Spell.Particles;
 using RebornFrame.Spell.Spine;
+using RebornFrame.Spell.Audio;
 using RebornFrame.Spell.Vfx;
 
 namespace GameContentEditor
@@ -1258,7 +1259,9 @@ namespace GameContentEditor
             for (var i = 0; i < info.Entries.Count; i++)
             {
                 var entry = info.Entries[i];
-                if (entry.Kind == GameDataKinds.SpellModule || string.IsNullOrEmpty(entry.Key))
+                if (entry.Kind == GameDataKinds.SpellModule
+                    || entry.Kind == SpineLookSettings.PackageKind
+                    || string.IsNullOrEmpty(entry.Key))
                 {
                     continue;
                 }
@@ -1315,6 +1318,7 @@ namespace GameContentEditor
             }
 
             RetargetModule(ProjectSession.OwnModule, oldKey, newKey);
+            ProjectileLibrary.RetargetKeys(oldKey, newKey);
             UnitDiffs.Retarget(oldKey, newKey);
             ResourceReferences.Retarget(oldKey, newKey);
             if (save)
@@ -1373,6 +1377,11 @@ namespace GameContentEditor
                 {
                     return AnimationSpellTrackConfig.Parser.ParseFrom(track.Parameters).ClipKey ?? "";
                 }
+
+                if (track.TypeId == AudioSpellTracks.TypeId.Value)
+                {
+                    return AudioSpellTrackConfig.Parser.ParseFrom(track.Parameters).ClipKey ?? "";
+                }
             }
             catch (Exception)
             {
@@ -1411,6 +1420,12 @@ namespace GameContentEditor
                 else if (track.TypeId == AnimationSpellTracks.TypeId.Value)
                 {
                     var config = AnimationSpellTrackConfig.Parser.ParseFrom(track.Parameters);
+                    config.ClipKey = newKey;
+                    track.Parameters = config.ToByteString();
+                }
+                else if (track.TypeId == AudioSpellTracks.TypeId.Value)
+                {
+                    var config = AudioSpellTrackConfig.Parser.ParseFrom(track.Parameters);
                     config.ClipKey = newKey;
                     track.Parameters = config.ToByteString();
                 }

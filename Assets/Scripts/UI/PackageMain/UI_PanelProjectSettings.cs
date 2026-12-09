@@ -55,6 +55,25 @@ namespace PackageMain
             return (EcMessage)m_cMessage.selectedIndex;
         }
 
+        public Controller m_cSpine;
+
+        public enum EcSpine
+        {
+            /// <summary>
+            /// null
+            /// <summary>
+            关 = 0,
+            /// <summary>
+            /// null
+            /// <summary>
+            开 = 1,
+        }
+
+        public EcSpine GetSelectedIndexEcSpine()
+        {
+            return (EcSpine)m_cSpine.selectedIndex;
+        }
+
         public GGraph m_bg;
         public PackageCommon.UI_ButtonGhost m_btnBack;
         public GTextField m_title;
@@ -85,6 +104,8 @@ namespace PackageMain
         public PackageCommon.UI_ButtonCheck m_checkVfx;
         public PackageCommon.UI_ButtonCheck m_checkSpine;
         public PackageCommon.UI_ButtonCheck m_checkAnimation;
+        public GGraph m_cardSpine;
+        public UI_ComSpinePreview m_spinePreview;
         public GTextField m_labelSources;
         public PackageCommon.UI_ButtonSecondary m_btnAddSource;
         public GTextField m_sourceHint;
@@ -104,6 +125,7 @@ namespace PackageMain
 
             m_cRole = GetControllerAt(0);
             m_cMessage = GetControllerAt(1);
+            m_cSpine = GetControllerAt(2);
             m_bg = (GGraph)GetChildAt(0);
             m_btnBack = (PackageCommon.UI_ButtonGhost)GetChildAt(1);
             m_title = (GTextField)GetChildAt(2);
@@ -134,12 +156,14 @@ namespace PackageMain
             m_checkVfx = (PackageCommon.UI_ButtonCheck)GetChildAt(27);
             m_checkSpine = (PackageCommon.UI_ButtonCheck)GetChildAt(28);
             m_checkAnimation = (PackageCommon.UI_ButtonCheck)GetChildAt(29);
-            m_labelSources = (GTextField)GetChildAt(30);
-            m_btnAddSource = (PackageCommon.UI_ButtonSecondary)GetChildAt(31);
-            m_sourceHint = (GTextField)GetChildAt(32);
-            m_sources = (GList)GetChildAt(33);
-            m_modFields = (GGroup)GetChildAt(34);
-            m_btnSave = (PackageCommon.UI_ButtonPrimary)GetChildAt(35);
+            m_cardSpine = (GGraph)GetChildAt(30);
+            m_spinePreview = (UI_ComSpinePreview)GetChildAt(31);
+            m_labelSources = (GTextField)GetChildAt(32);
+            m_btnAddSource = (PackageCommon.UI_ButtonSecondary)GetChildAt(33);
+            m_sourceHint = (GTextField)GetChildAt(34);
+            m_sources = (GList)GetChildAt(35);
+            m_modFields = (GGroup)GetChildAt(36);
+            m_btnSave = (PackageCommon.UI_ButtonPrimary)GetChildAt(37);
         }
     }
 }

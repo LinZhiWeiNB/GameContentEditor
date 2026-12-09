@@ -38,6 +38,15 @@ namespace UILogic
         {
             public readonly List<Unit> Units = new List<Unit>();
             public readonly List<Pick> Picks = new List<Pick>();
+            public readonly List<Shot> Projectiles = new List<Shot>();
+        }
+
+        public sealed class Shot
+        {
+            public ulong Id;
+            public Vector3 Position;
+            public Vector3 Facing;
+            public int Phase;
         }
 
         public sealed class Unit
@@ -90,6 +99,10 @@ namespace UILogic
 
                 startup.AddModuleData(WithoutPresentation(own));
                 AddMissingLayout(startup, seeds);
+                var rate = ProjectSession.LogicFrameRate;
+                if (rate == 0)
+                    rate = ProjectSession.DefaultLogicFrameRate;
+                startup.AddProjectileLaunches(SpellProjectileFrames.Launches(), 1f / rate);
                 startup.Start(world);
                 BuffEffectLibrary.Install(world);
 
@@ -142,6 +155,7 @@ namespace UILogic
                 var tags = new List<ulong>();
                 var attributes = new List<AttributeSnapshot>();
                 var buffs = new List<SpellBuffSample>();
+                var views = new List<ProjectileView>();
                 for (var frame = 0; frame < frames; frame++)
                 {
                     startup.Tick(frame);
@@ -200,6 +214,19 @@ namespace UILogic
                         for (var b = 0; b < buffs.Count; b++)
                             unit.Buffs.Add(buffs[b]);
                         sample.Units.Add(unit);
+                    }
+
+                    ProjectileRuntime.CopyViews(views);
+                    for (var i = 0; i < views.Count; i++)
+                    {
+                        var view = views[i];
+                        sample.Projectiles.Add(new Shot
+                        {
+                            Id = view.Id,
+                            Position = new Vector3(view.X, view.Y, view.Z),
+                            Facing = new Vector3(view.ForwardX, view.ForwardY, view.ForwardZ),
+                            Phase = view.Phase,
+                        });
                     }
 
                     if (picks.TryGetValue(frame, out var map))

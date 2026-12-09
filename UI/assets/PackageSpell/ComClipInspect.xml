@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="320,560" overflow="scroll" scroll="vertical">
+  <controller name="cClip" pages="0,空,1,Spine,2,资源" selected="0"/>
+  <displayList>
+    <graph id="n0_prj05" name="bg" xy="0,0" size="320,980" type="rect" lineSize="0" fillColor="#ff1e2128"/>
+    <text id="n1_prj05" name="title" xy="16,16" size="288,28" fontSize="18" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="检视"/>
+    <text id="n2_prj05" name="kind" xy="16,48" size="288,20" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <text id="n3_prj05" name="empty" xy="16,88" size="288,40" fontSize="13" color="#8d887e" autoSize="none" text="选中一条片段后在这里配置。">
+      <gearDisplay controller="cClip" pages="0"/>
+    </text>
+    <text id="n4_prj05" name="labelStart" xy="16,80" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="开始（秒）">
+      <gearDisplay controller="cClip" pages="1,2"/>
+    </text>
+    <graph id="n5_prj05" name="bgStart" xy="16,102" size="288,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cClip" pages="1,2"/>
+    </graph>
+    <text id="n6_prj05" name="inputStart" xy="28,102" size="264,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" restrict="[0-9.]">
+      <gearDisplay controller="cClip" pages="1,2"/>
+    </text>
+    <text id="n7_prj05" name="labelDuration" xy="16,142" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="时长（秒）">
+      <gearDisplay controller="cClip" pages="1,2"/>
+    </text>
+    <graph id="n8_prj05" name="bgDuration" xy="16,164" size="288,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cClip" pages="1,2"/>
+    </graph>
+    <text id="n9_prj05" name="inputDuration" xy="28,164" size="264,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" restrict="[0-9.]">
+      <gearDisplay controller="cClip" pages="1,2"/>
+    </text>
+    <text id="n10_prj05" name="labelData" xy="16,208" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="Spine 数据">
+      <gearDisplay controller="cClip" pages="1"/>
+    </text>
+    <text id="n11_prj05" name="valueData" xy="16,230" size="288,22" fontSize="13" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="">
+      <gearDisplay controller="cClip" pages="1"/>
+    </text>
+    <component id="n12_prj05" name="btnData" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,256" size="288,32">
+      <gearDisplay controller="cClip" pages="1"/>
+      <Button title="选择 Spine"/>
+    </component>
+    <component id="n13_prj05" name="spineInspect" src="spin1" fileName="ComSpineInspect.xml" xy="8,300" size="304,432">
+      <gearDisplay controller="cClip" pages="1"/>
+    </component>
+    <component id="n14_prj05" name="resourceClip" src="prj06" fileName="ComResourceClip.xml" xy="8,208">
+      <gearDisplay controller="cClip" pages="2"/>
+    </component>
+  </displayList>
+</component>

@@ -46,6 +46,7 @@ namespace PackageMain
         public PackageCommon.UI_ButtonSecondary m_btnTag;
         public PackageCommon.UI_ButtonSecondary m_btnSpell;
         public PackageCommon.UI_ButtonSecondary m_btnBuff;
+        public PackageCommon.UI_ButtonSecondary m_btnProjectile;
         public GGraph m_divResource;
         public GTextField m_resourceTitle;
         public PackageCommon.UI_ButtonSecondary m_btnResources;
@@ -85,19 +86,20 @@ namespace PackageMain
             m_btnTag = (PackageCommon.UI_ButtonSecondary)GetChildAt(11);
             m_btnSpell = (PackageCommon.UI_ButtonSecondary)GetChildAt(12);
             m_btnBuff = (PackageCommon.UI_ButtonSecondary)GetChildAt(13);
-            m_divResource = (GGraph)GetChildAt(14);
-            m_resourceTitle = (GTextField)GetChildAt(15);
-            m_btnResources = (PackageCommon.UI_ButtonSecondary)GetChildAt(16);
-            m_btnPlugins = (PackageCommon.UI_ButtonSecondary)GetChildAt(17);
-            m_btnBuffEffects = (PackageCommon.UI_ButtonSecondary)GetChildAt(18);
-            m_divProject = (GGraph)GetChildAt(19);
-            m_projectTitle = (GTextField)GetChildAt(20);
-            m_btnProject = (PackageCommon.UI_ButtonSecondary)GetChildAt(21);
-            m_btnExportSettings = (PackageCommon.UI_ButtonSecondary)GetChildAt(22);
-            m_btnExportAll = (PackageCommon.UI_ButtonPrimary)GetChildAt(23);
-            m_exportStatus = (GTextField)GetChildAt(24);
-            m_divEnd = (GGraph)GetChildAt(25);
-            m_hub = (GGroup)GetChildAt(26);
+            m_btnProjectile = (PackageCommon.UI_ButtonSecondary)GetChildAt(14);
+            m_divResource = (GGraph)GetChildAt(15);
+            m_resourceTitle = (GTextField)GetChildAt(16);
+            m_btnResources = (PackageCommon.UI_ButtonSecondary)GetChildAt(17);
+            m_btnPlugins = (PackageCommon.UI_ButtonSecondary)GetChildAt(18);
+            m_btnBuffEffects = (PackageCommon.UI_ButtonSecondary)GetChildAt(19);
+            m_divProject = (GGraph)GetChildAt(20);
+            m_projectTitle = (GTextField)GetChildAt(21);
+            m_btnProject = (PackageCommon.UI_ButtonSecondary)GetChildAt(22);
+            m_btnExportSettings = (PackageCommon.UI_ButtonSecondary)GetChildAt(23);
+            m_btnExportAll = (PackageCommon.UI_ButtonPrimary)GetChildAt(24);
+            m_exportStatus = (GTextField)GetChildAt(25);
+            m_divEnd = (GGraph)GetChildAt(26);
+            m_hub = (GGroup)GetChildAt(27);
         }
     }
 }

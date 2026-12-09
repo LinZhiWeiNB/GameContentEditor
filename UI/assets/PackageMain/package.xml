@@ -10,6 +10,9 @@
     <component id="plg01" name="PanelPlugins.xml" path="/" exported="true"/>
     <component id="plg02" name="ItemPlugin.xml" path="/" exported="true"/>
     <component id="bfx01" name="PanelBuffEffects.xml" path="/" exported="true"/>
+    <component id="sph01" name="ButtonHelp.xml" path="/" exported="true"/>
+    <component id="spv01" name="ComSpinePreview.xml" path="/" exported="true"/>
+    <component id="spd01" name="ComSpineDirection.xml" path="/" exported="true"/>
   </resources>
   <publish name="" genCode="true"/>
 </packageDescription>

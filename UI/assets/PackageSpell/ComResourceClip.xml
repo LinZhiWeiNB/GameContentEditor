@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="304,168">
+  <displayList>
+    <graph id="n0_prj06" name="card" xy="0,0" size="304,168" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <text id="n1_prj06" name="labelKey" xy="8,8" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="资源"/>
+    <text id="n2_prj06" name="valueKey" xy="8,30" size="288,28" fontSize="13" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <component id="n3_prj06" name="btnPick" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="8,64" size="288,32">
+      <Button title="选择资源"/>
+    </component>
+    <text id="n4_prj06" name="labelVolume" xy="8,104" size="80,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="音量"/>
+    <graph id="n5_prj06" name="bgVolume" xy="8,126" size="288,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n6_prj06" name="inputVolume" xy="20,126" size="264,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="1" input="true" restrict="[0-9.]"/>
+  </displayList>
+</component>

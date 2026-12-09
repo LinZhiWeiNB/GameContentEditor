@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="784,32">
+  <displayList>
+    <text id="n0_spd1" name="title" xy="0,0" size="140,32" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="正前方"/>
+    <graph id="n1_spd1" name="bg" xy="148,0" size="488,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n2_spd1" name="input" xy="160,0" size="464,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" prompt="群组名"/>
+    <component id="n3_spd1" name="checkMirror" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="648,2" size="136,28">
+      <Button title="镜像反转"/>
+    </component>
+  </displayList>
+</component>

@@ -43,6 +43,13 @@ namespace PackageSpell
             UIObjectFactory.SetPackageItemExtension(UI_PanelBuffList.URL, typeof(UI_PanelBuffList));
             UIObjectFactory.SetPackageItemExtension(UI_PanelBuff.URL, typeof(UI_PanelBuff));
             UIObjectFactory.SetPackageItemExtension(UI_PanelBlank.URL, typeof(UI_PanelBlank));
+            UIObjectFactory.SetPackageItemExtension(UI_PanelProjectileList.URL, typeof(UI_PanelProjectileList));
+            UIObjectFactory.SetPackageItemExtension(UI_PanelProjectile.URL, typeof(UI_PanelProjectile));
+            UIObjectFactory.SetPackageItemExtension(UI_ComProjectileMotion.URL, typeof(UI_ComProjectileMotion));
+            UIObjectFactory.SetPackageItemExtension(UI_ComProjectilePhases.URL, typeof(UI_ComProjectilePhases));
+            UIObjectFactory.SetPackageItemExtension(UI_ComClipInspect.URL, typeof(UI_ComClipInspect));
+            UIObjectFactory.SetPackageItemExtension(UI_ComResourceClip.URL, typeof(UI_ComResourceClip));
+            UIObjectFactory.SetPackageItemExtension(UI_ButtonPhaseTab.URL, typeof(UI_ButtonPhaseTab));
             UIObjectFactory.SetPackageItemExtension(UI_PanelTagPick.URL, typeof(UI_PanelTagPick));
             UIObjectFactory.SetPackageItemExtension(UI_ItemMark.URL, typeof(UI_ItemMark));
             UIObjectFactory.SetPackageItemExtension(UI_ComMarks.URL, typeof(UI_ComMarks));

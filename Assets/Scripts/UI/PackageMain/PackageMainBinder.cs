@@ -17,6 +17,9 @@ namespace PackageMain
             UIObjectFactory.SetPackageItemExtension(UI_WindowMain.URL, typeof(UI_WindowMain));
             UIObjectFactory.SetPackageItemExtension(UI_PanelPlugins.URL, typeof(UI_PanelPlugins));
             UIObjectFactory.SetPackageItemExtension(UI_ItemPlugin.URL, typeof(UI_ItemPlugin));
+            UIObjectFactory.SetPackageItemExtension(UI_ComSpineDirection.URL, typeof(UI_ComSpineDirection));
+            UIObjectFactory.SetPackageItemExtension(UI_ButtonHelp.URL, typeof(UI_ButtonHelp));
+            UIObjectFactory.SetPackageItemExtension(UI_ComSpinePreview.URL, typeof(UI_ComSpinePreview));
         }
     }
 }

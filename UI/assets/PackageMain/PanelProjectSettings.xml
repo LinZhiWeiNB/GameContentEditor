@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="1600,900">
+<component size="1600,900" overflow="scroll">
   <controller name="cRole" pages="0,游戏开发者,1,模组作者" selected="0"/>
   <controller name="cMessage" pages="0,空,1,错误,2,警告,3,成功" selected="0"/>
+  <controller name="cSpine" pages="0,关,1,开" selected="0"/>
   <displayList>
     <graph id="n0_mnp01" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
@@ -60,6 +61,12 @@
       <gearLook controller="cRole" pages="1" values="1,0,0,0" default="1,0,0,1"/>
       <Button title="动画"/>
     </component>
+    <graph id="n45_mnp01" name="cardSpine" xy="384,664" size="832,300" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <gearDisplay controller="cSpine" pages="1"/>
+    </graph>
+    <component id="n46_mnp01" name="spinePreview" src="spv01" fileName="ComSpinePreview.xml" xy="400,676">
+      <gearDisplay controller="cSpine" pages="1"/>
+    </component>
     <text id="n18_mnp01" name="labelSources" xy="400,668" size="240,28" group="n40_mnp01" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="载入的数据源"/>
     <component id="n19_mnp01" name="btnAddSource" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1052,664" size="148,36" group="n40_mnp01">
       <Button title="添加数据源"/>
@@ -68,6 +75,7 @@
     <list id="n21_mnp01" name="sources" xy="400,736" size="800,120" group="n40_mnp01" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="8" defaultItem="ui://mskevjh6lpi04" autoClearItems="true"/>
     <group id="n40_mnp01" name="modFields" xy="384,660" size="832,212" advanced="true">
       <gearDisplay controller="cRole" pages="1"/>
+      <gearXY controller="cSpine" pages="1" values="384,980" default="384,660"/>
     </group>
     <component id="n22_mnp01" name="btnSave" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="1040,26" size="160,40">
       <Button title="保存"/>

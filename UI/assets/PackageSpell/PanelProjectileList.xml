@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1600,900">
+  <controller name="cDetail" pages="0,未选中,1,已选中" selected="0"/>
+  <displayList>
+    <graph id="n0_prj01" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <graph id="n1_prj01" name="listPane" xy="0,0" size="480,900" type="rect" lineSize="0" fillColor="#ff1e2128">
+      <relation target="" sidePair="height-height"/>
+    </graph>
+    <component id="n2_prj01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,16" size="88,36">
+      <Button title="返回"/>
+    </component>
+    <text id="n3_prj01" name="title" xy="112,20" size="200,28" fontSize="18" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="弹道"/>
+    <graph id="n4_prj01" name="bgSearch" xy="16,68" size="448,36" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n5_prj01" name="search" xy="28,68" size="424,36" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="搜索备注名或标识"/>
+    <list id="n6_prj01" name="items" xy="0,116" size="480,716" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true">
+      <relation target="" sidePair="height-height"/>
+    </list>
+    <component id="n7_prj01" name="btnAdd" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="16,848" size="144,36">
+      <relation target="" sidePair="bottom-bottom"/>
+      <Button title="新增"/>
+    </component>
+    <component id="n8_prj01" name="btnDelete" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="168,848" size="144,36">
+      <relation target="" sidePair="bottom-bottom"/>
+      <Button title="删除"/>
+    </component>
+    <component id="n9_prj01" name="btnEdit" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="320,848" size="144,36">
+      <relation target="" sidePair="bottom-bottom"/>
+      <Button title="编辑"/>
+    </component>
+    <text id="n10_prj01" name="emptyHint" xy="512,80" size="1056,28" fontSize="14" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="从左侧选择一条弹道。">
+      <gearDisplay controller="cDetail" pages="0"/>
+    </text>
+    <text id="n11_prj01" name="labelId" xy="512,80" size="160,28" group="n20_prj01" fontSize="14" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="标识"/>
+    <text id="n12_prj01" name="valueId" xy="680,80" size="860,28" group="n20_prj01" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <text id="n13_prj01" name="labelName" xy="512,120" size="160,28" group="n20_prj01" fontSize="14" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="备注名"/>
+    <graph id="n14_prj01" name="bgName" xy="680,116" size="860,36" group="n20_prj01" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n15_prj01" name="inputName" xy="692,116" size="836,36" group="n20_prj01" fontSize="16" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true"/>
+    <text id="n16_prj01" name="labelRefs" xy="512,168" size="160,28" group="n20_prj01" fontSize="14" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="引用"/>
+    <text id="n17_prj01" name="valueRefs" xy="680,168" size="860,240" group="n20_prj01" fontSize="14" color="#e8e6e3" autoSize="none" text=""/>
+    <text id="n18_prj01" name="note" xy="512,420" size="1040,48" group="n20_prj01" fontSize="13" color="#8d887e" autoSize="none" text="多个技能可以共用这一条弹道。技能弹道帧选定它时记下引用，删除前会列出这些引用。"/>
+    <group id="n20_prj01" name="detail" xy="512,80" size="1040,388" advanced="true">
+      <gearDisplay controller="cDetail" pages="1"/>
+    </group>
+  </displayList>
+</component>

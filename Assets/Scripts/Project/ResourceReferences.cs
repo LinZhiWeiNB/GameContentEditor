@@ -34,6 +34,87 @@ namespace GameContentEditor
             return "spell/" + spellId + "/track/" + index;
         }
 
+        public static string Projectile(ulong id)
+        {
+            return "projectile/" + id;
+        }
+
+        public static string ProjectileClip(ulong id, int phase, int index)
+        {
+            return "projectile/" + id + "/clip/" + phase + "/" + index;
+        }
+
+        public static string ProjectileClipPrefix(ulong id)
+        {
+            return "projectile/" + id + "/clip/";
+        }
+
+        public readonly struct Binding
+        {
+            public readonly string Owner;
+            public readonly string Key;
+            public readonly string Label;
+
+            public Binding(string owner, string key, string label)
+            {
+                Owner = owner ?? "";
+                Key = key ?? "";
+                Label = label ?? "";
+            }
+        }
+
+        /// <summary>
+        /// 技能弹道帧选定一条弹道时调用。owner 是这个帧的稳定槽位，删弹道时用它列出引用。
+        /// </summary>
+        public static void BindProjectile(string owner, ulong projectileId, string label)
+        {
+            if (string.IsNullOrEmpty(owner) || projectileId == 0)
+            {
+                Unbind(owner);
+                return;
+            }
+
+            Bind(owner, Projectile(projectileId), label);
+        }
+
+        public static void ReplacePrefix(string ownerPrefix, List<Binding> next)
+        {
+            if (string.IsNullOrEmpty(ownerPrefix))
+            {
+                return;
+            }
+
+            Ensure();
+            for (var i = Rows.Count - 1; i >= 0; i--)
+            {
+                if (Rows[i].Owner.StartsWith(ownerPrefix, StringComparison.Ordinal))
+                {
+                    Rows.RemoveAt(i);
+                }
+            }
+
+            if (next != null)
+            {
+                for (var i = 0; i < next.Count; i++)
+                {
+                    var row = next[i];
+                    if (string.IsNullOrEmpty(row.Owner) || string.IsNullOrEmpty(row.Key))
+                    {
+                        continue;
+                    }
+
+                    if (!row.Owner.StartsWith(ownerPrefix, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    Rows.Add(new Row { Owner = row.Owner, Key = row.Key, Label = row.Label });
+                }
+            }
+
+            Write();
+        }
+
         public static void BindUnitSpine(ulong id, string key)
         {
             var owner = UnitSpine(id);
@@ -237,6 +318,7 @@ namespace GameContentEditor
             }
 
             ResourceLibrary.CollectSpellReferences(RowsAdd);
+            ProjectileLibrary.CollectResourceUses(RowsAdd);
         }
 
         static void RowsAdd(string owner, string key, string label)

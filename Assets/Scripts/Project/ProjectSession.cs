@@ -23,6 +23,7 @@ namespace GameContentEditor
         public string ModDirectory;
         public uint RenderPlugins;
         public uint GameKind;
+        public SpineLookSettings SpineLook = new SpineLookSettings();
     }
 
     /// <summary>
@@ -219,6 +220,26 @@ namespace GameContentEditor
             }
 
             return 0;
+        }
+
+        public static SpineLookSettings CurrentSpineLook()
+        {
+            if (AuthorId != 0)
+            {
+                for (var i = 0; i < Sources.Count; i++)
+                {
+                    if (Sources[i].IsGame && Sources[i].SpineLook != null)
+                        return Sources[i].SpineLook;
+                }
+
+                return new SpineLookSettings();
+            }
+
+            if (Archive == null)
+                return new SpineLookSettings();
+            if (Archive.SpineLook == null)
+                Archive.SpineLook = new SpineLookSettings();
+            return Archive.SpineLook;
         }
 
         public static bool UpdateSettings(string name, string folder, uint renderPlugins, uint logicFrameRate, uint gameKind, out string error)
@@ -927,6 +948,7 @@ namespace GameContentEditor
                     : info.DirectoryName ?? "",
                 RenderPlugins = info.RenderPlugins,
                 GameKind = info.GameKind,
+                SpineLook = isGame ? SpineLookSettings.ReadPackage(absolutePath) : new SpineLookSettings(),
             };
             return true;
         }

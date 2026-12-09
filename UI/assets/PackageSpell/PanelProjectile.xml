@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1600,900">
+  <displayList>
+    <component id="n1_prj02" name="motion" src="prj03" fileName="ComProjectileMotion.xml" xy="0,0"/>
+    <graph id="n2_prj02" name="previewHit" xy="360,0" size="920,560" type="rect" lineSize="0" fillColor="#00ffffff">
+      <relation target="" sidePair="rightext-right"/>
+    </graph>
+    <text id="n3_prj02" name="phaseNote" xy="376,12" size="880,22" fontSize="13" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <text id="n4_prj02" name="previewNote" xy="376,36" size="880,36" fontSize="12" color="#8d887e" autoSize="none" text="面板上的速度、距离和半径驱动这里的预览。木桩是追踪弹道的目标。"/>
+    <component id="n5_prj02" name="btnAddDummy" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="376,516" size="128,32">
+      <Button title="添加木桩"/>
+    </component>
+    <component id="n6_prj02" name="btnResetCamera" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="516,516" size="128,32">
+      <Button title="重置摄像机"/>
+    </component>
+    <component id="n7_prj02" name="inspect" src="prj05" fileName="ComClipInspect.xml" xy="1280,0">
+      <relation target="" sidePair="right-right"/>
+    </component>
+    <graph id="n8_prj02" name="split" xy="0,560" size="1600,1" type="rect" lineSize="0" fillColor="#ff3a3e48">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <component id="n9_prj02" name="phases" src="prj04" fileName="ComProjectilePhases.xml" xy="0,561" size="1600,36">
+      <relation target="" sidePair="width-width"/>
+    </component>
+    <component id="n10_prj02" name="timeline" src="time01" fileName="ComTimeline.xml" xy="0,597" size="1600,303">
+      <relation target="" sidePair="width-width,height-height"/>
+    </component>
+  </displayList>
+</component>

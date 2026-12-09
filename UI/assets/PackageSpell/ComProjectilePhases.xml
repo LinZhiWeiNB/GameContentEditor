@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1600,36">
+  <controller name="cPhase" pages="0,创建,1,移动,2,命中,3,销毁" selected="0"/>
+  <displayList>
+    <graph id="n0_prj04" name="bar" xy="0,0" size="1600,36" type="rect" lineSize="0" fillColor="#ff1e2128">
+      <relation target="" sidePair="width-width"/>
+    </graph>
+    <component id="n1_prj04" name="phaseStart" src="prj07" fileName="ButtonPhaseTab.xml" xy="8,0" size="72,36">
+      <Button checked="true" title="创建" controller="cPhase" page="0"/>
+    </component>
+    <component id="n2_prj04" name="phaseMove" src="prj07" fileName="ButtonPhaseTab.xml" xy="80,0" size="72,36">
+      <Button title="移动" controller="cPhase" page="1"/>
+    </component>
+    <component id="n3_prj04" name="phaseHit" src="prj07" fileName="ButtonPhaseTab.xml" xy="152,0" size="72,36">
+      <Button title="命中" controller="cPhase" page="2"/>
+    </component>
+    <component id="n4_prj04" name="phaseDestroy" src="prj07" fileName="ButtonPhaseTab.xml" xy="224,0" size="72,36">
+      <Button title="销毁" controller="cPhase" page="3"/>
+    </component>
+    <component id="n5_prj04" name="btnDeleteClip" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1040,4" size="120,28">
+      <relation target="" sidePair="right-right"/>
+      <Button title="删除片段"/>
+    </component>
+    <component id="n6_prj04" name="btnAddSpine" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1168,4" size="96,28">
+      <relation target="" sidePair="right-right"/>
+      <Button title="Spine"/>
+    </component>
+    <component id="n7_prj04" name="btnAddVfx" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1272,4" size="96,28">
+      <relation target="" sidePair="right-right"/>
+      <Button title="特效"/>
+    </component>
+    <component id="n8_prj04" name="btnAddAudio" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1376,4" size="96,28">
+      <relation target="" sidePair="right-right"/>
+      <Button title="音频"/>
+    </component>
+  </displayList>
+</component>

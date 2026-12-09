@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="800,276">
+  <controller name="cAuto" pages="0,关,1,开" selected="0"/>
+  <displayList>
+    <text id="n0_spv1" name="title" xy="0,0" size="240,24" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="Spine 预览"/>
+    <component id="n1_spv1" name="checkFace" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="0,32" size="280,28">
+      <Button title="永远面向摄像头"/>
+    </component>
+    <component id="n2_spv1" name="checkIgnoreX" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="0,68" size="120,28">
+      <Button title="忽略 X"/>
+    </component>
+    <component id="n3_spv1" name="checkIgnoreY" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="140,68" size="120,28">
+      <Button title="忽略 Y"/>
+    </component>
+    <component id="n4_spv1" name="checkIgnoreZ" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="280,68" size="120,28">
+      <Button title="忽略 Z"/>
+    </component>
+    <component id="n5_spv1" name="checkAuto" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="0,104" size="156,28">
+      <Button title="自动判断群组"/>
+    </component>
+    <component id="n6_spv1" name="btnGroupHelp" src="sph01" fileName="ButtonHelp.xml" xy="160,104" size="18,28"/>
+    <text id="n7_spv1" name="labelCount" xy="0,144" size="160,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="朝向数量">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </text>
+    <graph id="n8_spv1" name="bgCount" xy="168,140" size="120,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </graph>
+    <text id="n9_spv1" name="inputCount" xy="180,140" size="96,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="4" restrict="[0-9]" maxLength="2">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </text>
+    <text id="n11_spv1" name="labelOffset" xy="320,144" size="88,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="起始偏移">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </text>
+    <graph id="n12_spv1" name="bgOffset" xy="408,140" size="88,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </graph>
+    <text id="n13_spv1" name="inputOffset" xy="416,140" size="72,32" fontSize="14" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" prompt="0" restrict="[-0-9.]" maxLength="6">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </text>
+    <text id="n14_spv1" name="offsetUnit" xy="500,144" size="24,24" fontSize="14" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="°">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </text>
+    <list id="n10_spv1" name="directions" xy="0,180" size="800,96" overflow="scroll" scrollBar="visible" lineGap="4" defaultItem="ui://mov3ykknspd01" autoClearItems="true">
+      <gearDisplay controller="cAuto" pages="1"/>
+    </list>
+  </displayList>
+</component>
