@@ -28,11 +28,17 @@ namespace GameContentEditor
         public float Distance = 10f;
         public float RadiusStart = 0.5f;
         public float RadiusEnd = 0.5f;
+        public float TrackDistance;
+        public float TrackSeconds;
         public bool DestroyOnHit;
         public bool Dodgeable;
         public float OriginX;
         public float OriginY;
         public float OriginZ;
+        public float Pitch;
+        public float Yaw;
+        public float Roll;
+        public bool AimRelative = true;
         public readonly List<SpellPreviewActorRecord> Actors = new List<SpellPreviewActorRecord>();
 
         public List<SpellPresentationTrack> Phase(int index)
@@ -141,6 +147,18 @@ namespace GameContentEditor
             output.WriteFloat(OriginY);
             output.WriteTag(11, WireFormat.WireType.Fixed32);
             output.WriteFloat(OriginZ);
+            output.WriteTag(12, WireFormat.WireType.Fixed32);
+            output.WriteFloat(TrackDistance);
+            output.WriteTag(13, WireFormat.WireType.Fixed32);
+            output.WriteFloat(TrackSeconds);
+            output.WriteTag(17, WireFormat.WireType.Fixed32);
+            output.WriteFloat(Pitch);
+            output.WriteTag(18, WireFormat.WireType.Fixed32);
+            output.WriteFloat(Yaw);
+            output.WriteTag(19, WireFormat.WireType.Fixed32);
+            output.WriteFloat(Roll);
+            output.WriteTag(20, WireFormat.WireType.Varint);
+            output.WriteBool(AimRelative);
             for (var i = 0; i < Actors.Count; i++)
             {
                 output.WriteTag(8, WireFormat.WireType.LengthDelimited);
@@ -191,6 +209,24 @@ namespace GameContentEditor
                         break;
                     case 11:
                         item.OriginZ = input.ReadFloat();
+                        break;
+                    case 12:
+                        item.TrackDistance = input.ReadFloat();
+                        break;
+                    case 13:
+                        item.TrackSeconds = input.ReadFloat();
+                        break;
+                    case 17:
+                        item.Pitch = input.ReadFloat();
+                        break;
+                    case 18:
+                        item.Yaw = input.ReadFloat();
+                        break;
+                    case 19:
+                        item.Roll = input.ReadFloat();
+                        break;
+                    case 20:
+                        item.AimRelative = input.ReadBool();
                         break;
                     default:
                         input.SkipLastField();

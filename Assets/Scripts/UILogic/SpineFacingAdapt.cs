@@ -7,7 +7,8 @@ using UnityEngine;
 namespace UILogic
 {
     /// <summary>
-    /// 挂在骨架的挂点上。面向摄像头时绕 root 骨骼转，自动群组按水平朝向和摄像机朝向选。
+    /// 挂在骨架的挂点上。勾选面向摄像头时，骨架正面背对摄像机，画出的脸才朝向镜头。
+    /// 自动群组按单位和摄像机在水平面上的朝向选。
     /// </summary>
     public sealed class SpineFacingAdapt : MonoBehaviour
     {
@@ -48,6 +49,31 @@ namespace UILogic
             if (adapt == null)
                 adapt = host.gameObject.AddComponent<SpineFacingAdapt>();
             adapt.Watch(skeleton, view);
+        }
+
+        /// <summary>骨架放回对象池前摘掉群组和镜像记录。镜像比例先还原，避免下一发把翻转当成原始比例。</summary>
+        public static void Release(Transform skeleton)
+        {
+            if (skeleton == null)
+                return;
+            ReleaseFrom(skeleton.GetComponent<SpineFacingAdapt>(), skeleton);
+            var parent = skeleton.parent;
+            if (parent != null)
+                ReleaseFrom(parent.GetComponent<SpineFacingAdapt>(), skeleton);
+        }
+
+        static void ReleaseFrom(SpineFacingAdapt adapt, Transform skeleton)
+        {
+            if (adapt == null)
+                return;
+            var watched = adapt._watched;
+            for (var i = watched.Count - 1; i >= 0; i--)
+            {
+                if (watched[i].Skeleton != skeleton)
+                    continue;
+                RestoreScale(watched[i]);
+                watched.RemoveAt(i);
+            }
         }
 
         static Transform HostOf(Transform skeleton)
@@ -91,7 +117,6 @@ namespace UILogic
                 var item = _watched[i];
                 if (item.Skeleton == null || (!ReferenceEquals(item.Skeleton, transform) && item.Skeleton.parent != transform))
                 {
-                    ApplyMirror(item, false);
                     _watched.RemoveAt(i);
                     continue;
                 }
@@ -110,6 +135,9 @@ namespace UILogic
 
         Vector3 FacingOf(Watched item)
         {
+            var follower = item.Skeleton.GetComponentInParent<ProjectileFollower>();
+            if (follower != null)
+                return follower.transform.forward;
             if (!ReferenceEquals(item.Skeleton, transform))
                 return transform.forward;
             var current = item.Skeleton.rotation;
@@ -127,7 +155,8 @@ namespace UILogic
             var toCamera = camera.transform.position - pivot;
             if (toCamera.sqrMagnitude <= 0.0001f)
                 return;
-            var look = Quaternion.LookRotation(toCamera.normalized, Vector3.up);
+            var away = -toCamera;
+            var look = Quaternion.LookRotation(away.normalized, Vector3.up);
             var euler = look.eulerAngles;
             if (settings.IgnoreX)
                 euler.x = 0f;
@@ -172,7 +201,7 @@ namespace UILogic
             var flatCamera = Flat(cameraForward);
             if (flatForward.sqrMagnitude <= 0.0001f || flatCamera.sqrMagnitude <= 0.0001f)
                 return;
-            var angle = Vector3.SignedAngle(-flatCamera, flatForward, Vector3.up);
+            var angle = Vector3.SignedAngle(flatCamera, flatForward, Vector3.up);
             if (angle < 0f)
                 angle += 360f;
             angle -= settings.GroupOffsetDegrees;
@@ -210,6 +239,25 @@ namespace UILogic
             animation.Skeleton.ScaleX = Mathf.Abs(item.BaseScaleX) * (mirror ? -sign : sign);
             animation.Skeleton.UpdateWorldTransform(Spine.Physics.Pose);
             item.Mirrored = mirror;
+        }
+
+        static void RestoreScale(Watched item)
+        {
+            if (item.ScaleReady && item.Skeleton != null)
+            {
+                var animation = item.Skeleton.GetComponent<SkeletonAnimation>();
+                if (animation != null && animation.Skeleton != null)
+                {
+                    var sign = item.BaseScaleX < 0f ? -1f : 1f;
+                    animation.Skeleton.ScaleX = Mathf.Abs(item.BaseScaleX) * sign;
+                    animation.Skeleton.UpdateWorldTransform(Spine.Physics.Pose);
+                }
+            }
+
+            item.ScaleReady = false;
+            item.Mirrored = false;
+            item.Group = "";
+            item.Turned = false;
         }
 
         static Vector3 Flat(Vector3 value)

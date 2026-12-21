@@ -66,7 +66,7 @@
         "com.unity.entities": "1.5.0",
         "com.unity.burst": "1.8.29"
       },
-      "hash": "4f9783468b3bc423e937f76b72ab952fa3afbb6c"
+      "hash": "b84e0aecccaffa26030f0e50722de3eda1350eba"
     },
     "com.reborn.spell.animation": {
       "version": "git@github.com:LinZhiWeiNB/RebornFrameSpellAnimation.git",
@@ -106,7 +106,7 @@
         "com.reborn.spell": "1.4.0",
         "com.reborn.protobuf": "1.0.0"
       },
-      "hash": "47ebf054b5af3558501919d9f32c57e244b7d0a5"
+      "hash": "1b72602c262985a678204d0a220db0d73819c3a9"
     },
     "com.reborn.spell.vfxgraph": {
       "version": "git@github.com:LinZhiWeiNB/RebornFrameSpellVfxGraph.git",

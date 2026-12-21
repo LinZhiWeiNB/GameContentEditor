@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="540,440">
+  <displayList>
+    <graph id="n0_spw1" name="disc" xy="0,0" size="540,440" type="rect" lineSize="0" fillColor="#00000000"/>
+    <text id="n1_spw1" name="front" xy="246,8" size="48,16" fontSize="12" color="#ffe8e6e3" align="center" vAlign="middle" autoSize="none" singleLine="true" text="正上"/>
+    <component id="n2_spw1" name="marks" src="spw02" fileName="ComSpineMarks.xml" xy="0,0"/>
+    <text id="n3_spw1" name="picked" xy="196,174" size="148,18" group="n7_spw1" fontSize="12" color="#ffb7b2a8" align="center" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <graph id="n4_spw1" name="bgGroup" xy="196,194" size="148,28" group="n7_spw1" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n5_spw1" name="inputGroup" xy="204,194" size="132,28" group="n7_spw1" fontSize="13" color="#ffe8e6e3" align="center" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" prompt="群组名"/>
+    <component id="n6_spw1" name="checkMirror" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="196,226" size="148,24" group="n7_spw1">
+      <Button title="镜像反转"/>
+    </component>
+    <group id="n7_spw1" name="editor" xy="196,174" size="148,76" advanced="true"/>
+  </displayList>
+</component>

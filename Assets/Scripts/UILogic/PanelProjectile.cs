@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using FairyGUI;
+using FixedMathSharp;
 using Google.Protobuf;
 using PackageSpell;
 using RebornFrame.GameData;
@@ -180,6 +181,7 @@ namespace UILogic
                     }
 
                     _record.Motion = _cMotion.selectedIndex == 1 ? 2 : 1;
+                    ShowRadius(_motion, _record.Motion == 2);
                     ProjectSession.Save();
                     RefreshPreview();
                 });
@@ -192,8 +194,18 @@ namespace UILogic
             });
             BindFloat(_motion, "inputSpeed", value => _record.Speed = value);
             BindFloat(_motion, "inputDistance", value => _record.Distance = value);
+            BindFloat(_motion, "inputTrack", value => _record.TrackDistance = value);
+            BindFloat(_motion, "inputTrackTime", value => _record.TrackSeconds = value);
             BindFloat(_motion, "inputRadius0", value => _record.RadiusStart = value);
             BindFloat(_motion, "inputRadius1", value => _record.RadiusEnd = value);
+            BindSigned(_motion, "inputPitch", value => _record.Pitch = value);
+            BindSigned(_motion, "inputYaw", value => _record.Yaw = value);
+            BindSigned(_motion, "inputRoll", value => _record.Roll = value);
+            BindCheck(_motion, "aimRelative", value =>
+            {
+                _record.AimRelative = value;
+                RefreshPreview();
+            });
             BindSigned(_motion, "inputOriginX", value => _record.OriginX = value);
             BindSigned(_motion, "inputOriginY", value => _record.OriginY = value);
             BindSigned(_motion, "inputOriginZ", value => _record.OriginZ = value);
@@ -314,8 +326,15 @@ namespace UILogic
 
             SetText(Input(_motion, "inputSpeed"), Format(_record.Speed));
             SetText(Input(_motion, "inputDistance"), Format(_record.Distance));
+            SetText(Input(_motion, "inputTrack"), Format(_record.TrackDistance));
+            SetText(Input(_motion, "inputTrackTime"), Format(_record.TrackSeconds));
             SetText(Input(_motion, "inputRadius0"), Format(_record.RadiusStart));
             SetText(Input(_motion, "inputRadius1"), Format(_record.RadiusEnd));
+            ShowRadius(_motion, _record.Motion == 2);
+            SetText(Input(_motion, "inputPitch"), Format(_record.Pitch));
+            SetText(Input(_motion, "inputYaw"), Format(_record.Yaw));
+            SetText(Input(_motion, "inputRoll"), Format(_record.Roll));
+            SetCheck(_motion, "aimRelative", _record.AimRelative);
             SetText(Input(_motion, "inputOriginX"), Format(_record.OriginX));
             SetText(Input(_motion, "inputOriginY"), Format(_record.OriginY));
             SetText(Input(_motion, "inputOriginZ"), Format(_record.OriginZ));
@@ -955,15 +974,21 @@ namespace UILogic
             {
                 ProjectileId = _record.Id,
                 Motion = _record.Motion == 2 ? SpellProjectileLaunch.Homing : SpellProjectileLaunch.Linear,
-                Speed = _record.Speed,
-                Distance = _record.Distance,
-                RadiusStart = _record.RadiusStart,
-                RadiusEnd = _record.RadiusEnd,
+                Speed = (Fixed64)_record.Speed,
+                Distance = (Fixed64)_record.Distance,
+                RadiusStart = (Fixed64)_record.RadiusStart,
+                RadiusEnd = (Fixed64)_record.RadiusEnd,
+                TrackDistance = (Fixed64)_record.TrackDistance,
+                TrackSeconds = _record.TrackSeconds,
                 DestroyOnHit = _record.DestroyOnHit,
                 Dodgeable = _record.Dodgeable,
-                OffsetX = _record.OriginX,
-                OffsetY = _record.OriginY,
-                OffsetZ = _record.OriginZ,
+                OffsetX = (Fixed64)_record.OriginX,
+                OffsetY = (Fixed64)_record.OriginY,
+                OffsetZ = (Fixed64)_record.OriginZ,
+                Pitch = (Fixed64)_record.Pitch,
+                Yaw = (Fixed64)_record.Yaw,
+                Roll = (Fixed64)_record.Roll,
+                AimRelative = _record.AimRelative,
                 WorldOffset = true,
                 StartSeconds = SpellProjectileFrames.PhaseEnd(_record.Start),
                 HitSeconds = SpellProjectileFrames.PhaseEnd(_record.Hit),
@@ -1556,6 +1581,33 @@ namespace UILogic
             {
                 child.visible = visible;
             }
+        }
+
+        static void ShowRadius(GComponent view, bool homing)
+        {
+            if (view != null && view.GetChild("labelRadius0") is GTextField label)
+                label.text = homing ? "保持距离" : "起始半径";
+            SetVisible(view, "labelRadius1", !homing);
+            SetVisible(view, "bgRadius1", !homing);
+            SetVisible(view, "inputRadius1", !homing);
+            SetSize(view, "labelRadius0", homing ? 328f : 160f, 18f);
+            SetSize(view, "bgRadius0", homing ? 328f : 160f, 32f);
+            SetSize(view, "inputRadius0", homing ? 304f : 136f, 32f);
+            SetVisible(view, "labelAim", !homing);
+            SetVisible(view, "bgPitch", !homing);
+            SetVisible(view, "bgYaw", !homing);
+            SetVisible(view, "bgRoll", !homing);
+            SetVisible(view, "inputPitch", !homing);
+            SetVisible(view, "inputYaw", !homing);
+            SetVisible(view, "inputRoll", !homing);
+            SetVisible(view, "aimRelative", !homing);
+        }
+
+        static void SetSize(GComponent view, string name, float width, float height)
+        {
+            var child = view == null ? null : view.GetChild(name);
+            if (child != null)
+                child.SetSize(width, height);
         }
 
         static void SetText(GTextInput input, string value)

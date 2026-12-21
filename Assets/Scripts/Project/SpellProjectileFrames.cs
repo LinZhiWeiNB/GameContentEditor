@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using FixedMathSharp;
 using Google.Protobuf;
 using RebornFrame.Spell;
 
@@ -15,18 +16,24 @@ namespace GameContentEditor
         public int EventIndex;
         public ulong ProjectileId;
         public int Motion = SpellProjectileLaunch.Linear;
-        public float Speed = 8f;
-        public float Distance = 12f;
-        public float RadiusStart = 0.5f;
-        public float RadiusEnd = 0.5f;
+        public Fixed64 Speed = (Fixed64)8;
+        public Fixed64 Distance = (Fixed64)12;
+        public Fixed64 RadiusStart = (Fixed64)1 / (Fixed64)2;
+        public Fixed64 RadiusEnd = (Fixed64)1 / (Fixed64)2;
         public bool DestroyOnHit;
         public bool Dodgeable;
         public float StartSeconds;
         public float HitSeconds;
         public float DestroySeconds;
-        public float OffsetX;
-        public float OffsetY;
-        public float OffsetZ;
+        public Fixed64 OffsetX;
+        public Fixed64 OffsetY;
+        public Fixed64 OffsetZ;
+        public Fixed64 Pitch;
+        public Fixed64 Yaw;
+        public Fixed64 Roll;
+        public bool AimRelative = true;
+        public Fixed64 TrackDistance;
+        public float TrackSeconds;
 
         public ByteString Write()
         {
@@ -40,14 +47,10 @@ namespace GameContentEditor
             output.WriteUInt64(ProjectileId);
             output.WriteTag(4, WireFormat.WireType.Varint);
             output.WriteInt32(Motion);
-            output.WriteTag(5, WireFormat.WireType.Fixed32);
-            output.WriteFloat(Speed);
-            output.WriteTag(6, WireFormat.WireType.Fixed32);
-            output.WriteFloat(Distance);
-            output.WriteTag(7, WireFormat.WireType.Fixed32);
-            output.WriteFloat(RadiusStart);
-            output.WriteTag(8, WireFormat.WireType.Fixed32);
-            output.WriteFloat(RadiusEnd);
+            WriteRaw(output, 17, Speed);
+            WriteRaw(output, 18, Distance);
+            WriteRaw(output, 19, RadiusStart);
+            WriteRaw(output, 20, RadiusEnd);
             output.WriteTag(9, WireFormat.WireType.Varint);
             output.WriteBool(DestroyOnHit);
             output.WriteTag(10, WireFormat.WireType.Varint);
@@ -58,12 +61,17 @@ namespace GameContentEditor
             output.WriteFloat(HitSeconds);
             output.WriteTag(13, WireFormat.WireType.Fixed32);
             output.WriteFloat(DestroySeconds);
-            output.WriteTag(14, WireFormat.WireType.Fixed32);
-            output.WriteFloat(OffsetX);
-            output.WriteTag(15, WireFormat.WireType.Fixed32);
-            output.WriteFloat(OffsetY);
-            output.WriteTag(16, WireFormat.WireType.Fixed32);
-            output.WriteFloat(OffsetZ);
+            WriteRaw(output, 21, OffsetX);
+            WriteRaw(output, 22, OffsetY);
+            WriteRaw(output, 23, OffsetZ);
+            WriteRaw(output, 24, TrackDistance);
+            output.WriteTag(25, WireFormat.WireType.Fixed32);
+            output.WriteFloat(TrackSeconds);
+            WriteRaw(output, 29, Pitch);
+            WriteRaw(output, 30, Yaw);
+            WriteRaw(output, 31, Roll);
+            output.WriteTag(32, WireFormat.WireType.Varint);
+            output.WriteBool(AimRelative);
             output.Flush();
             return ByteString.CopyFrom(stream.ToArray());
         }
@@ -90,16 +98,16 @@ namespace GameContentEditor
                         item.Motion = input.ReadInt32();
                         break;
                     case 5:
-                        item.Speed = input.ReadFloat();
+                        item.Speed = (Fixed64)input.ReadFloat();
                         break;
                     case 6:
-                        item.Distance = input.ReadFloat();
+                        item.Distance = (Fixed64)input.ReadFloat();
                         break;
                     case 7:
-                        item.RadiusStart = input.ReadFloat();
+                        item.RadiusStart = (Fixed64)input.ReadFloat();
                         break;
                     case 8:
-                        item.RadiusEnd = input.ReadFloat();
+                        item.RadiusEnd = (Fixed64)input.ReadFloat();
                         break;
                     case 9:
                         item.DestroyOnHit = input.ReadBool();
@@ -117,13 +125,52 @@ namespace GameContentEditor
                         item.DestroySeconds = input.ReadFloat();
                         break;
                     case 14:
-                        item.OffsetX = input.ReadFloat();
+                        item.OffsetX = (Fixed64)input.ReadFloat();
                         break;
                     case 15:
-                        item.OffsetY = input.ReadFloat();
+                        item.OffsetY = (Fixed64)input.ReadFloat();
                         break;
                     case 16:
-                        item.OffsetZ = input.ReadFloat();
+                        item.OffsetZ = (Fixed64)input.ReadFloat();
+                        break;
+                    case 17:
+                        item.Speed = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 18:
+                        item.Distance = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 19:
+                        item.RadiusStart = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 20:
+                        item.RadiusEnd = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 21:
+                        item.OffsetX = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 22:
+                        item.OffsetY = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 23:
+                        item.OffsetZ = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 24:
+                        item.TrackDistance = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 25:
+                        item.TrackSeconds = input.ReadFloat();
+                        break;
+                    case 29:
+                        item.Pitch = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 30:
+                        item.Yaw = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 31:
+                        item.Roll = Fixed64.FromRaw(input.ReadSFixed64());
+                        break;
+                    case 32:
+                        item.AimRelative = input.ReadBool();
                         break;
                     default:
                         input.SkipLastField();
@@ -132,6 +179,12 @@ namespace GameContentEditor
             }
 
             return item;
+        }
+
+        static void WriteRaw(CodedOutputStream output, int field, Fixed64 value)
+        {
+            output.WriteTag(field, WireFormat.WireType.Fixed64);
+            output.WriteSFixed64(value.m_rawValue);
         }
     }
 
@@ -199,6 +252,12 @@ namespace GameContentEditor
                     OffsetX = frame.OffsetX,
                     OffsetY = frame.OffsetY,
                     OffsetZ = frame.OffsetZ,
+                    Pitch = frame.Pitch,
+                    Yaw = frame.Yaw,
+                    Roll = frame.Roll,
+                    AimRelative = frame.AimRelative,
+                    TrackDistance = frame.TrackDistance,
+                    TrackSeconds = frame.TrackSeconds,
                     StartSeconds = record == null ? frame.StartSeconds : PhaseEnd(record.Start),
                     HitSeconds = record == null ? frame.HitSeconds : PhaseEnd(record.Hit),
                     DestroySeconds = record == null ? frame.DestroySeconds : PhaseEnd(record.Destroy),

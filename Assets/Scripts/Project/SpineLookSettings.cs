@@ -21,7 +21,7 @@ namespace GameContentEditor
         public bool IgnoreZ;
         public bool AutoGroup;
 
-        /// <summary>第一格中心相对正前方的顺时针角度。0 是前后那套，两方向填 90 是左右那套。</summary>
+        /// <summary>第一格中心相对画面正上方的顺时针角度。0 是单位与摄像机同向，半格是 180° 除以朝向数量。</summary>
         public float GroupOffsetDegrees;
 
         public readonly List<string> Groups = new List<string>();

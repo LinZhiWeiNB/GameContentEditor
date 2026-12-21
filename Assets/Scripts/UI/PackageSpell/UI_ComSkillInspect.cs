@@ -9,6 +9,25 @@ namespace PackageSpell
     {
         public const string PackageName = "PackageSpell";
         public const string ResName = "ComSkillInspect";
+        public Controller m_cHoming;
+
+        public enum EcHoming
+        {
+            /// <summary>
+            /// null
+            /// <summary>
+            直线 = 0,
+            /// <summary>
+            /// null
+            /// <summary>
+            追踪 = 1,
+        }
+
+        public EcHoming GetSelectedIndexEcHoming()
+        {
+            return (EcHoming)m_cHoming.selectedIndex;
+        }
+
         public GGraph m_cardTags;
         public GTextField m_labelTags;
         public PackageCommon.UI_ButtonSecondary m_btnAddTag;
@@ -36,6 +55,12 @@ namespace PackageSpell
         public GTextField m_labelShotDistance;
         public GGraph m_bgShotDistance;
         public GTextInput m_inputShotDistance;
+        public GTextField m_labelShotTrack;
+        public GTextField m_labelShotTrackTime;
+        public GGraph m_bgShotTrack;
+        public GGraph m_bgShotTrackTime;
+        public GTextInput m_inputShotTrack;
+        public GTextInput m_inputShotTrackTime;
         public GTextField m_labelShotRadius0;
         public GTextField m_labelShotRadius1;
         public GGraph m_bgShotRadius0;
@@ -51,6 +76,14 @@ namespace PackageSpell
         public GTextInput m_inputShotX;
         public GTextInput m_inputShotY;
         public GTextInput m_inputShotZ;
+        public GTextField m_labelShotAim;
+        public GGraph m_bgShotPitch;
+        public GGraph m_bgShotYaw;
+        public GGraph m_bgShotRoll;
+        public GTextInput m_inputShotPitch;
+        public GTextInput m_inputShotYaw;
+        public GTextInput m_inputShotRoll;
+        public PackageCommon.UI_ButtonCheck m_shotAimRelative;
         public GTextField m_shotNote;
         public GGroup m_shot;
         public const string URL = "ui://skl4p8n2skin1";
@@ -64,6 +97,7 @@ namespace PackageSpell
         {
             base.ConstructFromXML(xml);
 
+            m_cHoming = GetControllerAt(0);
             m_cardTags = (GGraph)GetChildAt(0);
             m_labelTags = (GTextField)GetChildAt(1);
             m_btnAddTag = (PackageCommon.UI_ButtonSecondary)GetChildAt(2);
@@ -91,23 +125,37 @@ namespace PackageSpell
             m_labelShotDistance = (GTextField)GetChildAt(24);
             m_bgShotDistance = (GGraph)GetChildAt(25);
             m_inputShotDistance = (GTextInput)GetChildAt(26);
-            m_labelShotRadius0 = (GTextField)GetChildAt(27);
-            m_labelShotRadius1 = (GTextField)GetChildAt(28);
-            m_bgShotRadius0 = (GGraph)GetChildAt(29);
-            m_bgShotRadius1 = (GGraph)GetChildAt(30);
-            m_inputShotRadius0 = (GTextInput)GetChildAt(31);
-            m_inputShotRadius1 = (GTextInput)GetChildAt(32);
-            m_shotDestroy = (PackageCommon.UI_ButtonCheck)GetChildAt(33);
-            m_shotDodge = (PackageCommon.UI_ButtonCheck)GetChildAt(34);
-            m_labelShotOrigin = (GTextField)GetChildAt(35);
-            m_bgShotX = (GGraph)GetChildAt(36);
-            m_bgShotY = (GGraph)GetChildAt(37);
-            m_bgShotZ = (GGraph)GetChildAt(38);
-            m_inputShotX = (GTextInput)GetChildAt(39);
-            m_inputShotY = (GTextInput)GetChildAt(40);
-            m_inputShotZ = (GTextInput)GetChildAt(41);
-            m_shotNote = (GTextField)GetChildAt(42);
-            m_shot = (GGroup)GetChildAt(43);
+            m_labelShotTrack = (GTextField)GetChildAt(27);
+            m_labelShotTrackTime = (GTextField)GetChildAt(28);
+            m_bgShotTrack = (GGraph)GetChildAt(29);
+            m_bgShotTrackTime = (GGraph)GetChildAt(30);
+            m_inputShotTrack = (GTextInput)GetChildAt(31);
+            m_inputShotTrackTime = (GTextInput)GetChildAt(32);
+            m_labelShotRadius0 = (GTextField)GetChildAt(33);
+            m_labelShotRadius1 = (GTextField)GetChildAt(34);
+            m_bgShotRadius0 = (GGraph)GetChildAt(35);
+            m_bgShotRadius1 = (GGraph)GetChildAt(36);
+            m_inputShotRadius0 = (GTextInput)GetChildAt(37);
+            m_inputShotRadius1 = (GTextInput)GetChildAt(38);
+            m_shotDestroy = (PackageCommon.UI_ButtonCheck)GetChildAt(39);
+            m_shotDodge = (PackageCommon.UI_ButtonCheck)GetChildAt(40);
+            m_labelShotOrigin = (GTextField)GetChildAt(41);
+            m_bgShotX = (GGraph)GetChildAt(42);
+            m_bgShotY = (GGraph)GetChildAt(43);
+            m_bgShotZ = (GGraph)GetChildAt(44);
+            m_inputShotX = (GTextInput)GetChildAt(45);
+            m_inputShotY = (GTextInput)GetChildAt(46);
+            m_inputShotZ = (GTextInput)GetChildAt(47);
+            m_labelShotAim = (GTextField)GetChildAt(48);
+            m_bgShotPitch = (GGraph)GetChildAt(49);
+            m_bgShotYaw = (GGraph)GetChildAt(50);
+            m_bgShotRoll = (GGraph)GetChildAt(51);
+            m_inputShotPitch = (GTextInput)GetChildAt(52);
+            m_inputShotYaw = (GTextInput)GetChildAt(53);
+            m_inputShotRoll = (GTextInput)GetChildAt(54);
+            m_shotAimRelative = (PackageCommon.UI_ButtonCheck)GetChildAt(55);
+            m_shotNote = (GTextField)GetChildAt(56);
+            m_shot = (GGroup)GetChildAt(57);
         }
     }
 }

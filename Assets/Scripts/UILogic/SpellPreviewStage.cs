@@ -438,7 +438,7 @@ namespace UILogic
         {
             if (_stage == null || frame == null)
                 return;
-            _stage.ApplyShots(frame);
+            _stage.ClearShots();
             var actors = _stage.GetComponentsInChildren<PreviewActor>(true);
             for (var i = 0; i < frame.Units.Count; i++)
             {

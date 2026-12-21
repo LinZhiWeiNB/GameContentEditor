@@ -44,9 +44,11 @@ namespace UILogic
         public sealed class Shot
         {
             public ulong Id;
+            public ulong ProjectileId;
             public Vector3 Position;
             public Vector3 Facing;
             public int Phase;
+            public float PhaseTime;
         }
 
         public sealed class Unit
@@ -90,6 +92,7 @@ namespace UILogic
             };
             try
             {
+                ProjectileRuntime.PublishViews = true;
                 for (var i = 0; i < ProjectSession.Sources.Count; i++)
                 {
                     var module = ProjectSession.Sources[i].Module;
@@ -223,9 +226,11 @@ namespace UILogic
                         sample.Projectiles.Add(new Shot
                         {
                             Id = view.Id,
+                            ProjectileId = view.ProjectileId,
                             Position = new Vector3(view.X, view.Y, view.Z),
                             Facing = new Vector3(view.ForwardX, view.ForwardY, view.ForwardZ),
                             Phase = view.Phase,
+                            PhaseTime = view.PhaseTime,
                         });
                     }
 
@@ -253,6 +258,7 @@ namespace UILogic
             }
             finally
             {
+                ProjectileRuntime.PublishViews = false;
                 SpellDebug.Listener = previous;
                 startup.Dispose();
                 if (world.IsCreated)

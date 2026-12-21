@@ -12,23 +12,26 @@ namespace UILogic
     public class PanelProjectSettings : FguiPanelBase
     {
         UI_PanelProjectSettings view;
+        GComponent _body;
         bool _mod;
         uint _plugins;
         uint _gameKind;
         string _pendingFolder;
+        readonly SpineDirectionWheel _directions = new SpineDirectionWheel();
 
         public override void Start(object[] data)
         {
             view = (UI_PanelProjectSettings)FGUIComponent;
+            _body = view.GetChild("form") as GComponent;
+            if (_body == null)
+                _body = view;
             _mod = ProjectSession.AuthorId != 0;
             _plugins = _mod ? ProjectSession.GameRenderPlugins() : ProjectSession.Archive.RenderPlugins;
             _pendingFolder = Path.GetDirectoryName(ProjectSession.ArchivePath) ?? "";
-            view.m_cRole.selectedIndex = _mod
-                ? (int)UI_PanelProjectSettings.EcRole.模组作者
-                : (int)UI_PanelProjectSettings.EcRole.游戏开发者;
-            view.m_inputName.text = ProjectSession.Archive.Name ?? "";
-            view.m_folder.text = _pendingFolder;
-            var fps = view.GetChild("inputLogicFps") as GTextInput;
+            _body.GetController("cRole").selectedIndex = _mod ? 1 : 0;
+            ((GTextInput)_body.GetChild("inputName")).text = ProjectSession.Archive.Name ?? "";
+            ((GTextField)_body.GetChild("folder")).text = _pendingFolder;
+            var fps = _body.GetChild("inputLogicFps") as GTextInput;
             if (fps != null)
             {
                 fps.text = ProjectSession.LogicFrameRate.ToString();
@@ -36,27 +39,28 @@ namespace UILogic
             view.m_cMessage.selectedIndex = (int)UI_PanelProjectSettings.EcMessage.空;
             view.m_message.text = "";
             BindGameKind();
-            BindCheck(view.m_checkParticles, GameDataRenderPlugins.Particles);
-            BindCheck(view.m_checkVfx, GameDataRenderPlugins.Vfx);
-            BindCheck(view.m_checkSpine, GameDataRenderPlugins.Spine);
-            BindCheck(view.m_checkAnimation, GameDataRenderPlugins.Animation);
-            view.m_checkSpine.onChanged.Add(RefreshSpine);
+            BindCheck((GButton)_body.GetChild("checkParticles"), GameDataRenderPlugins.Particles);
+            BindCheck((GButton)_body.GetChild("checkVfx"), GameDataRenderPlugins.Vfx);
+            BindCheck((GButton)_body.GetChild("checkSpine"), GameDataRenderPlugins.Spine);
+            BindCheck((GButton)_body.GetChild("checkAnimation"), GameDataRenderPlugins.Animation);
+            ((GButton)_body.GetChild("checkSpine")).onChanged.Add(RefreshSpine);
             BindSpine();
             view.m_btnBack.onClick.Set(RequestClose);
             view.m_btnSave.onClick.Add(Save);
-            view.m_btnMigrate.onClick.Add(PickFolder);
+            ((GButton)_body.GetChild("btnMigrate")).onClick.Add(PickFolder);
             if (_mod)
             {
-                view.m_btnAddSource.onClick.Add(AddSource);
-                view.m_sources.itemRenderer = RenderSource;
-                view.m_sources.numItems = ProjectSession.Sources.Count;
+                ((GButton)_body.GetChild("btnAddSource")).onClick.Add(AddSource);
+                var sources = (GList)_body.GetChild("sources");
+                sources.itemRenderer = RenderSource;
+                sources.numItems = ProjectSession.Sources.Count;
             }
         }
 
         void BindGameKind()
         {
             _gameKind = ProjectSession.Archive == null ? 0u : ProjectSession.Archive.GameKind;
-            var box = view.GetChild("comboGame") as GComboBox;
+            var box = _body.GetChild("comboGame") as GComboBox;
             if (box == null)
             {
                 return;
@@ -84,10 +88,10 @@ namespace UILogic
 
         void RefreshSpine()
         {
-            var controller = view.GetController("cSpine");
+            var controller = _body.GetController("cSpine");
             if (controller != null)
                 controller.selectedIndex = (_plugins & GameDataRenderPlugins.Spine) != 0 ? 1 : 0;
-            var root = view.GetChild("spinePreview") as GComponent;
+            var root = _body.GetChild("spinePreview") as GComponent;
             var auto = root == null ? null : root.GetController("cAuto");
             if (auto != null)
                 auto.selectedIndex = ProjectSession.CurrentSpineLook().AutoGroup ? 1 : 0;
@@ -96,12 +100,17 @@ namespace UILogic
         void BindSpine()
         {
             RefreshSpine();
-            var root = view.GetChild("spinePreview") as GComponent;
+            var root = _body.GetChild("spinePreview") as GComponent;
             if (root == null)
                 return;
             var settings = ProjectSession.CurrentSpineLook();
             var editable = !_mod;
-            BindLook(root, "checkFace", settings.FaceCamera, editable, value => settings.FaceCamera = value);
+            BindLook(root, "checkFace", settings.FaceCamera, editable, value =>
+            {
+                settings.FaceCamera = value;
+                ShowFaceAxes(root, value);
+            });
+            ShowFaceAxes(root, settings.FaceCamera);
             BindLook(root, "checkIgnoreX", settings.IgnoreX, editable, value => settings.IgnoreX = value);
             BindLook(root, "checkIgnoreY", settings.IgnoreY, editable, value => settings.IgnoreY = value);
             BindLook(root, "checkIgnoreZ", settings.IgnoreZ, editable, value => settings.IgnoreZ = value);
@@ -115,7 +124,7 @@ namespace UILogic
             {
                 help.onClick.Set(() => PanelBlank.Show(
                     "自动判断群组",
-                    "如果 Spine 动画统一使用正反面或 n 方向设计，可以根据单位朝向和摄像机视角算出当前该用哪个群组。正前方是摄像机看见单位正面的方向，其余群组从正前方按顺时针填写。起始偏移把第一格的中心从正前方顺时针转开：两方向填 0 是前后，填 90 是左右。只做了一半方向时，另一半勾选镜像反转，播放时会把骨架水平翻过来。"));
+                    "如果 Spine 动画统一使用正反面或 n 方向设计，可以根据单位朝向和摄像机朝向在水平面上的夹角选出群组。两者同向时是画面正上方，圆的上方就是这个方向，其余格子按画面顺时针排开。点一格，在圆心填写群组名，需要翻面的勾上镜像反转。起始偏移选第一格朝上时，第一格的中心在正上方。选错开半格时，整圈按当前朝向数量错开半格，正上方落在两格分界上：两格是 90°，四格是 45°，八格是 22.5°。改朝向数量或起始偏移时，圆会立刻转过去。只做了一半方向时，另一半勾选镜像反转，播放时会把骨架水平翻过来。"));
             }
 
             var count = root.GetChild("inputCount") as GTextInput;
@@ -124,14 +133,46 @@ namespace UILogic
                 count.text = settings.Groups.Count.ToString();
                 count.touchable = editable;
                 if (editable)
-                    count.onChanged.Set(() => ResizeDirections(root, settings, count));
+                    count.onChanged.Set(() =>
+                    {
+                        ResizeDirections(root, settings, count);
+                        RefreshDirections(root);
+                    });
             }
 
             var offset = root.GetChild("inputOffset") as GTextInput;
+            var offsetBox = root.GetChild("comboOffset") as GComboBox;
+            if (offsetBox != null)
+            {
+                offsetBox.items = new[] { "第一格朝上", "错开半格", "自定义" };
+                offsetBox.values = new[] { "center", "half", "custom" };
+                var page = OffsetPage(settings.GroupOffsetDegrees, settings.Groups.Count);
+                offsetBox.value = page == 0 ? "center" : page == 1 ? "half" : "custom";
+                offsetBox.touchable = editable;
+                ShowOffset(root, page);
+                if (editable)
+                {
+                    offsetBox.onChanged.Set(() =>
+                    {
+                        var next = offsetBox.value == "half" ? 1 : offsetBox.value == "custom" ? 2 : 0;
+                        if (next == 0)
+                            settings.GroupOffsetDegrees = 0f;
+                        else if (next == 1)
+                            settings.GroupOffsetDegrees = HalfSector(settings.Groups.Count);
+                        if (offset != null && next != 2)
+                            offset.text = settings.GroupOffsetDegrees.ToString("0.##");
+                        ShowOffset(root, next);
+                        RefreshDirections(root);
+                    });
+                }
+            }
+
             if (offset != null)
             {
                 offset.text = settings.GroupOffsetDegrees.ToString("0.##");
                 offset.touchable = editable;
+                if (offsetBox == null)
+                    ShowOffset(root, 2);
                 if (editable)
                 {
                     offset.onChanged.Set(() =>
@@ -139,17 +180,100 @@ namespace UILogic
                         var text = (offset.text ?? "").Trim();
                         if (text.Length == 0 || text == "-" || text == "." || text == "-.")
                             return;
-                        if (float.TryParse(text, out var degrees))
-                            settings.GroupOffsetDegrees = degrees;
+                        if (!float.TryParse(text, out var degrees))
+                            return;
+                        settings.GroupOffsetDegrees = degrees;
+                        RefreshDirections(root);
                     });
                 }
             }
 
+            var wheel = root.GetChild("wheel") as GComponent;
+            if (wheel != null)
+                _directions.Show(wheel, settings, editable);
             var list = root.GetChild("directions") as GList;
-            if (list == null)
+            if (list == null || wheel != null)
                 return;
             list.itemRenderer = (index, obj) => RenderDirection(settings, index, obj, editable);
             list.numItems = settings.Groups.Count;
+        }
+
+        static void ShowFaceAxes(GComponent root, bool face)
+        {
+            var controller = root.GetController("cFace");
+            if (controller != null)
+            {
+                controller.selectedIndex = face ? 1 : 0;
+                return;
+            }
+
+            SetShown(root, "checkIgnoreX", face);
+            SetShown(root, "checkIgnoreY", face);
+            SetShown(root, "checkIgnoreZ", face);
+        }
+
+        static void ShowOffset(GComponent root, int page)
+        {
+            var controller = root.GetController("cOffset");
+            if (controller != null)
+            {
+                controller.selectedIndex = page;
+                return;
+            }
+
+            var custom = page == 2;
+            SetShown(root, "bgOffset", custom);
+            SetShown(root, "inputOffset", custom);
+            SetShown(root, "offsetUnit", custom);
+        }
+
+        static int OffsetPage(float degrees, int count)
+        {
+            if (Mathf.Abs(degrees) < 0.5f)
+                return 0;
+            var half = HalfSector(count);
+            if (half > 0.5f && Mathf.Abs(degrees - half) < 0.5f)
+                return 1;
+            return 2;
+        }
+
+        static float HalfSector(int count)
+        {
+            if (count < 2)
+                return 0f;
+            return 180f / count;
+        }
+
+        void RefreshDirections(GComponent root)
+        {
+            RefreshDirectionTitles(root);
+            _directions.Refresh();
+        }
+
+        static void RefreshDirectionTitles(GComponent root)
+        {
+            var list = root.GetChild("directions") as GList;
+            if (list != null)
+                list.numItems = list.numItems;
+        }
+
+        static string DirectionTitle(SpineLookSettings settings, int index)
+        {
+            if (index != 0)
+                return "顺时针 " + index;
+            if (Mathf.Abs(settings.GroupOffsetDegrees) < 0.5f)
+                return "正上方";
+            var half = HalfSector(settings.Groups.Count);
+            if (half > 0.5f && Mathf.Abs(settings.GroupOffsetDegrees - half) < 0.5f)
+                return "半格处";
+            return "起始";
+        }
+
+        static void SetShown(GComponent root, string name, bool shown)
+        {
+            var child = root.GetChild(name);
+            if (child != null)
+                child.visible = shown;
         }
 
         static void BindLook(GComponent root, string name, bool selected, bool editable, Action<bool> assign)
@@ -170,6 +294,15 @@ namespace UILogic
             if (text.Length > 0 && !int.TryParse(text, out value))
                 return;
             settings.Resize(value);
+            var box = root.GetChild("comboOffset") as GComboBox;
+            if (box != null && box.value == "half")
+            {
+                settings.GroupOffsetDegrees = HalfSector(settings.Groups.Count);
+                var offset = root.GetChild("inputOffset") as GTextInput;
+                if (offset != null)
+                    offset.text = settings.GroupOffsetDegrees.ToString("0.##");
+            }
+
             var list = root.GetChild("directions") as GList;
             if (list != null)
                 list.numItems = settings.Groups.Count;
@@ -181,9 +314,7 @@ namespace UILogic
             if (row == null)
                 return;
             if (row.GetChild("title") is GTextField title)
-                title.text = index == 0
-                    ? (Mathf.Abs(settings.GroupOffsetDegrees) < 0.5f ? "正前方" : "起始")
-                    : "顺时针 " + index;
+                title.text = DirectionTitle(settings, index);
             if (row.GetChild("input") is GTextInput input)
             {
                 input.touchable = editable;
@@ -242,7 +373,7 @@ namespace UILogic
             }
 
             _pendingFolder = folder;
-            view.m_folder.text = folder;
+            ((GTextField)_body.GetChild("folder")).text = folder;
             view.m_cMessage.selectedIndex = (int)UI_PanelProjectSettings.EcMessage.空;
             view.m_message.text = "";
         }
@@ -273,18 +404,18 @@ namespace UILogic
         bool Apply(out string error)
         {
             var rate = ProjectSession.LogicFrameRate;
-            var fps = view.GetChild("inputLogicFps") as GTextInput;
+            var fps = _body.GetChild("inputLogicFps") as GTextInput;
             if (fps != null && (!uint.TryParse((fps.text ?? "").Trim(), out rate) || rate < 1 || rate > 240))
             {
                 error = "逻辑帧率要填 1 到 240 的整数。";
                 return false;
             }
 
-            var ok = ProjectSession.UpdateSettings(view.m_inputName.text, _pendingFolder, _plugins, rate, _gameKind, out error);
+            var ok = ProjectSession.UpdateSettings(((GTextInput)_body.GetChild("inputName")).text, _pendingFolder, _plugins, rate, _gameKind, out error);
             if (ok || error == "新存档已经写好，原来的文件还在。")
             {
                 _pendingFolder = Path.GetDirectoryName(ProjectSession.ArchivePath) ?? _pendingFolder;
-                view.m_folder.text = _pendingFolder;
+                ((GTextField)_body.GetChild("folder")).text = _pendingFolder;
                 SpellPreviewStage.ApplyGameKind();
             }
 
@@ -315,7 +446,7 @@ namespace UILogic
 
             view.m_cMessage.selectedIndex = (int)UI_PanelProjectSettings.EcMessage.空;
             view.m_message.text = "";
-            view.m_sources.numItems = ProjectSession.Sources.Count;
+            ((GList)_body.GetChild("sources")).numItems = ProjectSession.Sources.Count;
         }
 
         void RenderSource(int index, GObject item)
@@ -359,7 +490,7 @@ namespace UILogic
 
             view.m_cMessage.selectedIndex = (int)UI_PanelProjectSettings.EcMessage.空;
             view.m_message.text = "";
-            view.m_sources.numItems = ProjectSession.Sources.Count;
+            ((GList)_body.GetChild("sources")).numItems = ProjectSession.Sources.Count;
         }
 
         static string WarningText(LoadedSource source)

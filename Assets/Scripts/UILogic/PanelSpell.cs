@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using FairyGUI;
+using FixedMathSharp;
 using Google.Protobuf;
 using PackageAtrribute;
 using PackageCommon;
@@ -41,15 +42,21 @@ namespace UILogic
             public bool Projectile;
             public ulong ProjectileId;
             public int ShotMotion = 1;
-            public float ShotSpeed = 8f;
-            public float ShotDistance = 12f;
-            public float ShotRadius0 = 0.5f;
-            public float ShotRadius1 = 0.5f;
+            public Fixed64 ShotSpeed = (Fixed64)8;
+            public Fixed64 ShotDistance = (Fixed64)12;
+            public Fixed64 ShotRadius0 = (Fixed64)1 / (Fixed64)2;
+            public Fixed64 ShotRadius1 = (Fixed64)1 / (Fixed64)2;
             public bool ShotDestroy;
             public bool ShotDodge;
-            public float ShotX;
-            public float ShotY;
-            public float ShotZ;
+            public Fixed64 ShotX;
+            public Fixed64 ShotY;
+            public Fixed64 ShotZ;
+            public Fixed64 ShotPitch;
+            public Fixed64 ShotYaw;
+            public Fixed64 ShotRoll;
+            public bool ShotAimRelative = true;
+            public Fixed64 ShotTrackDistance;
+            public float ShotTrackSeconds;
             public bool End;
             public bool Interrupt;
             public bool LegacyCooldown;
@@ -2911,15 +2918,70 @@ namespace UILogic
             SetShotText("inputShotX", key.ShotX);
             SetShotText("inputShotY", key.ShotY);
             SetShotText("inputShotZ", key.ShotZ);
+            SetShotText("inputShotPitch", key.ShotPitch);
+            SetShotText("inputShotYaw", key.ShotYaw);
+            SetShotText("inputShotRoll", key.ShotRoll);
+            var relative = Btn(SkillRoot(), "shotAimRelative");
+            if (relative != null)
+                relative.selected = key.ShotAimRelative;
             var destroy = Btn(SkillRoot(), "shotDestroy");
             if (destroy != null)
                 destroy.selected = key.ShotDestroy;
             var dodge = Btn(SkillRoot(), "shotDodge");
             if (dodge != null)
                 dodge.selected = key.ShotDodge;
+            SetShotText("inputShotTrack", key.ShotTrackDistance);
+            SetShotFloat("inputShotTrackTime", key.ShotTrackSeconds);
+            var homing = SkillRoot() == null ? null : SkillRoot().GetController("cHoming");
+            if (homing != null)
+                homing.selectedIndex = key.ShotMotion == SpellProjectileLaunch.Homing ? 1 : 0;
+            ShowShotRadius(key.ShotMotion == SpellProjectileLaunch.Homing);
         }
 
-        void SetShotText(string name, float value)
+        void ShowShotRadius(bool homing)
+        {
+            var root = SkillRoot();
+            var label = root == null ? null : root.GetChild("labelShotRadius0") as GTextField;
+            if (label != null)
+                label.text = homing ? "保持距离" : "起始半径";
+            SetShotShown(root, "labelShotRadius1", !homing);
+            SetShotShown(root, "bgShotRadius1", !homing);
+            SetShotShown(root, "inputShotRadius1", !homing);
+            SetShotSize(root, "labelShotRadius0", homing ? 288f : 140f, 18f);
+            SetShotSize(root, "bgShotRadius0", homing ? 288f : 140f, 32f);
+            SetShotSize(root, "inputShotRadius0", homing ? 272f : 124f, 32f);
+            SetShotShown(root, "labelShotAim", !homing);
+            SetShotShown(root, "bgShotPitch", !homing);
+            SetShotShown(root, "bgShotYaw", !homing);
+            SetShotShown(root, "bgShotRoll", !homing);
+            SetShotShown(root, "inputShotPitch", !homing);
+            SetShotShown(root, "inputShotYaw", !homing);
+            SetShotShown(root, "inputShotRoll", !homing);
+            SetShotShown(root, "shotAimRelative", !homing);
+        }
+
+        static void SetShotShown(GComponent root, string name, bool shown)
+        {
+            var child = root == null ? null : root.GetChild(name);
+            if (child != null)
+                child.visible = shown;
+        }
+
+        static void SetShotSize(GComponent root, string name, float width, float height)
+        {
+            var child = root == null ? null : root.GetChild(name);
+            if (child != null)
+                child.SetSize(width, height);
+        }
+
+        void SetShotText(string name, Fixed64 value)
+        {
+            var input = Input(SkillRoot(), name);
+            if (input != null)
+                input.text = value.ToString("0.###", CultureInfo.InvariantCulture);
+        }
+
+        void SetShotFloat(string name, float value)
         {
             var input = Input(SkillRoot(), name);
             if (input != null)
@@ -2940,15 +3002,26 @@ namespace UILogic
                     key.ShotMotion = key.ShotMotion == SpellProjectileLaunch.Homing
                         ? SpellProjectileLaunch.Linear
                         : SpellProjectileLaunch.Homing;
+                    motion.title = key.ShotMotion == SpellProjectileLaunch.Homing ? "追踪" : "直线";
+                    var homing = SkillRoot() == null ? null : SkillRoot().GetController("cHoming");
+                    if (homing != null)
+                        homing.selectedIndex = key.ShotMotion == SpellProjectileLaunch.Homing ? 1 : 0;
+                    ShowShotRadius(key.ShotMotion == SpellProjectileLaunch.Homing);
                     RecordLogic();
                 });
-            BindShotFloat("inputShotSpeed", (key, value) => key.ShotSpeed = value);
-            BindShotFloat("inputShotDistance", (key, value) => key.ShotDistance = value);
-            BindShotFloat("inputShotRadius0", (key, value) => key.ShotRadius0 = value);
-            BindShotFloat("inputShotRadius1", (key, value) => key.ShotRadius1 = value);
-            BindShotFloat("inputShotX", (key, value) => key.ShotX = value);
-            BindShotFloat("inputShotY", (key, value) => key.ShotY = value);
-            BindShotFloat("inputShotZ", (key, value) => key.ShotZ = value);
+            BindShotFixed("inputShotSpeed", (key, value) => key.ShotSpeed = NonNegative(value));
+            BindShotFixed("inputShotDistance", (key, value) => key.ShotDistance = NonNegative(value));
+            BindShotFixed("inputShotRadius0", (key, value) => key.ShotRadius0 = NonNegative(value));
+            BindShotFixed("inputShotRadius1", (key, value) => key.ShotRadius1 = NonNegative(value));
+            BindShotFixed("inputShotX", (key, value) => key.ShotX = value);
+            BindShotFixed("inputShotY", (key, value) => key.ShotY = value);
+            BindShotFixed("inputShotZ", (key, value) => key.ShotZ = value);
+            BindShotFixed("inputShotPitch", (key, value) => key.ShotPitch = value);
+            BindShotFixed("inputShotYaw", (key, value) => key.ShotYaw = value);
+            BindShotFixed("inputShotRoll", (key, value) => key.ShotRoll = value);
+            BindShotCheck("shotAimRelative", (key, value) => key.ShotAimRelative = value);
+            BindShotFixed("inputShotTrack", (key, value) => key.ShotTrackDistance = NonNegative(value));
+            BindShotFloat("inputShotTrackTime", (key, value) => key.ShotTrackSeconds = value < 0f ? 0f : value);
             BindShotCheck("shotDestroy", (key, value) => key.ShotDestroy = value);
             BindShotCheck("shotDodge", (key, value) => key.ShotDodge = value);
         }
@@ -2983,6 +3056,26 @@ namespace UILogic
         bool ProjectileSelected()
         {
             return SkillSelected() && Current().Projectile;
+        }
+
+        static Fixed64 NonNegative(Fixed64 value)
+        {
+            return value < Fixed64.Zero ? Fixed64.Zero : value;
+        }
+
+        void BindShotFixed(string name, Action<KeyFrame, Fixed64> apply)
+        {
+            var input = Input(SkillRoot(), name);
+            if (input == null)
+                return;
+            input.onChanged.Add(() =>
+            {
+                if (_applying || !ProjectileSelected()) return;
+                if (!Fixed64.TryParse(input.text, CultureInfo.InvariantCulture, out var value))
+                    return;
+                apply(Current(), value);
+                RecordLogic();
+            });
         }
 
         void BindShotFloat(string name, Action<KeyFrame, float> apply)
@@ -4201,6 +4294,7 @@ namespace UILogic
                 _previewCatalog.Dispose();
             _previewCatalog = default;
             _samples.Clear();
+            ProjectileSpinePreview.Clear();
         }
 
         float LogicRate()
@@ -4297,6 +4391,7 @@ namespace UILogic
             if (frame < 0) frame = 0;
             if (frame >= _samples.Count) frame = _samples.Count - 1;
             SpellPreviewStage.ApplyFrame(_samples[frame], frame > 0 ? _samples[frame - 1] : null);
+            ProjectileSpinePreview.Show(_samples[frame].Projectiles, _play != null);
             var actor = SpellPreviewStage.Selected;
             if (actor != null && _cInspect != null
                 && _cInspect.selectedIndex != InspectSkill
@@ -4440,6 +4535,12 @@ namespace UILogic
                             OffsetX = key.ShotX,
                             OffsetY = key.ShotY,
                             OffsetZ = key.ShotZ,
+                            Pitch = key.ShotPitch,
+                            Yaw = key.ShotYaw,
+                            Roll = key.ShotRoll,
+                            AimRelative = key.ShotAimRelative,
+                            TrackDistance = key.ShotTrackDistance,
+                            TrackSeconds = key.ShotTrackSeconds,
                             StartSeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Start),
                             HitSeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Hit),
                             DestroySeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Destroy),
@@ -4616,6 +4717,12 @@ namespace UILogic
                     key.ShotX = shot.OffsetX;
                     key.ShotY = shot.OffsetY;
                     key.ShotZ = shot.OffsetZ;
+                    key.ShotPitch = shot.Pitch;
+                    key.ShotYaw = shot.Yaw;
+                    key.ShotRoll = shot.Roll;
+                    key.ShotAimRelative = shot.AimRelative;
+                    key.ShotTrackDistance = shot.TrackDistance;
+                    key.ShotTrackSeconds = shot.TrackSeconds;
                 }
 
                 skill.Keys.Add(key);

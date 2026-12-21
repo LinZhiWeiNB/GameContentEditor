@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="1600,900" overflow="scroll">
-  <controller name="cRole" pages="0,游戏开发者,1,模组作者" selected="0"/>
+<component size="1600,900">
   <controller name="cMessage" pages="0,空,1,错误,2,警告,3,成功" selected="0"/>
-  <controller name="cSpine" pages="0,关,1,开" selected="0"/>
   <displayList>
     <graph id="n0_mnp01" name="bg" xy="0,0" size="1600,900" type="rect" lineSize="0" fillColor="#ff16181d">
       <relation target="" sidePair="width-width,height-height"/>
     </graph>
+    <component id="n50_form" name="form" src="frm01" fileName="ComProjectSettingsForm.xml" xy="0,96" size="1600,804">
+      <relation target="" sidePair="width-width,height-height"/>
+    </component>
     <component id="n1_mnp01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="48,24" size="88,36">
       <Button title="返回"/>
     </component>
@@ -14,69 +15,6 @@
     <text id="n3_mnp01" name="message" xy="400,72" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text="">
       <gearColor controller="cMessage" pages="1,2,3" values="#ffe06a6a|#ffe0b060|#ffb7d4a8"/>
     </text>
-    <graph id="n30_mnp01" name="cardProject" xy="384,96" size="832,188" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n31_mnp01" name="cardLogic" xy="384,292" size="832,104" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n41_mnp01" name="cardGame" xy="384,404" size="832,104" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n32_mnp01" name="cardPlugins" xy="384,516" size="832,140" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <graph id="n33_mnp01" name="cardSources" xy="384,660" size="832,212" group="n40_mnp01" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8"/>
-    <text id="n4_mnp01" name="labelName" xy="400,108" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="项目名称"/>
-    <graph id="n5_mnp01" name="bgName" xy="400,136" size="800,36" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n6_mnp01" name="inputName" xy="412,136" size="776,36" fontSize="15" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="" singleLine="true" input="true" prompt="例如 符文模组" maxLength="32"/>
-    <text id="n7_mnp01" name="labelFolder" xy="400,188" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="项目文件夹"/>
-    <graph id="n8_mnp01" name="bgFolder" xy="400,216" size="640,36" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n9_mnp01" name="folder" xy="412,216" size="616,36" fontSize="15" color="#ffe8e6e3" vAlign="middle" autoSize="none" singleLine="true" text=""/>
-    <component id="n10_mnp01" name="btnMigrate" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1052,214" size="148,40">
-      <Button title="迁移目录"/>
-    </component>
-    <text id="n11_mnp01" name="folderHint" xy="400,260" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text="存档会移到所选文件夹，并按新位置重写数据包的相对路径。"/>
-    <text id="n23_mnp01" name="labelLogic" xy="400,296" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="逻辑帧率"/>
-    <graph id="n24_mnp01" name="bgLogic" xy="400,324" size="800,36" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
-    <text id="n25_mnp01" name="inputLogicFps" xy="412,324" size="776,36" fontSize="15" color="#ffe8e6e3" vAlign="middle" autoSize="none" text="30" singleLine="true" input="true" prompt="30" restrict="[0-9]" maxLength="3"/>
-    <text id="n26_mnp01" name="logicHint" xy="400,368" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text="时间轴和动画片段按这个帧率把秒换算成逻辑帧。"/>
-    <text id="n42_mnp01" name="labelGame" xy="400,416" size="240,24" fontSize="14" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="游戏类型"/>
-    <component id="n43_mnp01" name="comboGame" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="400,444" size="800,32">
-      <gearLook controller="cRole" pages="1" values="1,0,0,0" default="1,0,0,1"/>
-      <ComboBox visibleItemCount="8"/>
-    </component>
-    <text id="n44_mnp01" name="gameHint" xy="400,480" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text="自由移动可以放在任意位置。四边形战棋按 1×1 的格子摆放，单位站在格子中心。">
-      <gearText controller="cRole" pages="1" values="游戏类型来自已载入的游戏数据包，不能在模组里修改。"/>
-    </text>
-    <text id="n12_mnp01" name="pluginTitle" xy="400,516" size="240,28" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="渲染插件"/>
-    <text id="n13_mnp01" name="pluginHint" xy="400,548" size="800,22" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text="导出时会把这些开关写成位掩码，放进游戏数据包。">
-      <gearText controller="cRole" pages="1" values="这些开关来自已载入的游戏数据包，不能在模组里修改。"/>
-    </text>
-    <component id="n14_mnp01" name="checkParticles" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="400,580" size="360,28">
-      <gearLook controller="cRole" pages="1" values="1,0,0,0" default="1,0,0,1"/>
-      <Button title="粒子"/>
-    </component>
-    <component id="n15_mnp01" name="checkVfx" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="800,580" size="360,28">
-      <gearLook controller="cRole" pages="1" values="1,0,0,0" default="1,0,0,1"/>
-      <Button title="新版粒子"/>
-    </component>
-    <component id="n16_mnp01" name="checkSpine" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="400,616" size="360,28">
-      <gearLook controller="cRole" pages="1" values="1,0,0,0" default="1,0,0,1"/>
-      <Button title="Spine"/>
-    </component>
-    <component id="n17_mnp01" name="checkAnimation" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="800,616" size="360,28">
-      <gearLook controller="cRole" pages="1" values="1,0,0,0" default="1,0,0,1"/>
-      <Button title="动画"/>
-    </component>
-    <graph id="n45_mnp01" name="cardSpine" xy="384,664" size="832,300" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
-      <gearDisplay controller="cSpine" pages="1"/>
-    </graph>
-    <component id="n46_mnp01" name="spinePreview" src="spv01" fileName="ComSpinePreview.xml" xy="400,676">
-      <gearDisplay controller="cSpine" pages="1"/>
-    </component>
-    <text id="n18_mnp01" name="labelSources" xy="400,668" size="240,28" group="n40_mnp01" fontSize="16" color="#ffe8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="载入的数据源"/>
-    <component id="n19_mnp01" name="btnAddSource" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="1052,664" size="148,36" group="n40_mnp01">
-      <Button title="添加数据源"/>
-    </component>
-    <text id="n20_mnp01" name="sourceHint" xy="400,704" size="800,22" group="n40_mnp01" fontSize="13" color="#ff8d887e" autoSize="none" singleLine="true" text="选择数据包来添加。属于游戏的显示为游戏数据源，其余显示为模组数据源。模组需要一份游戏数据源。"/>
-    <list id="n21_mnp01" name="sources" xy="400,736" size="800,120" group="n40_mnp01" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="8" defaultItem="ui://mskevjh6lpi04" autoClearItems="true"/>
-    <group id="n40_mnp01" name="modFields" xy="384,660" size="832,212" advanced="true">
-      <gearDisplay controller="cRole" pages="1"/>
-      <gearXY controller="cSpine" pages="1" values="384,980" default="384,660"/>
-    </group>
     <component id="n22_mnp01" name="btnSave" src="g8bt3" fileName="ButtonPrimary.xml" pkg="cmn4p8n2" xy="1040,26" size="160,40">
       <Button title="保存"/>
     </component>

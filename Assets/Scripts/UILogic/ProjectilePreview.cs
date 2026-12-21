@@ -38,6 +38,7 @@ namespace UILogic
             var views = new List<ProjectileView>();
             try
             {
+                ProjectileRuntime.PublishViews = true;
                 startup.AddProjectileLaunches(null, 1f / rate);
                 startup.Start(world);
                 var manager = world.EntityManager;
@@ -82,6 +83,7 @@ namespace UILogic
             }
             finally
             {
+                ProjectileRuntime.PublishViews = false;
                 startup.Dispose();
                 if (world.IsCreated)
                     world.Dispose();
@@ -91,7 +93,8 @@ namespace UILogic
         static int Frames(SpellProjectileLaunch launch, int rate)
         {
             var step = 1f / rate;
-            var travel = launch.Speed > 0.0001f ? launch.Distance / launch.Speed : 30f;
+            var speed = (float)launch.Speed;
+            var travel = speed > 0.0001f ? (float)launch.Distance / speed : 30f;
             var seconds = Mathf.Max(0f, launch.StartSeconds)
                           + Mathf.Max(0f, travel * step)
                           + Mathf.Max(0f, launch.HitSeconds)
