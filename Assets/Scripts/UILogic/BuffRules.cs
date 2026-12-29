@@ -558,22 +558,6 @@ namespace UILogic
             return "按属性的原始值填写。";
         }
 
-        public static bool TryParsePair(string text, out ulong id)
-        {
-            id = 0;
-            text = (text ?? "").Trim();
-            var split = text.Split(':');
-            if (split.Length != 2
-                || !uint.TryParse(split[0], out var author)
-                || !uint.TryParse(split[1], out var local))
-            {
-                return false;
-            }
-
-            id = ((ulong)author << 32) | local;
-            return true;
-        }
-
         public static BuffEffectConfig NewCurrentValue()
         {
             return new BuffEffectConfig
