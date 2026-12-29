@@ -124,10 +124,16 @@ namespace UILogic
         void RenderRow(int index, GObject obj)
         {
             var row = _shown[index];
-            var item = (UI_ItemSpell)obj;
+            var item = obj as GButton;
+            if (item == null)
+                return;
             item.title = row.Title;
-            item.m_meta.text = row.Meta;
-            item.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
+            var meta = item.GetChild("meta") as GTextField;
+            if (meta != null)
+                meta.text = row.Meta;
+            var tone = item.GetController("cTone");
+            if (tone != null)
+                tone.selectedIndex = 0;
             item.selected = _selected != null && row.Spell.Id == _selected.Id && row.Owned == _selectedOwned;
         }
 
@@ -307,16 +313,6 @@ namespace UILogic
 
         void ShowAdmission(SpellData spell)
         {
-            var formula = view.GetChild("admission");
-            if (formula != null)
-            {
-                formula.visible = false;
-                Place("deriveTitle", 312);
-                Place("deriveBlank", 352, 180);
-                Place("unitTitle", 556);
-                Place("unitBlank", 596, 260);
-            }
-
             var label = view.GetChild("labelAdmission");
             if (label != null)
                 label.visible = true;
@@ -328,16 +324,6 @@ namespace UILogic
                 ? null
                 : ProjectSession.FindSpell(ProjectSession.OwnModule, spell.Id) ?? spell;
             value.text = FormulaField.Shown(live == null ? "" : live.AdmissionCondition);
-        }
-
-        void Place(string name, float y, float height = -1f)
-        {
-            var child = view.GetChild(name);
-            if (child == null)
-                return;
-            child.y = y;
-            if (height >= 0f)
-                child.SetSize(child.width, height);
         }
 
         static string ActivationLabel(int activation)

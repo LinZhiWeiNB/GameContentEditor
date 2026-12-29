@@ -10,7 +10,7 @@ namespace PackageResource
         public const string PackageName = "PackageResource";
         public const string ResName = "ItemChoiceRow";
         public GTextField m_title;
-        public UI_ComboValue m_value;
+        public PackageCommon.UI_ComboValue m_value;
         public const string URL = "ui://res4p8n2spn16";
 
         public static UI_ItemChoiceRow CreateInstance()
@@ -23,7 +23,7 @@ namespace PackageResource
             base.ConstructFromXML(xml);
 
             m_title = (GTextField)GetChildAt(0);
-            m_value = (UI_ComboValue)GetChildAt(1);
+            m_value = (PackageCommon.UI_ComboValue)GetChildAt(1);
         }
     }
 }

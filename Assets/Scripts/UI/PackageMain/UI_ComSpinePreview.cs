@@ -81,7 +81,7 @@ namespace PackageMain
         public GGraph m_bgCount;
         public GTextInput m_inputCount;
         public GTextField m_labelOffset;
-        public PackageResource.UI_ComboValue m_comboOffset;
+        public PackageCommon.UI_ComboValue m_comboOffset;
         public GGraph m_bgOffset;
         public GTextInput m_inputOffset;
         public GTextField m_offsetUnit;
@@ -111,7 +111,7 @@ namespace PackageMain
             m_bgCount = (GGraph)GetChildAt(8);
             m_inputCount = (GTextInput)GetChildAt(9);
             m_labelOffset = (GTextField)GetChildAt(10);
-            m_comboOffset = (PackageResource.UI_ComboValue)GetChildAt(11);
+            m_comboOffset = (PackageCommon.UI_ComboValue)GetChildAt(11);
             m_bgOffset = (GGraph)GetChildAt(12);
             m_inputOffset = (GTextInput)GetChildAt(13);
             m_offsetUnit = (GTextField)GetChildAt(14);

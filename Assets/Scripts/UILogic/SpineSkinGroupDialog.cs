@@ -238,32 +238,6 @@ namespace UILogic
             return Clip(TriggerId, GroupId);
         }
 
-        public void ResolveSkins(string defaultSkin, List<string> into)
-        {
-            into.Clear();
-            for (var i = 0; i < Slots.Count; i++)
-            {
-                var slot = Slots[i];
-                var skin = ChosenSkin(slot);
-                if (skin == null) continue;
-                var name = Texture(slot.Id, skin.Id, GroupId);
-                if (string.IsNullOrEmpty(name)) continue;
-                if (!string.IsNullOrEmpty(defaultSkin) && string.Equals(name, defaultSkin, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                into.Add(name);
-            }
-        }
-
-        static SpineNamed ChosenSkin(SpineSlotSetup slot)
-        {
-            for (var i = 0; i < slot.Skins.Count; i++)
-            {
-                if (slot.Skins[i].Id == slot.Chosen) return slot.Skins[i];
-            }
-
-            return slot.Skins.Count > 0 ? slot.Skins[0] : null;
-        }
-
         static bool ContainsSkin(SpineSlotSetup slot, string id)
         {
             if (string.IsNullOrEmpty(id)) return false;
@@ -707,7 +681,7 @@ namespace UILogic
 
         void BindCells(GList list, Action<int, GComboBox> bind)
         {
-            list.itemRenderer = (index, obj) => bind(index, (UI_ComboValue)obj);
+            list.itemRenderer = (index, obj) => bind(index, (GComboBox)obj);
             list.numItems = _draft.Groups.Count;
         }
 

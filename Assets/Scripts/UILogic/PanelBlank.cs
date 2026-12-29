@@ -6,14 +6,14 @@ namespace UILogic
     /// <summary>还没设计内容的说明面板。只显示标题和一句说明。</summary>
     public class PanelBlank : FguiPanelBase
     {
-        const string Package = "PackageSpell";
+        const string Package = "PackageCommon";
         const string Panel = "PanelBlank";
 
         public static bool Show(string title, string hint)
         {
             if (!PanelLayer.Published(Package, Panel))
             {
-                Debug.LogWarning("PackageSpell 里还没有 PanelBlank，先在 FairyGUI 发布技能包。");
+                Debug.LogWarning("PackageCommon 里还没有 PanelBlank，先在 FairyGUI 发布共用包。");
                 return false;
             }
 

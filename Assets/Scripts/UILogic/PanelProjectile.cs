@@ -35,8 +35,10 @@ namespace UILogic
         GComponent _motion;
         GComponent _phases;
         GComponent _inspect;
+        GComponent _clipBody;
         GComponent _spine;
         GComponent _resource;
+        string _clipKind = "";
         TimelineBoard _board;
         readonly List<PhaseLane> _lanes = new List<PhaseLane>();
         bool _timelineLayout;
@@ -50,7 +52,6 @@ namespace UILogic
         GComboBox _comboTrigger;
         Controller _cPhase;
         Controller _cMotion;
-        Controller _cClip;
         Controller _cClipName;
         Controller _cSpineEnd;
         Controller _cPauseAt;
@@ -82,8 +83,8 @@ namespace UILogic
             _motion = _view.GetChild("motion") as GComponent;
             _phases = _view.GetChild("phases") as GComponent;
             _inspect = _view.GetChild("inspect") as GComponent;
-            _spine = _inspect == null ? null : _inspect.GetChild("spineInspect") as GComponent;
-            _resource = _inspect == null ? null : _inspect.GetChild("resourceClip") as GComponent;
+            FGUIPanelManager.Instance.LoadPackage("PackageSpell");
+            FGUIPanelManager.Instance.LoadPackage("PackageCommon");
             var timeline = _view.GetChild("timeline") as GComponent;
             _board = new TimelineBoard();
             _board.Attach(timeline);
@@ -93,20 +94,9 @@ namespace UILogic
             BindTransportKeys();
             BindPreviewSlider();
 
-            var backdrop = _view.GetChild("bg");
-            if (backdrop != null)
-                backdrop.visible = false;
-            StylePhaseTabs();
-
             _cPhase = _phases == null ? null : _phases.GetController("cPhase");
             _cMotion = _motion == null ? null : _motion.GetController("cMotion");
-            _cClip = _inspect == null ? null : _inspect.GetController("cClip");
-            _cClipName = _spine == null ? null : _spine.GetController("cClipName");
-            _cSpineEnd = _spine == null ? null : _spine.GetController("cSpineEnd");
-            _cPauseAt = _spine == null ? null : _spine.GetController("cPauseAt");
-            _pingpong = _spine == null ? null : _spine.GetChild("pingpong") as GButton;
             BindShell();
-            BindInspect();
             if (_record == null)
             {
                 FGUIPanelManager.Instance.Back();
@@ -141,7 +131,7 @@ namespace UILogic
             DeleteGesture.Unbind(this);
             StopPlay();
             UnbindTransportKeys();
-            SpellPreviewStage.ShowProjectiles(null);
+            SpellPreviewStage.ClearProjectiles();
             ProjectileSpinePreview.Clear();
             SaveActors();
             if (ProjectSession.IsOpen)
@@ -221,9 +211,61 @@ namespace UILogic
             });
         }
 
+        /// <summary>按当前片段类型挂上 Spine 或资源检视组件。</summary>
+        /// <param name="spine">是否为 Spine 片段。</param>
+        void MountClipInspect(bool spine)
+        {
+            var kind = _selected == null ? "" : spine ? "spine" : "resource";
+            if (_clipKind == kind && (_selected == null || _clipBody != null))
+                return;
+
+            UnmountClipInspect();
+            _clipKind = kind;
+            var empty = _inspect == null ? null : _inspect.GetChild("empty");
+            if (empty != null)
+                empty.visible = _selected == null;
+            if (_selected == null || _inspect == null)
+                return;
+
+            var component = spine ? "ComSpineClipInspect" : "ComResourceClipInspect";
+            _clipBody = UIPackage.CreateObject("PackageProjectile", component) as GComponent;
+            if (_clipBody == null)
+                return;
+            _clipBody.name = "clipBody";
+            _clipBody.SetXY(8f, 76f);
+            _clipBody.SetSize(304f, 468f);
+            _inspect.AddChild(_clipBody);
+            _spine = spine ? _clipBody.GetChild("spineInspect") as GComponent : null;
+            _resource = spine ? null : _clipBody.GetChild("resourceClip") as GComponent;
+            _cClipName = _spine == null ? null : _spine.GetController("cClipName");
+            _cSpineEnd = _spine == null ? null : _spine.GetController("cSpineEnd");
+            _cPauseAt = _spine == null ? null : _spine.GetController("cPauseAt");
+            _pingpong = _spine == null ? null : _spine.GetChild("pingpong") as GButton;
+            BindInspect();
+        }
+
+        /// <summary>卸下当前片段检视组件。</summary>
+        void UnmountClipInspect()
+        {
+            if (_clipBody != null)
+            {
+                _clipBody.Dispose();
+                _clipBody = null;
+            }
+
+            _spine = null;
+            _resource = null;
+            _cClipName = null;
+            _cSpineEnd = null;
+            _cPauseAt = null;
+            _pingpong = null;
+            _comboAnim = null;
+            _comboTrigger = null;
+        }
+
         void BindInspect()
         {
-            BindFloat(_inspect, "inputStart", value =>
+            BindFloat(_clipBody, "inputStart", value =>
             {
                 if (_selected == null)
                 {
@@ -233,7 +275,7 @@ namespace UILogic
                 _selected.StartSeconds = value;
                 MoveClipView();
             });
-            BindFloat(_inspect, "inputDuration", value =>
+            BindFloat(_clipBody, "inputDuration", value =>
             {
                 if (_selected == null)
                 {
@@ -244,7 +286,7 @@ namespace UILogic
                 AlignSpine(_selected);
                 MoveClipView();
             });
-            Click(_inspect, "btnData", PickSpine);
+            Click(_clipBody, "btnData", PickSpine);
             Click(_resource, "btnPick", PickResource);
             _comboAnim = _spine == null ? null : _spine.GetChild("comboAnim") as GComboBox;
             _comboTrigger = _spine == null ? null : _spine.GetChild("comboTrigger") as GComboBox;
@@ -362,7 +404,7 @@ namespace UILogic
                 ShowFlight(frame);
             else
             {
-                SpellPreviewStage.ShowProjectiles(null);
+                SpellPreviewStage.ClearProjectiles();
                 ProjectileSpinePreview.Clear();
             }
         }
@@ -688,8 +730,7 @@ namespace UILogic
             var spine = _selected != null && _selected.TypeId == SpineSpellTracks.TypeId.Value;
             var vfx = _selected != null && _selected.TypeId == VfxSpellTracks.TypeId.Value;
             var audio = _selected != null && _selected.TypeId == AudioSpellTracks.TypeId.Value;
-            if (_cClip != null)
-                _cClip.selectedIndex = _selected == null ? 0 : spine ? 1 : 2;
+            MountClipInspect(spine);
             PanelLayer.Text(_inspect, "kind", spine ? "Spine" : vfx ? "特效" : audio ? "音频" : "");
             FillTimes();
             if (spine)
@@ -718,7 +759,7 @@ namespace UILogic
                     _pingpong.selected = config.PingPong;
                 }
 
-                PanelLayer.Text(_inspect, "valueData", config.DataKey ?? "");
+                PanelLayer.Text(_clipBody, "valueData", config.DataKey ?? "");
                 LoadSpineChoices(config.DataKey);
                 var named = !string.IsNullOrEmpty(config.DataKey);
                 SpineClipEdit.Fill(_comboAnim, _animations, config.AnimationName, "选择动画",
@@ -761,8 +802,8 @@ namespace UILogic
         {
             var was = _applying;
             _applying = true;
-            SetText(Input(_inspect, "inputStart"), _selected == null ? "" : Format(_selected.StartSeconds));
-            SetText(Input(_inspect, "inputDuration"), _selected == null ? "" : Format(_selected.DurationSeconds));
+            SetText(Input(_clipBody, "inputStart"), _selected == null ? "" : Format(_selected.StartSeconds));
+            SetText(Input(_clipBody, "inputDuration"), _selected == null ? "" : Format(_selected.DurationSeconds));
             _applying = was;
         }
 
@@ -880,7 +921,7 @@ namespace UILogic
             var config = ReadSpine(_selected);
             edit(config);
             _selected.Parameters = Pack(config);
-            PanelLayer.Text(_inspect, "valueData", config.DataKey ?? "");
+            PanelLayer.Text(_clipBody, "valueData", config.DataKey ?? "");
             if (_clipView != null)
             {
                 _clipView.title = ClipTitle(_selected);
@@ -1037,7 +1078,7 @@ namespace UILogic
             if (_flight.Count == 0)
             {
                 _flightFrame = -1;
-                SpellPreviewStage.ShowProjectiles(null);
+                SpellPreviewStage.ClearProjectiles();
                 ProjectileSpinePreview.Clear();
                 return;
             }
@@ -1071,7 +1112,7 @@ namespace UILogic
 
         void PresentSpine(ProjectilePreview.Sample sample)
         {
-            SpellPreviewStage.ShowProjectiles(null);
+            SpellPreviewStage.ClearProjectiles();
             if (sample == null || sample.Shots.Count == 0 || _record == null)
             {
                 ProjectileSpinePreview.Clear();
@@ -1623,12 +1664,6 @@ namespace UILogic
             return view == null ? null : view.GetChild(name) as GTextInput;
         }
 
-        static string TextOf(GComponent view, string name)
-        {
-            var input = Input(view, name);
-            return input == null ? "" : input.text ?? "";
-        }
-
         static bool TryFloat(string text, out float value)
         {
             return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && value >= 0f;
@@ -1642,54 +1677,6 @@ namespace UILogic
         static string Format(float value)
         {
             return value.ToString("0.###", CultureInfo.InvariantCulture);
-        }
-
-        void StylePhaseTabs()
-        {
-            if (_phases == null)
-                return;
-            var names = new[] { "phaseStart", "phaseMove", "phaseHit", "phaseDestroy" };
-            var line = new Color32(0x6a, 0x9c, 0xff, 0xff);
-            var active = new Color32(0xe8, 0xe6, 0xe3, 0xff);
-            var idle = new Color32(0x8d, 0x88, 0x7e, 0xff);
-            for (var i = 0; i < names.Length; i++)
-            {
-                var button = _phases.GetChild(names[i]) as GButton;
-                if (button == null || button.GetChild("ring") == null)
-                    continue;
-                button.GetChild("ring").visible = false;
-                button.SetXY(8f + i * 72f, 0f);
-                button.SetSize(72f, 36f);
-                if (button.GetChild("dot") is GGraph dot)
-                {
-                    dot.touchable = false;
-                    dot.SetXY(0f, 34f);
-                    dot.SetSize(72f, 2f);
-                    dot.DrawRect(72f, 2f, 0, Color.clear, line);
-                }
-
-                var title = button.GetChild("title") as GTextField;
-                if (title != null)
-                {
-                    title.SetXY(0f, 0f);
-                    title.SetSize(72f, 32f);
-                    var format = title.textFormat;
-                    format.size = 15;
-                    format.align = AlignType.Center;
-                    title.textFormat = format;
-                }
-
-                var tab = button;
-                var label = title;
-                void Paint()
-                {
-                    if (label != null)
-                        label.color = tab.selected ? active : idle;
-                }
-
-                tab.onChanged.Add(Paint);
-                Paint();
-            }
         }
 
         void HideSpineField(string name)

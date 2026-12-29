@@ -21,19 +21,28 @@ namespace UILogic
             view.m_btnAttribute.onClick.Add(() => Open<PanelAttribute>(UI_PanelAttribute.PackageName, UI_PanelAttribute.ResName));
             view.m_btnTag.onClick.Add(() => Open<PanelTag>(UI_PanelTag.PackageName, UI_PanelTag.ResName));
             view.m_btnSpell.onClick.Add(() => Open<PanelSpellList>(UI_PanelSpellList.PackageName, UI_PanelSpellList.ResName));
-            view.m_btnBuff.onClick.Add(() => Open<PanelBuffList>(UI_PanelBuffList.PackageName, UI_PanelBuffList.ResName));
+            view.m_btnBuff.onClick.Add(() =>
+            {
+                if (!PanelLayer.Published("PackageBuff", "PanelBuffList"))
+                {
+                    UnityEngine.Debug.LogWarning("PackageBuff 里还没有 PanelBuffList，先在 FairyGUI 发布 Buff 包。");
+                    return;
+                }
+
+                Open<PanelBuffList>("PackageBuff", "PanelBuffList");
+            });
             var projectile = view.GetChild("btnProjectile");
             if (projectile != null)
             {
                 projectile.onClick.Add(() =>
                 {
-                    if (!PanelLayer.Published("PackageSpell", "PanelProjectileList"))
+                    if (!PanelLayer.Published("PackageProjectile", "PanelProjectileList"))
                     {
-                        UnityEngine.Debug.LogWarning("PackageSpell 里还没有 PanelProjectileList，先在 FairyGUI 发布技能包。");
+                        UnityEngine.Debug.LogWarning("PackageProjectile 里还没有 PanelProjectileList，先在 FairyGUI 发布弹道包。");
                         return;
                     }
 
-                    Open<PanelProjectileList>("PackageSpell", "PanelProjectileList");
+                    Open<PanelProjectileList>("PackageProjectile", "PanelProjectileList");
                 });
             }
             view.m_btnResources.onClick.Add(() => Open<PanelResource>(UI_PanelResource.PackageName, UI_PanelResource.ResName));

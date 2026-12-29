@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="320,560">
+  <displayList>
+    <graph id="n0_prj05" name="bg" xy="0,0" size="320,560" type="rect" lineSize="0" fillColor="#ff1e2128"/>
+    <text id="n1_prj05" name="title" xy="16,16" size="288,28" fontSize="18" color="#e8e6e3" vAlign="middle" autoSize="none" bold="true" singleLine="true" text="检视"/>
+    <text id="n2_prj05" name="kind" xy="16,48" size="288,20" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text=""/>
+    <text id="n3_prj05" name="empty" xy="16,88" size="288,40" fontSize="13" color="#8d887e" autoSize="none" text="选中一条片段后在这里配置。"/>
+  </displayList>
+</component>

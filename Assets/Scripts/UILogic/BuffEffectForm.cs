@@ -10,9 +10,8 @@ namespace UILogic
 {
     sealed class BuffEffectForm
     {
-        const string Package = "PackageSpell";
+        const string Package = "PackageShared";
 
-        readonly GComponent _view;
         readonly Controller _kind;
         readonly GComboBox _kindBox;
         readonly GList _fields;
@@ -70,7 +69,6 @@ namespace UILogic
             Action committed,
             Func<string[]> writableFields = null)
         {
-            _view = view;
             _allowGrant = allowGrant;
             _committed = committed;
             _writableFields = writableFields;

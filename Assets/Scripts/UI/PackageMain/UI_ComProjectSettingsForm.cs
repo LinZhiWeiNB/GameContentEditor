@@ -65,7 +65,7 @@ namespace PackageMain
         public GTextInput m_inputLogicFps;
         public GTextField m_logicHint;
         public GTextField m_labelGame;
-        public PackageResource.UI_ComboValue m_comboGame;
+        public PackageCommon.UI_ComboValue m_comboGame;
         public GTextField m_gameHint;
         public GTextField m_pluginTitle;
         public GTextField m_pluginHint;
@@ -111,7 +111,7 @@ namespace PackageMain
             m_inputLogicFps = (GTextInput)GetChildAt(15);
             m_logicHint = (GTextField)GetChildAt(16);
             m_labelGame = (GTextField)GetChildAt(17);
-            m_comboGame = (PackageResource.UI_ComboValue)GetChildAt(18);
+            m_comboGame = (PackageCommon.UI_ComboValue)GetChildAt(18);
             m_gameHint = (GTextField)GetChildAt(19);
             m_pluginTitle = (GTextField)GetChildAt(20);
             m_pluginHint = (GTextField)GetChildAt(21);

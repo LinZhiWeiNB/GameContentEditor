@@ -59,6 +59,7 @@ namespace UILogic
             public readonly List<ulong> Tags = new List<ulong>();
             public readonly List<EditorUnitValue> Attributes = new List<EditorUnitValue>();
             public readonly List<SpellBuffSample> Buffs = new List<SpellBuffSample>();
+            public readonly List<string> Slots = new List<string>();
         }
 
         public static List<Frame> Run(ulong spellId, int frames, IReadOnlyList<Seed> seeds)
@@ -147,12 +148,13 @@ namespace UILogic
                     var data = ProjectSession.EnsureOwnSpell(spellId);
                     if (data != null && data.Activation == (int)SpellActivation.Passive)
                         passive = true;
+                    var targets = CastTargets(seeds);
                     if (passive)
                         SpellAccess.TryGrant(manager, spell, owner, castMark);
                     else if (castMark > 0)
-                        SpellAccess.TryBeginCast(manager, spell, owner, castMark);
+                        SpellAccess.TryBeginCast(manager, spell, owner, castMark, targets);
                     else
-                        SpellAccess.TryBeginCast(manager, spell, owner);
+                        SpellAccess.TryBeginCast(manager, spell, owner, 0, targets);
                 }
 
                 var tags = new List<ulong>();
@@ -216,6 +218,7 @@ namespace UILogic
 
                         for (var b = 0; b < buffs.Count; b++)
                             unit.Buffs.Add(buffs[b]);
+                        SpellAccess.CopySlotNames(manager, stableId, unit.Slots);
                         sample.Units.Add(unit);
                     }
 
@@ -397,6 +400,23 @@ namespace UILogic
             }
 
             return false;
+        }
+
+        static List<ulong> CastTargets(IReadOnlyList<Seed> seeds)
+        {
+            var targets = new List<ulong>();
+            if (seeds == null)
+                return targets;
+            for (var i = 0; i < seeds.Count; i++)
+            {
+                var seed = seeds[i];
+                if (seed == null || seed.StableId == 0 || seed.CastTags.Count == 0)
+                    continue;
+                if (!targets.Contains(seed.StableId))
+                    targets.Add(seed.StableId);
+            }
+
+            return targets;
         }
 
         static bool NeedsCastMark(IReadOnlyList<Seed> seeds)

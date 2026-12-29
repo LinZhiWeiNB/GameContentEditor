@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="prj4p8n2">
+  <resources>
+    <component id="prj01" name="PanelProjectileList.xml" path="/" exported="true"/>
+    <component id="prj02" name="PanelProjectile.xml" path="/" exported="true"/>
+    <component id="prj03" name="ComProjectileMotion.xml" path="/" exported="true"/>
+    <component id="prj04" name="ComProjectilePhases.xml" path="/" exported="true"/>
+    <component id="prj05" name="ComClipInspect.xml" path="/" exported="true"/>
+    <component id="prj06" name="ComResourceClip.xml" path="/" exported="true"/>
+    <component id="prj07" name="ButtonPhaseTab.xml" path="/" exported="true"/>
+    <component id="prj08" name="ComSpineClipInspect.xml" path="/" exported="true"/>
+    <component id="prj09" name="ComResourceClipInspect.xml" path="/" exported="true"/>
+  </resources>
+  <publish name="" genCode="true"/>
+</packageDescription>

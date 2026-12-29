@@ -98,7 +98,9 @@ namespace UILogic
             var formula = view.GetChild("signalCondition") as GComponent;
             if (formula == null)
             {
-                formula = UI_ItemFieldFormula.CreateInstance();
+                formula = UIPackage.CreateObject("PackageShared", "ItemFieldFormula") as GComponent;
+                if (formula == null)
+                    return;
                 formula.name = "signalCondition";
                 view.AddChild(formula);
             }
@@ -599,23 +601,38 @@ namespace UILogic
         void RenderPeriodic(int index, GObject obj)
         {
             var trigger = _buff.PeriodicTriggers[index];
-            var row = (UI_ItemSpell)obj;
+            var row = obj as GButton;
+            if (row == null)
+                return;
             row.title = "每 " + trigger.Interval + " 步";
-            row.m_meta.text = BuffRules.Tag(trigger.ClockTag)
-                + " · "
-                + BuffRules.Match(trigger.Match)
-                + (trigger.TriggerOnCreate ? " · 创建时触发" : "");
-            row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
+            var meta = row.GetChild("meta") as GTextField;
+            if (meta != null)
+            {
+                meta.text = BuffRules.Tag(trigger.ClockTag)
+                    + " · "
+                    + BuffRules.Match(trigger.Match)
+                    + (trigger.TriggerOnCreate ? " · 创建时触发" : "");
+            }
+
+            var tone = row.GetController("cTone");
+            if (tone != null)
+                tone.selectedIndex = 0;
             row.selected = _pick == Pick.Periodic && index == _index;
         }
 
         void RenderSignal(int index, GObject obj)
         {
             var trigger = _buff.EventTriggers[index];
-            var row = (UI_ItemSpell)obj;
+            var row = obj as GButton;
+            if (row == null)
+                return;
             row.title = EventTitle(trigger.EventId);
-            row.m_meta.text = FormulaField.Shown(trigger.Condition);
-            row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
+            var meta = row.GetChild("meta") as GTextField;
+            if (meta != null)
+                meta.text = FormulaField.Shown(trigger.Condition);
+            var tone = row.GetController("cTone");
+            if (tone != null)
+                tone.selectedIndex = 0;
             row.selected = _pick == Pick.Signal && index == _index;
         }
 
@@ -628,10 +645,16 @@ namespace UILogic
             }
 
             var effect = effects[index];
-            var row = (UI_ItemSpell)obj;
+            var row = obj as GButton;
+            if (row == null)
+                return;
             row.title = BuffRules.EffectTitle(effect);
-            row.m_meta.text = BuffRules.EffectMeta(effect);
-            row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
+            var meta = row.GetChild("meta") as GTextField;
+            if (meta != null)
+                meta.text = BuffRules.EffectMeta(effect);
+            var tone = row.GetController("cTone");
+            if (tone != null)
+                tone.selectedIndex = 0;
             row.selected = index == _effect;
         }
 

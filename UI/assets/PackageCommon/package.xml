@@ -8,6 +8,12 @@
     <component id="g8bt4" name="ButtonRadio.xml" path="/" exported="true"/>
     <component id="g8bt5" name="ButtonSecondary.xml" path="/" exported="true"/>
     <component id="g8bt6" name="ButtonToggle.xml" path="/" exported="true"/>
+    <component id="spn10" name="ComboDropdown.xml" path="/" exported="true"/>
+    <component id="spn11" name="ComboValue.xml" path="/" exported="true"/>
+    <component id="spn12" name="ItemCombo.xml" path="/" exported="true"/>
+    <component id="tip01" name="ButtonTip.xml" path="/" exported="true"/>
+    <component id="pblk1" name="PanelBlank.xml" path="/" exported="true"/>
+    <component id="mni06" name="ItemSpell.xml" path="/" exported="true"/>
   </resources>
   <publish name="" genCode="true"/>
 </packageDescription>

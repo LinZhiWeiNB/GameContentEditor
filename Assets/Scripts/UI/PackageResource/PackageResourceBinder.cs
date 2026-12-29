@@ -18,9 +18,6 @@ namespace PackageResource
             UIObjectFactory.SetPackageItemExtension(UI_PanelPickList.URL, typeof(UI_PanelPickList));
             UIObjectFactory.SetPackageItemExtension(UI_PanelPickName.URL, typeof(UI_PanelPickName));
             UIObjectFactory.SetPackageItemExtension(UI_PanelPickPath.URL, typeof(UI_PanelPickPath));
-            UIObjectFactory.SetPackageItemExtension(UI_ComboDropdown.URL, typeof(UI_ComboDropdown));
-            UIObjectFactory.SetPackageItemExtension(UI_ComboValue.URL, typeof(UI_ComboValue));
-            UIObjectFactory.SetPackageItemExtension(UI_ItemCombo.URL, typeof(UI_ItemCombo));
             UIObjectFactory.SetPackageItemExtension(UI_ItemNameRow.URL, typeof(UI_ItemNameRow));
             UIObjectFactory.SetPackageItemExtension(UI_ItemGroupHead.URL, typeof(UI_ItemGroupHead));
             UIObjectFactory.SetPackageItemExtension(UI_ItemSlot.URL, typeof(UI_ItemSlot));

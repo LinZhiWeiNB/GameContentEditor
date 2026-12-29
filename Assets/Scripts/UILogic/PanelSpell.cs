@@ -7,7 +7,6 @@ using FixedMathSharp;
 using Google.Protobuf;
 using PackageAtrribute;
 using PackageCommon;
-using PackageResource;
 using PackageSpell;
 using RebornFrame.GameData;
 using RebornFrame.Spell;
@@ -59,7 +58,6 @@ namespace UILogic
             public float ShotTrackSeconds;
             public bool End;
             public bool Interrupt;
-            public bool LegacyCooldown;
             public string StepsFormula = "1";
             public ulong ClockTag;
             public int ClockMatch = 3;
@@ -81,6 +79,18 @@ namespace UILogic
             public string GroupName = "";
             public string SkinPart = "";
             public string SkinName = "";
+            public bool Scan;
+            public string WriteSlot = "目标";
+            public string ReadSlot = "目标";
+            public string CenterSlot = "";
+            public int ScanMode;
+            public int WriteMode;
+            public bool InterruptIfEmpty;
+            public Fixed64 ScanRadius = (Fixed64)4;
+            public Fixed64 ScanAngle;
+            public Fixed64 ScanDistance;
+            public int Order;
+            public string TrackSlot = "目标";
         }
 
         sealed class Track
@@ -99,6 +109,8 @@ namespace UILogic
 
         UI_PanelSpell view;
         readonly List<Track> _tracks = new List<Track>();
+        readonly List<KeyFrame> _shiftPeers = new List<KeyFrame>();
+        readonly List<int> _shiftLanes = new List<int>();
         readonly List<SpellPreviewStage.SpineClipChoice> _animations = new List<SpellPreviewStage.SpineClipChoice>();
         readonly List<SpellPreviewStage.SpineClipChoice> _triggers = new List<SpellPreviewStage.SpineClipChoice>();
         GComboBox _comboAnim;
@@ -133,12 +145,15 @@ namespace UILogic
         readonly List<SpellPreviewSim.Seed> _seeds = new List<SpellPreviewSim.Seed>();
         GComponent _func;
         GComponent _inspect;
+        GComponent _inspectBody;
         GComponent _skillInspect;
         FormulaField _conditionField;
         FormulaField _cooldownField;
         GComponent _spineInspect;
+        GComponent _spineEffect;
         GComponent _unitInspect;
         GComponent _unitScroll;
+        string _inspectKind = InspectEmpty;
         bool _unitScrollReady;
         bool _unitDrag;
         bool _spineUiNoted;
@@ -156,19 +171,22 @@ namespace UILogic
         ulong _presetTitleId;
         string _presetTitle = "选择";
         GComponent _timeline;
-        Controller _cInspect;
         Controller _cSpine;
         Controller _cClipName;
         Controller _cSpineEnd;
-        const int InspectEmpty = 0;
-        const int InspectSkill = 1;
-        const int InspectSpine = 2;
-        const int InspectSpineEffect = 4;
+        const string InspectEmpty = "empty";
+        const string InspectScan = "scan";
+        const string InspectApply = "apply";
+        const string InspectLinear = "linear";
+        const string InspectHoming = "homing";
+        const string InspectCooldown = "cooldown";
+        const string InspectSpine = "spine";
+        const string InspectSpineEffect = "spineEffect";
+        const string InspectUnit = "unit";
         const int SpineEffectGroup = 60;
         const int SpineEffectSkin = 61;
         static readonly SpellPresentationTrackId SpineChangeGroup = SpellPresentationTrackId.Combine(0, SpineEffectGroup);
         static readonly SpellPresentationTrackId SpineChangeSkin = SpellPresentationTrackId.Combine(0, SpineEffectSkin);
-        const int InspectUnit = 3;
         static readonly Color EditableColor = new Color(0.91f, 0.90f, 0.89f);
         static readonly Color LockedColor = new Color(0.55f, 0.53f, 0.49f);
 
@@ -176,26 +194,248 @@ namespace UILogic
         {
             _func = view.GetChild("func") as GComponent;
             _inspect = view.GetChild("inspect") as GComponent;
-            _skillInspect = _inspect == null ? null : _inspect.GetChild("skillInspect") as GComponent;
-            _spineInspect = _inspect == null ? null : _inspect.GetChild("spineInspect") as GComponent;
-            _unitInspect = _inspect == null ? null : _inspect.GetChild("unitInspect") as GComponent;
             _timeline = view.GetChild("timeline") as GComponent;
             _board = new TimelineBoard();
             _board.Attach(_timeline);
-            _cInspect = Control(_inspect, "cInspect");
             _cSpine = Control(_func, "cSpine");
-            _cClipName = Control(_spineInspect, "cClipName") ?? Control(_inspect, "cClipName");
-            _cSpineEnd = Control(_spineInspect, "cSpineEnd") ?? Control(_inspect, "cSpineEnd");
         }
 
         GComponent SkillRoot()
         {
-            return _skillInspect ?? _inspect;
+            return _skillInspect;
         }
 
         GComponent SpineRoot()
         {
-            return _spineInspect ?? _inspect;
+            return _spineInspect;
+        }
+
+        /// <summary>卸下当前挂上的检视组件，回到空状态。</summary>
+        void ShowEmptyInspect()
+        {
+            UnmountInspect();
+            _inspectKind = InspectEmpty;
+            SetEmptyVisible(true);
+        }
+
+        /// <summary>按技能关键帧类型挂上对应检视组件。</summary>
+        /// <param name="key">当前选中的技能关键帧。</param>
+        void MountSkillInspect(KeyFrame key)
+        {
+            var kind = SkillInspectKind(key);
+            if (_inspectKind == kind && _skillInspect != null)
+                return;
+
+            string component;
+            if (kind == InspectScan) component = "ComScanInspect";
+            else if (kind == InspectCooldown) component = "ComCooldownInspect";
+            else if (kind == InspectHoming) component = "ComHomingShotInspect";
+            else if (kind == InspectLinear) component = "ComLinearShotInspect";
+            else component = "ComApplyInspect";
+
+            var body = MountBody(kind, "PackageSpell", component, 304f, 542f);
+            _skillInspect = body;
+            BindSkillFrame();
+            BindConditionField();
+            BindCooldownField();
+        }
+
+        /// <summary>挂上 Spine 关键帧检视，并绑定片段控件。</summary>
+        void MountSpineInspect()
+        {
+            if (_inspectKind == InspectSpine && _spineInspect != null)
+                return;
+            _spineInspect = MountBody(InspectSpine, "PackageSpell", "ComSpineInspect", 304f, 432f);
+            BindSpineInspect();
+        }
+
+        /// <summary>挂上 Spine 群组或皮肤效果检视。</summary>
+        void MountSpineEffect()
+        {
+            if (_inspectKind == InspectSpineEffect && _spineEffect != null)
+                return;
+            _spineEffect = MountBody(InspectSpineEffect, "PackageSpell", "ComSpineEffect", 304f, 220f);
+            BindEffectInput("inputGroup", value =>
+            {
+                if (!EditingEffect(SpineEffectGroup)) return;
+                Current().GroupName = value;
+                RecordRender(TrackKind.Spine);
+                RenderTracks();
+            });
+            BindEffectInput("inputPart", value =>
+            {
+                if (!EditingEffect(SpineEffectSkin)) return;
+                Current().SkinPart = value;
+                RecordRender(TrackKind.Spine);
+                RenderTracks();
+            });
+            BindEffectInput("inputSkin", value =>
+            {
+                if (!EditingEffect(SpineEffectSkin)) return;
+                Current().SkinName = value;
+                RecordRender(TrackKind.Spine);
+                RenderTracks();
+            });
+        }
+
+        /// <summary>挂上单位检视和右侧滚动条。</summary>
+        void MountUnitInspect()
+        {
+            if (_inspectKind == InspectUnit && _unitInspect != null)
+                return;
+            _unitInspect = MountBody(InspectUnit, "PackageSpell", "ComUnitInspect", 294f, 542f);
+            if (_inspect != null)
+            {
+                _unitScroll = UIPackage.CreateObject("PackageSpell", "ScrollBarV") as GComponent;
+                if (_unitScroll != null)
+                {
+                    _unitScroll.name = "unitScroll";
+                    _unitScroll.SetXY(302f, 76f);
+                    _unitScroll.SetSize(10f, 542f);
+                    _inspect.AddChild(_unitScroll);
+                }
+            }
+
+            BindUnitInspect();
+        }
+
+        /// <summary>创建检视组件并挂到外壳上。同一时刻只保留一块。</summary>
+        /// <param name="kind">当前检视种类。</param>
+        /// <param name="package">组件所在包。</param>
+        /// <param name="component">组件名。</param>
+        /// <param name="width">宽度。</param>
+        /// <param name="height">高度。</param>
+        /// <returns>挂上的组件。创建失败时为空。</returns>
+        GComponent MountBody(string kind, string package, string component, float width, float height)
+        {
+            UnmountInspect();
+            SetEmptyVisible(false);
+            if (_inspect == null)
+                return null;
+            var created = UIPackage.CreateObject(package, component) as GComponent;
+            if (created == null)
+                return null;
+            created.name = "inspectBody";
+            created.SetXY(8f, 76f);
+            created.SetSize(width, height);
+            _inspect.AddChild(created);
+            _inspectBody = created;
+            _inspectKind = kind;
+            return created;
+        }
+
+        /// <summary>卸下当前检视组件和单位滚动条。</summary>
+        void UnmountInspect()
+        {
+            if (_inspectBody != null)
+            {
+                _inspectBody.Dispose();
+                _inspectBody = null;
+            }
+
+            if (_unitScroll != null)
+            {
+                _unitScroll.Dispose();
+                _unitScroll = null;
+            }
+
+            _skillInspect = null;
+            _spineInspect = null;
+            _spineEffect = null;
+            _unitInspect = null;
+            _conditionField = null;
+            _cooldownField = null;
+            _unitScrollReady = false;
+            _cClipName = null;
+            _cSpineEnd = null;
+            _comboAnim = null;
+            _comboTrigger = null;
+        }
+
+        /// <summary>显示或隐藏检视外壳上的空状态。</summary>
+        /// <param name="show">是否显示空状态。</param>
+        void SetEmptyVisible(bool show)
+        {
+            if (_inspect == null)
+                return;
+            var card = _inspect.GetChild("emptyCard");
+            var empty = _inspect.GetChild("inspectEmpty");
+            if (card != null)
+                card.visible = show;
+            if (empty != null)
+                empty.visible = show;
+        }
+
+        /// <summary>技能关键帧对应的检视种类。</summary>
+        /// <param name="key">技能关键帧。</param>
+        /// <returns>检视种类。</returns>
+        static string SkillInspectKind(KeyFrame key)
+        {
+            if (key == null)
+                return InspectApply;
+            if (key.Scan)
+                return InspectScan;
+            if (key.Cooldown)
+                return InspectCooldown;
+            if (key.Projectile)
+                return key.ShotMotion == SpellProjectileLaunch.Homing ? InspectHoming : InspectLinear;
+            return InspectApply;
+        }
+
+        /// <summary>绑定 Spine 关键帧上的结束方式、暂停和播放速度。</summary>
+        void BindSpineInspect()
+        {
+            if (_spineInspect == null)
+                return;
+            _cClipName = Control(_spineInspect, "cClipName");
+            _cSpineEnd = Control(_spineInspect, "cSpineEnd");
+            var endPause = Radio(SpineRoot(), "endPause");
+            var endLoop = Radio(SpineRoot(), "endLoop");
+            var pauseFirst = Radio(SpineRoot(), "pauseFirst");
+            var pauseLast = Radio(SpineRoot(), "pauseLast");
+            if (endPause != null)
+                endPause.onChanged.Add(() => SaveEnd(0, Radio(SpineRoot(), "endPause").selected));
+            if (endLoop != null)
+                endLoop.onChanged.Add(() => SaveEnd(1, Radio(SpineRoot(), "endLoop").selected));
+            if (pauseFirst != null)
+                pauseFirst.onChanged.Add(() => SavePause(0, Radio(SpineRoot(), "pauseFirst").selected));
+            if (pauseLast != null)
+                pauseLast.onChanged.Add(() => SavePause(1, Radio(SpineRoot(), "pauseLast").selected));
+            var pingpong = Part(SpineRoot(), "pingpong") as UI_ButtonCheck;
+            if (pingpong != null)
+            {
+                pingpong.onChanged.Add(() =>
+                {
+                    if (_applying || _key < 0) return;
+                    Current().Pingpong = pingpong.selected;
+                    RecordRender(TrackKind.Spine);
+                });
+            }
+
+            EnsureClipBoxes();
+            if (_cClipName != null)
+            {
+                _cClipName.onChanged.Add(() =>
+                {
+                    SyncClipBoxes();
+                    if (_applying || _key < 0) return;
+                    if (_tracks[_track].Kind != TrackKind.Spine) return;
+                    Current().ClipSource = _cClipName.selectedIndex;
+                    FitLength(Current());
+                });
+            }
+
+            var speed = Input(SpineRoot(), "inputSpeed");
+            if (speed != null)
+            {
+                speed.onChanged.Add(() =>
+                {
+                    if (_applying || _key < 0) return;
+                    if (_tracks[_track].Kind != TrackKind.Spine) return;
+                    Current().Speed = Input(SpineRoot(), "inputSpeed").text;
+                    FitLength(Current());
+                });
+            }
         }
 
         GObject Part(GComponent part, string name)
@@ -243,6 +483,8 @@ namespace UILogic
         public override void Start(object[] data)
         {
             view = (UI_PanelSpell)FGUIComponent;
+            FGUIPanelManager.Instance.LoadPackage("PackageCommon");
+            FGUIPanelManager.Instance.LoadPackage("PackageShared");
             BindRegions();
             Btn(_func, "btnBack").onClick.Set(() =>
             {
@@ -268,6 +510,9 @@ namespace UILogic
             var addProjectile = Btn(_func, "btnAddProjectile");
             if (addProjectile != null)
                 addProjectile.onClick.Set(AddProjectileKey);
+            var addScan = Btn(_func, "btnAddScan");
+            if (addScan != null)
+                addScan.onClick.Set(AddScanKey);
             BindCooldownButton();
             BindAdmissionButton();
             Btn(_func, "btnAddDummy").onClick.Set(() => SpellPreviewStage.AddDummy());
@@ -285,57 +530,6 @@ namespace UILogic
             var addSkin = Btn(_func, "btnAddSkin");
             if (addSkin != null)
                 addSkin.onClick.Set(() => AddSpineEffect(SpineEffectSkin));
-            BindEffectInput("inputGroup", value =>
-            {
-                if (!EditingEffect(SpineEffectGroup)) return;
-                Current().GroupName = value;
-                RecordRender(TrackKind.Spine);
-                RenderTracks();
-            });
-            BindEffectInput("inputPart", value =>
-            {
-                if (!EditingEffect(SpineEffectSkin)) return;
-                Current().SkinPart = value;
-                RecordRender(TrackKind.Spine);
-                RenderTracks();
-            });
-            BindEffectInput("inputSkin", value =>
-            {
-                if (!EditingEffect(SpineEffectSkin)) return;
-                Current().SkinName = value;
-                RecordRender(TrackKind.Spine);
-                RenderTracks();
-            });
-            BindSkillFrame();
-            BindUnitInspect();
-            Radio(SpineRoot(), "endPause").onChanged.Add(() => SaveEnd(0, Radio(SpineRoot(), "endPause").selected));
-            Radio(SpineRoot(), "endLoop").onChanged.Add(() => SaveEnd(1, Radio(SpineRoot(), "endLoop").selected));
-            Radio(SpineRoot(), "pauseFirst").onChanged.Add(() => SavePause(0, Radio(SpineRoot(), "pauseFirst").selected));
-            Radio(SpineRoot(), "pauseLast").onChanged.Add(() => SavePause(1, Radio(SpineRoot(), "pauseLast").selected));
-            var pingpong = Part(SpineRoot(), "pingpong") as UI_ButtonCheck;
-            pingpong.onChanged.Add(() =>
-            {
-                if (_applying || _key < 0) return;
-                Current().Pingpong = pingpong.selected;
-                RecordRender(TrackKind.Spine);
-            });
-            EnsureClipBoxes();
-            _cClipName.onChanged.Add(() =>
-            {
-                SyncClipBoxes();
-                if (_applying || _key < 0) return;
-                if (_tracks[_track].Kind != TrackKind.Spine) return;
-                Current().ClipSource = _cClipName.selectedIndex;
-                FitLength(Current());
-            });
-            Input(SpineRoot(), "inputSpeed").onChanged.Add(() =>
-            {
-                if (_applying || _key < 0) return;
-                if (_tracks[_track].Kind != TrackKind.Spine) return;
-                Current().Speed = Input(SpineRoot(), "inputSpeed").text;
-                FitLength(Current());
-            });
-
             BuildTracks();
             RenderMarks();
             CollectOwners();
@@ -451,7 +645,7 @@ namespace UILogic
                     ApplyInspector();
                 else
                 {
-                    _cInspect.selectedIndex = InspectEmpty;
+                    ShowEmptyInspect();
                     Label(_inspect, "inspectKind").text = "";
                     RestoreInspectEmpty();
                 }
@@ -471,7 +665,7 @@ namespace UILogic
                 : ProjectSession.UnitName(actor.Unit.Id);
             if (UnitInspectReady())
             {
-                _cInspect.selectedIndex = InspectUnit;
+                MountUnitInspect();
                 var mode = _unitInspect.GetController("cMode");
                 if (mode != null)
                     mode.selectedIndex = _editing ? 0 : 1;
@@ -499,7 +693,7 @@ namespace UILogic
             }
             else
             {
-                _cInspect.selectedIndex = InspectEmpty;
+                ShowEmptyInspect();
                 var empty = Label(_inspect, "inspectEmpty");
                 empty.singleLine = false;
                 FitEmpty(empty, 496);
@@ -511,7 +705,7 @@ namespace UILogic
 
         bool UnitInspectReady()
         {
-            return _unitInspect != null && _cInspect != null && _cInspect.pageCount > InspectUnit;
+            return PanelLayer.Published("PackageSpell", "ComUnitInspect");
         }
 
         void BindUnitInspect()
@@ -1165,7 +1359,8 @@ namespace UILogic
         {
             if (_unitScrollReady || _inspect == null || _unitInspect == null)
                 return;
-            _unitScroll = _inspect.GetChild("unitScroll") as GComponent;
+            if (_unitScroll == null)
+                _unitScroll = _inspect.GetChild("unitScroll") as GComponent;
             var pane = _unitInspect.scrollPane;
             if (_unitScroll == null || pane == null)
                 return;
@@ -1205,7 +1400,7 @@ namespace UILogic
                 return;
             var grip = bar.GetChild("grip");
             var viewHeight = pane.viewHeight > 1f ? pane.viewHeight : _unitInspect.height;
-            var show = pane.contentHeight > viewHeight + 1f && _cInspect != null && _cInspect.selectedIndex == InspectUnit;
+            var show = pane.contentHeight > viewHeight + 1f && _inspectKind == InspectUnit;
             bar.visible = show;
             if (!show || grip == null)
                 return;
@@ -1542,6 +1737,8 @@ namespace UILogic
             var empty = Label(_inspect, "inspectEmpty");
             FitEmpty(empty, 40);
             empty.text = "选中技能或 Spine 的关键帧后在这里配置。";
+            if (_inspectKind == InspectEmpty)
+                SetEmptyVisible(true);
         }
 
         void FitEmpty(GTextField empty, float textHeight)
@@ -1636,7 +1833,7 @@ namespace UILogic
 
         void OnDeletePressed()
         {
-            if (_cInspect != null && _cInspect.selectedIndex == InspectUnit)
+            if (_inspectKind == InspectUnit)
             {
                 var actor = _unitActor != null ? _unitActor : SpellPreviewStage.Selected;
                 if (actor != null && actor.Unit == null && !actor.Locked)
@@ -1707,7 +1904,25 @@ namespace UILogic
 
         void AddSkillKey()
         {
-            var key = new KeyFrame { Frame = PreviewFrame(), Condition = FormulaField.DefaultCondition };
+            var key = new KeyFrame { Frame = PreviewFrame(), Condition = FormulaField.DefaultCondition, Order = int.MaxValue };
+            SkillTrack().Keys.Add(key);
+            PackSkillTracks();
+            SelectKey(key);
+            RecordLogic();
+        }
+
+        void AddScanKey()
+        {
+            var key = new KeyFrame
+            {
+                Frame = PreviewFrame(),
+                Condition = FormulaField.DefaultCondition,
+                Scan = true,
+                WriteSlot = "目标",
+                ScanRadius = (Fixed64)4,
+                Match = 3,
+                Order = int.MaxValue,
+            };
             SkillTrack().Keys.Add(key);
             PackSkillTracks();
             SelectKey(key);
@@ -1723,6 +1938,7 @@ namespace UILogic
                 Projectile = true,
                 Match = 3,
                 ShotMotion = SpellProjectileLaunch.Linear,
+                Order = int.MaxValue,
             };
             SkillTrack().Keys.Add(key);
             PackSkillTracks();
@@ -1747,6 +1963,7 @@ namespace UILogic
                 StepsFormula = "1",
                 ClockMatch = 3,
                 Condition = FormulaField.DefaultCondition,
+                Order = int.MaxValue,
             };
             keys.Add(key);
             PackSkillTracks();
@@ -1854,6 +2071,7 @@ namespace UILogic
             return Mathf.Max(0, Mathf.FloorToInt((float)slider.value * LogicRate() + 0.0001f));
         }
 
+        /// <summary>按当前 Order 把技能帧排回轨道。同一拍不能叠在同一条轴上，排完后 Order 写成所在轴号。</summary>
         void PackSkillTracks()
         {
             PlaceSpecialKeys();
@@ -1864,9 +2082,7 @@ namespace UILogic
             var plugins = new List<Track>();
             var events = new List<KeyFrame>();
             var tail = new List<KeyFrame>();
-            var laneOf = new Dictionary<KeyFrame, int>();
-            var orderOf = new Dictionary<KeyFrame, int>();
-            var lane = 0;
+            var seen = new Dictionary<KeyFrame, int>();
             var order = 0;
             for (var i = 0; i < _tracks.Count; i++)
             {
@@ -1887,38 +2103,51 @@ namespace UILogic
                     }
 
                     events.Add(key);
-                    laneOf[key] = lane;
-                    orderOf[key] = order++;
+                    seen[key] = order++;
                 }
-
-                lane++;
             }
 
             events.Sort((a, b) =>
             {
                 var frame = a.Frame.CompareTo(b.Frame);
                 if (frame != 0) return frame;
-                var kept = laneOf[a].CompareTo(laneOf[b]);
-                if (kept != 0) return kept;
-                return orderOf[a].CompareTo(orderOf[b]);
+                var rank = TickRank(a).CompareTo(TickRank(b));
+                if (rank != 0) return rank;
+                var order = a.Order.CompareTo(b.Order);
+                if (order != 0) return order;
+                return seen[a].CompareTo(seen[b]);
             });
 
             var lanes = new List<List<KeyFrame>>();
             for (var i = 0; i < events.Count; i++)
             {
                 var key = events[i];
-                var placed = -1;
-                for (var n = 0; n < lanes.Count; n++)
+                var minLane = MinLaneFor(lanes, key);
+                var placed = key.Order;
+                if (placed < 0 || placed == int.MaxValue)
+                    placed = -1;
+                if (placed >= minLane)
                 {
-                    if (LaneHasFrame(lanes[n], key.Frame)) continue;
-                    placed = n;
-                    break;
+                    while (lanes.Count <= placed)
+                        lanes.Add(new List<KeyFrame>());
+                    if (LaneHasFrame(lanes[placed], key.Frame))
+                        placed = -1;
+                }
+                else
+                {
+                    placed = -1;
                 }
 
                 if (placed < 0)
                 {
-                    placed = lanes.Count;
-                    lanes.Add(new List<KeyFrame>());
+                    placed = minLane;
+                    while (placed < lanes.Count && LaneHasFrame(lanes[placed], key.Frame))
+                        placed++;
+                    if (placed >= lanes.Count)
+                    {
+                        placed = lanes.Count;
+                        lanes.Add(new List<KeyFrame>());
+                    }
                 }
 
                 lanes[placed].Add(key);
@@ -1926,8 +2155,23 @@ namespace UILogic
 
             if (lanes.Count == 0)
                 lanes.Add(new List<KeyFrame>());
+            for (var i = lanes.Count - 1; i >= 0; i--)
+            {
+                if (lanes[i].Count == 0 && lanes.Count > 1)
+                    lanes.RemoveAt(i);
+            }
+
             tail.Sort((a, b) => a.Frame.CompareTo(b.Frame));
             lanes[0].AddRange(tail);
+            for (var i = 0; i < lanes.Count; i++)
+            {
+                var row = lanes[i];
+                for (var k = 0; k < row.Count; k++)
+                {
+                    if (!row[k].End && !row[k].Interrupt)
+                        row[k].Order = i;
+                }
+            }
 
             _tracks.Clear();
             for (var i = 0; i < lanes.Count; i++)
@@ -1965,6 +2209,330 @@ namespace UILogic
             return false;
         }
 
+        /// <summary>同一拍里的种类顺序。开始拍是扫描、施加、冷却、弹道；之后是扫描、冷却、施加、弹道。</summary>
+        /// <param name="key">技能帧。</param>
+        /// <returns>越小越先执行，也越靠上。</returns>
+        static int TickRank(KeyFrame key)
+        {
+            if (key.Scan) return 0;
+            var start = key.Frame <= 0;
+            if (key.Projectile) return 3;
+            if (key.Cooldown) return start ? 2 : 1;
+            return start ? 1 : 2;
+        }
+
+        /// <summary>这一帧能放的最上轴。必须在同拍更早种类的下面。</summary>
+        /// <param name="lanes">已经排好的轴。</param>
+        /// <param name="key">要放下的帧。</param>
+        /// <returns>最小轴号。</returns>
+        static int MinLaneFor(List<List<KeyFrame>> lanes, KeyFrame key)
+        {
+            var min = 0;
+            var rank = TickRank(key);
+            for (var i = 0; i < lanes.Count; i++)
+            {
+                var row = lanes[i];
+                for (var k = 0; k < row.Count; k++)
+                {
+                    if (row[k].Frame != key.Frame) continue;
+                    if (TickRank(row[k]) < rank)
+                        min = i + 1;
+                }
+            }
+
+            return min;
+        }
+
+        /// <summary>把关键帧的纵坐标收成技能轴号。拖到最后一条技能轴下面时落到新轴。</summary>
+        /// <param name="y">关键帧当前纵坐标。</param>
+        /// <returns>目标轴号。</returns>
+        int LaneOfY(float y)
+        {
+            var lane = Mathf.RoundToInt((y - 6f) / 44f);
+            var last = 0;
+            for (var i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i].Kind == TrackKind.Skill)
+                    last = i;
+            }
+
+            if (lane < 0) return 0;
+            if (lane > last + 1) return last + 1;
+            return lane;
+        }
+
+        /// <summary>把技能帧插到指定轴。同拍其它帧整体上下让位，并守住种类顺序。</summary>
+        /// <param name="key">被拖动的技能帧。</param>
+        /// <param name="lane">目标轴号。</param>
+        /// <returns>轴号有变化时为 true。</returns>
+        bool ShiftSkillKeyToLane(KeyFrame key, int lane)
+        {
+            var from = LaneOf(key);
+            if (from < 0)
+                return false;
+
+            lane = ClampLaneByRank(key, lane);
+            if (from == lane)
+                return false;
+
+            EnsureSkillLane(lane);
+            var occupant = OccupantAt(lane, key.Frame);
+            if (occupant != null && (occupant.End || occupant.Interrupt || IsStartKey(occupant)))
+                return false;
+
+            _shiftPeers.Clear();
+            _shiftLanes.Clear();
+            for (var i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i].Kind != TrackKind.Skill) continue;
+                var keys = _tracks[i].Keys;
+                for (var k = 0; k < keys.Count; k++)
+                {
+                    if (keys[k].Frame != key.Frame || keys[k].End || keys[k].Interrupt)
+                        continue;
+                    _shiftPeers.Add(keys[k]);
+                    _shiftLanes.Add(i);
+                }
+            }
+
+            var fromIndex = _shiftPeers.IndexOf(key);
+            if (fromIndex < 0)
+                return false;
+
+            var toIndex = 0;
+            for (var i = 0; i < _shiftPeers.Count; i++)
+            {
+                if (_shiftLanes[i] < lane)
+                    toIndex++;
+            }
+
+            if (occupant != null)
+                toIndex = _shiftPeers.IndexOf(occupant);
+            if (toIndex < 0)
+                toIndex = 0;
+            toIndex = ClampIndexByRank(key, toIndex);
+            if (toIndex == fromIndex && occupant == null)
+            {
+                MoveKeyToLane(key, lane);
+                key.Order = lane;
+                return true;
+            }
+
+            if (toIndex == fromIndex)
+                return false;
+
+            _shiftPeers.RemoveAt(fromIndex);
+            if (toIndex > _shiftPeers.Count)
+                toIndex = _shiftPeers.Count;
+            _shiftPeers.Insert(toIndex, key);
+
+            if (_shiftLanes.IndexOf(lane) < 0)
+            {
+                _shiftLanes.Add(lane);
+                _shiftLanes.Sort();
+                if (_shiftLanes.Count > _shiftPeers.Count)
+                    _shiftLanes.RemoveAt(from < lane ? 0 : _shiftLanes.Count - 1);
+            }
+
+            for (var i = 0; i < _shiftPeers.Count; i++)
+            {
+                MoveKeyToLane(_shiftPeers[i], _shiftLanes[i]);
+                _shiftPeers[i].Order = _shiftLanes[i];
+            }
+
+            return true;
+        }
+
+        /// <summary>按同拍种类顺序限制目标轴。</summary>
+        /// <param name="key">被拖动的帧。</param>
+        /// <param name="lane">想去的轴。</param>
+        /// <returns>合法轴号。</returns>
+        int ClampLaneByRank(KeyFrame key, int lane)
+        {
+            var min = 0;
+            var max = Mathf.Max(0, SkillLaneCount() - 1);
+            var rank = TickRank(key);
+            for (var i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i].Kind != TrackKind.Skill) continue;
+                var keys = _tracks[i].Keys;
+                for (var k = 0; k < keys.Count; k++)
+                {
+                    var other = keys[k];
+                    if (other == key || other.Frame != key.Frame || other.End || other.Interrupt)
+                        continue;
+                    var otherRank = TickRank(other);
+                    if (otherRank < rank)
+                        min = Mathf.Max(min, i + 1);
+                    else if (otherRank > rank)
+                        max = Mathf.Min(max, i - 1);
+                }
+            }
+
+            if (max < min)
+                max = min;
+            if (lane < min) return min;
+            if (lane > max) return max;
+            return lane;
+        }
+
+        /// <summary>按同拍种类顺序限制插入位置。</summary>
+        /// <param name="key">被拖动的帧。</param>
+        /// <param name="index">想插入的位置。</param>
+        /// <returns>合法下标。</returns>
+        int ClampIndexByRank(KeyFrame key, int index)
+        {
+            var rank = TickRank(key);
+            var min = 0;
+            var max = _shiftPeers.Count - 1;
+            for (var i = 0; i < _shiftPeers.Count; i++)
+            {
+                if (_shiftPeers[i] == key) continue;
+                var otherRank = TickRank(_shiftPeers[i]);
+                if (otherRank < rank)
+                    min = Mathf.Max(min, i + 1);
+                else if (otherRank > rank)
+                    max = Mathf.Min(max, i - 1);
+            }
+
+            if (max < min)
+                max = min;
+            if (index < min) return min;
+            if (index > max) return max;
+            return index;
+        }
+
+        /// <summary>保证技能轴数量足够放下目标轴。</summary>
+        /// <param name="lane">目标轴号。</param>
+        void EnsureSkillLane(int lane)
+        {
+            while (SkillLaneCount() <= lane)
+            {
+                var insert = SkillLaneCount();
+                _tracks.Insert(insert, new Track
+                {
+                    Kind = TrackKind.Skill,
+                    Title = insert == 0 ? "技能" : "技能 " + (insert + 1),
+                });
+            }
+        }
+
+        /// <summary>找出技能帧当前所在轴。</summary>
+        /// <param name="key">技能帧。</param>
+        /// <returns>轴号，找不到时为 -1。</returns>
+        int LaneOf(KeyFrame key)
+        {
+            for (var i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i].Kind != TrackKind.Skill) continue;
+                if (_tracks[i].Keys.IndexOf(key) >= 0)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        /// <summary>指定轴上同一拍的技能帧。</summary>
+        /// <param name="lane">轴号。</param>
+        /// <param name="frame">逻辑帧。</param>
+        /// <returns>占着这一拍的帧，没有则为 null。</returns>
+        KeyFrame OccupantAt(int lane, int frame)
+        {
+            if (lane < 0 || lane >= _tracks.Count || _tracks[lane].Kind != TrackKind.Skill)
+                return null;
+            var keys = _tracks[lane].Keys;
+            for (var i = 0; i < keys.Count; i++)
+            {
+                if (keys[i].Frame == frame)
+                    return keys[i];
+            }
+
+            return null;
+        }
+
+        /// <summary>把技能帧挪到另一条轴，不处理让位。</summary>
+        /// <param name="key">技能帧。</param>
+        /// <param name="lane">目标轴号。</param>
+        void MoveKeyToLane(KeyFrame key, int lane)
+        {
+            var from = LaneOf(key);
+            if (from < 0 || from == lane)
+                return;
+            EnsureSkillLane(lane);
+            _tracks[from].Keys.Remove(key);
+            _tracks[lane].Keys.Add(key);
+        }
+
+        /// <summary>把同一拍剩下的帧按种类和原来的上下关系重新排到连续的轴上。</summary>
+        /// <param name="frame">要重排的逻辑帧。</param>
+        void ResortFrame(int frame)
+        {
+            _shiftPeers.Clear();
+            for (var i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i].Kind != TrackKind.Skill) continue;
+                var keys = _tracks[i].Keys;
+                for (var k = 0; k < keys.Count; k++)
+                {
+                    var key = keys[k];
+                    if (key.Frame != frame || key.End || key.Interrupt)
+                        continue;
+                    key.Order = i;
+                    _shiftPeers.Add(key);
+                }
+            }
+
+            _shiftPeers.Sort((a, b) =>
+            {
+                var rank = TickRank(a).CompareTo(TickRank(b));
+                if (rank != 0) return rank;
+                return a.Order.CompareTo(b.Order);
+            });
+
+            for (var i = 0; i < _shiftPeers.Count; i++)
+            {
+                MoveKeyToLane(_shiftPeers[i], i);
+                _shiftPeers[i].Order = i;
+            }
+        }
+
+        /// <summary>拖动过程中按当前轴号和帧号刷新其它技能帧。</summary>
+        /// <param name="dragging">正在拖的按钮，保持跟手。</param>
+        /// <param name="px">每秒对应的像素。</param>
+        void SyncSkillKeyButtons(GObject dragging, float px)
+        {
+            var keys = KeysPane();
+            if (keys == null)
+                return;
+            for (var i = 0; i < keys.numChildren; i++)
+            {
+                var child = keys.GetChildAt(i);
+                if (child == dragging || child.data is not KeyFrame frame)
+                    continue;
+                var lane = LaneOf(frame);
+                if (lane < 0)
+                    continue;
+                child.x = ToPixels(frame.Frame / LogicRate(), px);
+                child.y = lane * 44f + 6f;
+                if (child is GButton keyButton)
+                    keyButton.title = SkillKeyTitle(frame);
+            }
+        }
+
+        /// <summary>当前技能轴数量。</summary>
+        /// <returns>技能轴条数。</returns>
+        int SkillLaneCount()
+        {
+            var count = 0;
+            for (var i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i].Kind == TrackKind.Skill)
+                    count++;
+            }
+
+            return count;
+        }
+
         void SelectKey(KeyFrame key)
         {
             for (var t = 0; t < _tracks.Count; t++)
@@ -1998,12 +2566,14 @@ namespace UILogic
         void BindKey(GButton button, KeyFrame key, float px, bool skill)
         {
             var originX = 0f;
+            var originY = 0f;
             var originW = 0f;
             var originDuration = 0f;
             var originAnim = 0f;
             var earliest = 0f;
             var maxWidth = float.PositiveInfinity;
             var pointerX = 0f;
+            var pointerY = 0f;
             var moved = false;
             var home = key.Frame;
             var edge = 0;
@@ -2020,11 +2590,15 @@ namespace UILogic
             button.onTouchBegin.Add(context =>
             {
                 if (locked) return;
+                if (context.inputEvent != null && context.inputEvent.button != 0)
+                    return;
                 context.CaptureTouch();
                 moved = false;
                 originX = button.x;
+                originY = button.y;
                 originW = button.width;
                 pointerX = context.inputEvent.x;
+                pointerY = context.inputEvent.y;
                 home = skill ? key.Frame : Mathf.RoundToInt(key.StartSeconds * LogicRate());
                 edge = 0;
                 row.Clear();
@@ -2054,8 +2628,9 @@ namespace UILogic
                 if (locked) return;
                 var parent = button.parent as GComponent;
                 if (parent == null) return;
-                var dx = LocalDelta(parent, context.inputEvent.x - pointerX, 0f).x;
-                if (!moved && Mathf.Abs(dx) < 4f) return;
+                var delta = LocalDelta(parent, context.inputEvent.x - pointerX, context.inputEvent.y - pointerY);
+                var dx = delta.x;
+                if (!moved && Mathf.Abs(dx) < 4f && (!skill || Mathf.Abs(delta.y) < 4f)) return;
                 moved = true;
                 if (edge == 1)
                 {
@@ -2078,9 +2653,25 @@ namespace UILogic
 
                 button.x = x;
                 if (skill)
+                {
+                    button.y = originY + delta.y;
+                    var next = Mathf.Max(key.Cooldown ? 1 : 0, Mathf.RoundToInt(button.x / px));
+                    var frameChanged = next != key.Frame;
+                    var left = key.Frame;
+                    key.Frame = next;
                     button.title = key.Cooldown || key.End || key.Interrupt || key.Frame <= 0
                         ? SkillKeyTitle(key)
-                        : Mathf.Max(0, Mathf.RoundToInt(button.x / px)).ToString();
+                        : key.Frame.ToString();
+                    if (frameChanged)
+                    {
+                        ResortFrame(left);
+                        ResortFrame(next);
+                    }
+
+                    var shifted = ShiftSkillKeyToLane(key, LaneOfY(button.y));
+                    if (frameChanged || shifted)
+                        SyncSkillKeyButtons(button, px);
+                }
                 else
                     PlaceTails();
             });
@@ -2090,9 +2681,14 @@ namespace UILogic
                 if (skill)
                 {
                     key.Frame = Mathf.Max(key.Cooldown ? 1 : 0, Mathf.RoundToInt(button.x / px));
-                    if (key.LegacyCooldown)
-                        key.LegacyCooldown = false;
                     button.title = SkillKeyTitle(key);
+                    if (key.Frame != home)
+                    {
+                        ResortFrame(home);
+                        ResortFrame(key.Frame);
+                    }
+
+                    ShiftSkillKeyToLane(key, LaneOfY(button.y));
                     RecordLogic();
                 }
                 else
@@ -2146,7 +2742,7 @@ namespace UILogic
 
         static bool IsStartKey(KeyFrame key)
         {
-            return key != null && !key.End && !key.Interrupt && !key.Cooldown && key.Frame <= 0;
+            return key != null && !key.End && !key.Interrupt && !key.Cooldown && !key.Scan && !key.Projectile && key.Frame <= 0;
         }
 
         static string SkillKindLabel(KeyFrame key)
@@ -2155,6 +2751,7 @@ namespace UILogic
             if (key.Interrupt) return "打断帧";
             if (key.Cooldown) return "冷却帧";
             if (key.Projectile) return "弹道帧";
+            if (key.Scan) return "扫描帧";
             if (key.Frame <= 0) return "开始帧";
             return "事件帧";
         }
@@ -2165,6 +2762,7 @@ namespace UILogic
             if (key.Interrupt) return "打断";
             if (key.Cooldown) return "冷却";
             if (key.Projectile) return "弹道";
+            if (key.Scan) return "扫描";
             if (key.Frame <= 0) return "开始";
             return key.Frame.ToString();
         }
@@ -2172,10 +2770,12 @@ namespace UILogic
         static void PaintSkillKey(GButton button, KeyFrame key)
         {
             var bg = (button as UI_ItemKey)?.m_bg;
-            if (bg == null || (!key.Projectile && !key.Cooldown && !key.End && !key.Interrupt && key.Frame > 0)) return;
+            if (bg == null || (!key.Projectile && !key.Scan && !key.Cooldown && !key.End && !key.Interrupt && key.Frame > 0)) return;
             var page = button.GetController("button");
             var index = page == null ? 0 : page.selectedIndex;
-            bg.color = key.Projectile
+            bg.color = key.Scan
+                ? ScanColor(index)
+                : key.Projectile
                 ? ShotColor(index)
                 : key.End
                     ? EndColor(index)
@@ -2184,6 +2784,16 @@ namespace UILogic
                         : key.Cooldown
                             ? CooldownColor(index)
                             : StartColor(index);
+        }
+
+        static Color32 ScanColor(int page)
+        {
+            switch (page)
+            {
+                case 2: return new Color32(168, 132, 72, 255);
+                case 1: return new Color32(124, 96, 48, 255);
+                default: return new Color32(96, 72, 36, 255);
+            }
         }
 
         static Color32 ShotColor(int page)
@@ -2281,7 +2891,7 @@ namespace UILogic
             _track = -1;
             _key = -1;
             _applying = true;
-            _cInspect.selectedIndex = InspectEmpty;
+            ShowEmptyInspect();
             Label(_inspect, "inspectKind").text = "";
             _applying = false;
             SyncClipBoxes();
@@ -2302,7 +2912,7 @@ namespace UILogic
             _applying = true;
             if (track.Kind == TrackKind.Skill)
             {
-                _cInspect.selectedIndex = InspectSkill;
+                MountSkillInspect(key);
                 Label(_inspect, "inspectKind").text = SkillKindLabel(key);
                 var cast = Part(SkillRoot(), "castLink") as UI_ButtonCheck;
                 if (cast != null)
@@ -2316,6 +2926,7 @@ namespace UILogic
                 RenderBuffRows();
                 ShowCooldownClock(key);
                 ApplyProjectile(key);
+                ApplyScan(key);
             }
             else if (track.Kind == TrackKind.Spine && key.EffectId != 0)
             {
@@ -2323,26 +2934,44 @@ namespace UILogic
             }
             else if (track.Kind == TrackKind.Spine)
             {
-                _cInspect.selectedIndex = InspectSpine;
+                MountSpineInspect();
                 Label(_inspect, "inspectKind").text = "Spine 关键帧";
-                _cClipName.selectedIndex = key.ClipSource == 1 ? 1 : 0;
-                Radio(SpineRoot(), "clipByName").selected = key.ClipSource != 1;
-                Radio(SpineRoot(), "clipByTrigger").selected = key.ClipSource == 1;
+                if (_cClipName != null)
+                    _cClipName.selectedIndex = key.ClipSource == 1 ? 1 : 0;
+                var clipByName = Radio(SpineRoot(), "clipByName");
+                var clipByTrigger = Radio(SpineRoot(), "clipByTrigger");
+                if (clipByName != null)
+                    clipByName.selected = key.ClipSource != 1;
+                if (clipByTrigger != null)
+                    clipByTrigger.selected = key.ClipSource == 1;
                 FillClipCombos(key);
-                Input(SpineRoot(), "inputSpeed").text = key.Speed;
-                _cSpineEnd.selectedIndex = key.EndMode;
-                Radio(SpineRoot(), "endPause").selected = key.EndMode == 0;
-                Radio(SpineRoot(), "endLoop").selected = key.EndMode == 1;
+                var speed = Input(SpineRoot(), "inputSpeed");
+                if (speed != null)
+                    speed.text = key.Speed;
+                if (_cSpineEnd != null)
+                    _cSpineEnd.selectedIndex = key.EndMode;
+                var endPause = Radio(SpineRoot(), "endPause");
+                var endLoop = Radio(SpineRoot(), "endLoop");
+                if (endPause != null)
+                    endPause.selected = key.EndMode == 0;
+                if (endLoop != null)
+                    endLoop.selected = key.EndMode == 1;
                 var pauseAt = Control(SpineRoot(), "cPauseAt");
                 if (pauseAt != null)
                     pauseAt.selectedIndex = key.PauseAt == 0 ? 0 : 1;
-                Radio(SpineRoot(), "pauseFirst").selected = key.PauseAt == 0;
-                Radio(SpineRoot(), "pauseLast").selected = key.PauseAt == 1;
-                (Part(SpineRoot(), "pingpong") as UI_ButtonCheck).selected = key.Pingpong;
+                var pauseFirst = Radio(SpineRoot(), "pauseFirst");
+                var pauseLast = Radio(SpineRoot(), "pauseLast");
+                if (pauseFirst != null)
+                    pauseFirst.selected = key.PauseAt == 0;
+                if (pauseLast != null)
+                    pauseLast.selected = key.PauseAt == 1;
+                var pingpong = Part(SpineRoot(), "pingpong") as UI_ButtonCheck;
+                if (pingpong != null)
+                    pingpong.selected = key.Pingpong;
             }
             else
             {
-                _cInspect.selectedIndex = InspectEmpty;
+                ShowEmptyInspect();
                 Label(_inspect, "inspectKind").text = "";
             }
 
@@ -2395,6 +3024,7 @@ namespace UILogic
                     var length = ClipLengthSeconds(frame, skill);
                     button.SetXY(ToPixels(start, px), t * 44f + 6f);
                     button.SetSize(Mathf.Max(8f, ToPixels(length, px)), button.height);
+                    button.data = frame;
                     BindKey(button, frame, px, skill);
 
                     keys.AddChild(button);
@@ -2620,8 +3250,8 @@ namespace UILogic
 
         void SyncClipBoxes()
         {
-            var spine = _cInspect.selectedIndex == InspectSpine;
-            var byName = _cClipName.selectedIndex != 1;
+            var spine = _inspectKind == InspectSpine;
+            var byName = _cClipName != null && _cClipName.selectedIndex != 1;
             if (_comboAnim != null) _comboAnim.visible = spine && byName;
             if (_comboTrigger != null) _comboTrigger.visible = spine && !byName;
             HideClipField("inputAnim");
@@ -2835,7 +3465,7 @@ namespace UILogic
                 var skill = _tracks[i].Kind == TrackKind.Skill;
                 for (var k = 0; k < keys.Count; k++)
                 {
-                    if (skill && (keys[k].End || keys[k].Interrupt || keys[k].LegacyCooldown))
+                    if (skill && (keys[k].End || keys[k].Interrupt))
                         continue;
                     var end = skill
                         ? keys[k].Frame
@@ -2896,9 +3526,6 @@ namespace UILogic
 
         void ApplyProjectile(KeyFrame key)
         {
-            var shot = SkillRoot() == null ? null : SkillRoot().GetChild("shot");
-            if (shot != null)
-                shot.visible = key.Projectile;
             if (!key.Projectile)
                 return;
             var name = Label(SkillRoot(), "valueShot");
@@ -2932,46 +3559,6 @@ namespace UILogic
                 dodge.selected = key.ShotDodge;
             SetShotText("inputShotTrack", key.ShotTrackDistance);
             SetShotFloat("inputShotTrackTime", key.ShotTrackSeconds);
-            var homing = SkillRoot() == null ? null : SkillRoot().GetController("cHoming");
-            if (homing != null)
-                homing.selectedIndex = key.ShotMotion == SpellProjectileLaunch.Homing ? 1 : 0;
-            ShowShotRadius(key.ShotMotion == SpellProjectileLaunch.Homing);
-        }
-
-        void ShowShotRadius(bool homing)
-        {
-            var root = SkillRoot();
-            var label = root == null ? null : root.GetChild("labelShotRadius0") as GTextField;
-            if (label != null)
-                label.text = homing ? "保持距离" : "起始半径";
-            SetShotShown(root, "labelShotRadius1", !homing);
-            SetShotShown(root, "bgShotRadius1", !homing);
-            SetShotShown(root, "inputShotRadius1", !homing);
-            SetShotSize(root, "labelShotRadius0", homing ? 288f : 140f, 18f);
-            SetShotSize(root, "bgShotRadius0", homing ? 288f : 140f, 32f);
-            SetShotSize(root, "inputShotRadius0", homing ? 272f : 124f, 32f);
-            SetShotShown(root, "labelShotAim", !homing);
-            SetShotShown(root, "bgShotPitch", !homing);
-            SetShotShown(root, "bgShotYaw", !homing);
-            SetShotShown(root, "bgShotRoll", !homing);
-            SetShotShown(root, "inputShotPitch", !homing);
-            SetShotShown(root, "inputShotYaw", !homing);
-            SetShotShown(root, "inputShotRoll", !homing);
-            SetShotShown(root, "shotAimRelative", !homing);
-        }
-
-        static void SetShotShown(GComponent root, string name, bool shown)
-        {
-            var child = root == null ? null : root.GetChild(name);
-            if (child != null)
-                child.visible = shown;
-        }
-
-        static void SetShotSize(GComponent root, string name, float width, float height)
-        {
-            var child = root == null ? null : root.GetChild(name);
-            if (child != null)
-                child.SetSize(width, height);
         }
 
         void SetShotText(string name, Fixed64 value)
@@ -2986,6 +3573,114 @@ namespace UILogic
             var input = Input(SkillRoot(), name);
             if (input != null)
                 input.text = value.ToString("0.###", CultureInfo.InvariantCulture);
+        }
+
+        void ApplyScan(KeyFrame key)
+        {
+            var root = SkillRoot();
+            if (root == null) return;
+            var write = Input(root, "inputWriteSlot");
+            if (write != null) write.text = key.WriteSlot ?? "";
+            var read = Input(root, "inputReadSlot");
+            if (read != null)
+                read.text = key.Projectile ? key.TrackSlot ?? "" : key.ReadSlot ?? "";
+            var center = Input(root, "inputCenterSlot");
+            if (center != null) center.text = key.CenterSlot ?? "";
+            var mode = root.GetChild("comboScanMode") as GComboBox;
+            if (mode != null)
+            {
+                mode.items = new[] { "全局", "范围" };
+                mode.values = new[] { "0", "1" };
+                mode.value = key.ScanMode == 1 ? "1" : "0";
+            }
+
+            var writeMode = root.GetChild("comboWriteMode") as GComboBox;
+            if (writeMode != null)
+            {
+                writeMode.items = new[] { "覆盖", "追加" };
+                writeMode.values = new[] { "0", "1" };
+                writeMode.value = key.WriteMode == 1 ? "1" : "0";
+            }
+
+            SetShotText("inputScanRadius", key.ScanRadius);
+            SetShotText("inputScanAngle", key.ScanAngle);
+            SetShotText("inputScanDist", key.ScanDistance);
+            var interrupt = Btn(root, "scanInterrupt");
+            if (interrupt != null)
+                interrupt.selected = key.InterruptIfEmpty;
+        }
+
+        void BindScanFrame()
+        {
+            BindSlotInput("inputWriteSlot", (key, text) => key.WriteSlot = text);
+            BindSlotInput("inputReadSlot", (key, text) =>
+            {
+                if (key.Projectile) key.TrackSlot = text;
+                else key.ReadSlot = text;
+            });
+            BindSlotInput("inputCenterSlot", (key, text) => key.CenterSlot = text);
+            BindSlotInput("inputScanRadius", (key, text) => key.ScanRadius = ParseFixed(text, key.ScanRadius));
+            BindSlotInput("inputScanAngle", (key, text) => key.ScanAngle = ParseFixed(text, key.ScanAngle));
+            BindSlotInput("inputScanDist", (key, text) => key.ScanDistance = ParseFixed(text, key.ScanDistance));
+            var mode = SkillRoot() == null ? null : SkillRoot().GetChild("comboScanMode") as GComboBox;
+            if (mode != null)
+                mode.onChanged.Add(() =>
+                {
+                    if (_applying || !SkillSelected()) return;
+                    Current().ScanMode = mode.value == "1" ? 1 : 0;
+                    RecordLogic();
+                    RefreshPreview();
+                });
+            var writeMode = SkillRoot() == null ? null : SkillRoot().GetChild("comboWriteMode") as GComboBox;
+            if (writeMode != null)
+                writeMode.onChanged.Add(() =>
+                {
+                    if (_applying || !SkillSelected()) return;
+                    Current().WriteMode = writeMode.value == "1" ? 1 : 0;
+                    RecordLogic();
+                });
+            var interrupt = Btn(SkillRoot(), "scanInterrupt");
+            if (interrupt != null)
+                interrupt.onChanged.Add(() =>
+                {
+                    if (_applying || !SkillSelected()) return;
+                    Current().InterruptIfEmpty = interrupt.selected;
+                    RecordLogic();
+                });
+            HideOrderButtons();
+        }
+
+        /// <summary>旧包里若还留着同拍提前、同拍延后，先藏起来。顺序改由轨道上下位置决定。</summary>
+        void HideOrderButtons()
+        {
+            var root = SkillRoot();
+            if (root == null) return;
+            HideChild(root, "btnOrderUp");
+            HideChild(root, "btnOrderDown");
+        }
+
+        /// <summary>藏起指定子控件。</summary>
+        /// <param name="root">检视根。</param>
+        /// <param name="name">子控件名。</param>
+        static void HideChild(GComponent root, string name)
+        {
+            var child = root.GetChild(name);
+            if (child == null) return;
+            child.visible = false;
+            child.touchable = false;
+        }
+
+        void BindSlotInput(string name, System.Action<KeyFrame, string> apply)
+        {
+            var input = Input(SkillRoot(), name);
+            if (input == null) return;
+            input.onChanged.Add(() =>
+            {
+                if (_applying || !SkillSelected()) return;
+                apply(Current(), input.text ?? "");
+                RecordLogic();
+                RefreshPreview();
+            });
         }
 
         void BindProjectileFrame()
@@ -3003,11 +3698,8 @@ namespace UILogic
                         ? SpellProjectileLaunch.Linear
                         : SpellProjectileLaunch.Homing;
                     motion.title = key.ShotMotion == SpellProjectileLaunch.Homing ? "追踪" : "直线";
-                    var homing = SkillRoot() == null ? null : SkillRoot().GetController("cHoming");
-                    if (homing != null)
-                        homing.selectedIndex = key.ShotMotion == SpellProjectileLaunch.Homing ? 1 : 0;
-                    ShowShotRadius(key.ShotMotion == SpellProjectileLaunch.Homing);
                     RecordLogic();
+                    ApplyInspector();
                 });
             BindShotFixed("inputShotSpeed", (key, value) => key.ShotSpeed = NonNegative(value));
             BindShotFixed("inputShotDistance", (key, value) => key.ShotDistance = NonNegative(value));
@@ -3139,6 +3831,7 @@ namespace UILogic
                     "与本次施法相关",
                     "每次施法会分配一个唯一施法识别码。目标标签中可能存储有施法识别码，勾选后只匹配识别码相同的标签。"));
             BindProjectileFrame();
+            BindScanFrame();
             var addTag = Btn(SkillRoot(), "btnAddTag");
             if (addTag != null)
                 addTag.onClick.Set(() => OpenTagPick(-1));
@@ -3148,108 +3841,53 @@ namespace UILogic
                 addBuff.onClick.Set(OpenBuffPick);
         }
 
-        static readonly (string Name, float Y)[] SkillInspectRows =
-        {
-            ("cardTags", 0f),
-            ("labelTags", 8f),
-            ("btnAddTag", 4f),
-            ("castLink", 36f),
-            ("btnCastTip", 36f),
-            ("labelMatch", 72f),
-            ("comboMatch", 94f),
-            ("tags", 134f),
-            ("cardConditions", 250f),
-            ("ownerCondition", 258f),
-            ("condition", 258f),
-            ("cardBuffs", 514f),
-            ("labelBuffs", 522f),
-            ("btnAddBuff", 518f),
-            ("buffs", 554f),
-        };
-
         void ShowCooldownClock(KeyFrame key)
         {
             var root = SkillRoot();
-            if (root == null) return;
-            EnsureCooldownClock(root);
-            var show = key != null && key.Cooldown;
-            SetVisible(root, "cooldownFormula", show);
-            SetVisible(root, "btnCooldownClock", show);
-            SetVisible(root, "comboClock", show);
-            PlaceSkillInspect(show);
-            if (!show) return;
-
+            if (root == null || key == null || !key.Cooldown) return;
+            BindCooldownField();
             if (_cooldownField != null)
-                _cooldownField.SetText(key.LegacyCooldown ? key.Frame.ToString() : key.StepsFormula ?? "");
+                _cooldownField.SetText(key.StepsFormula ?? "");
             var clock = root.GetChild("btnCooldownClock") as GButton;
             if (clock != null)
                 clock.title = key.ClockTag == 0 ? "选择时钟" : BuffRules.Tag(key.ClockTag);
             var match = root.GetChild("comboClock") as GComboBox;
             if (match != null)
+            {
+                match.items = new[] { "精确", "向上", "向下", "任意" };
+                match.values = new[] { "1", "2", "3", "4" };
                 match.value = key.ClockMatch >= 1 && key.ClockMatch <= 4 ? key.ClockMatch.ToString() : "3";
+            }
         }
 
-        void PlaceSkillInspect(bool cooldown)
+        /// <summary>绑定冷却检视上的时长公式、时钟按钮和匹配方式。</summary>
+        void BindCooldownField()
         {
             var root = SkillRoot();
-            if (root == null) return;
-            var shift = cooldown ? 344f : 0f;
-            for (var i = 0; i < SkillInspectRows.Length; i++)
+            if (root == null || _cooldownField != null)
+                return;
+            var formula = root.GetChild("cooldownFormula") as GComponent;
+            if (formula == null)
+                return;
+            _cooldownField = FormulaField.Bind(formula, "spell-cooldown-steps");
+            if (_cooldownField != null)
             {
-                var child = root.GetChild(SkillInspectRows[i].Name);
-                if (child != null)
-                    child.y = SkillInspectRows[i].Y + shift;
+                _cooldownField.SetTitle("冷却时长");
+                _cooldownField.SetPrompt("1");
+                _cooldownField.EmptyHintText = "结果按整数步取整。没有时钟时，按法术更新帧递减。";
+                _cooldownField.ReadyHint = "结果按整数步取整。没有时钟时，按法术更新帧递减。";
+                _cooldownField.Changed = OnCooldownSteps;
             }
 
-            root.SetBoundsChangedFlag();
-        }
-
-        void EnsureCooldownClock(GComponent root)
-        {
-            if (root.GetChild("cooldownFormula") == null)
-            {
-                var formula = UI_ItemFieldFormula.CreateInstance();
-                formula.name = "cooldownFormula";
-                PlaceSized(formula, 8f, 8f, 288f, 244f);
-                root.AddChild(formula);
-                _cooldownField = FormulaField.Bind(formula, "spell-cooldown-steps");
-                if (_cooldownField != null)
-                {
-                    _cooldownField.SetTitle("冷却时长");
-                    _cooldownField.SetPrompt("1");
-                    _cooldownField.EmptyHintText = "结果按整数步取整。没有时钟时，按法术更新帧递减。";
-                    _cooldownField.ReadyHint = "结果按整数步取整。没有时钟时，按法术更新帧递减。";
-                    _cooldownField.Changed = OnCooldownSteps;
-                }
-            }
-
-            if (root.GetChild("btnCooldownClock") == null)
-            {
-                var clock = UI_ButtonSecondary.CreateInstance();
-                clock.name = "btnCooldownClock";
-                clock.title = "选择时钟";
-                PlaceSized(clock, 8f, 260f, 288f, 36f);
+            var clock = root.GetChild("btnCooldownClock") as GButton;
+            if (clock != null)
                 clock.onClick.Set(PickCooldownClock);
-                root.AddChild(clock);
-            }
-            else
+            var match = root.GetChild("comboClock") as GComboBox;
+            if (match != null)
             {
-                PlaceSized(root.GetChild("btnCooldownClock"), 8f, 260f, 288f, 36f);
-            }
-
-            if (root.GetChild("comboClock") == null)
-            {
-                var match = UI_ComboValue.CreateInstance();
-                match.name = "comboClock";
-                PlaceSized(match, 8f, 304f, 288f, 32f);
                 match.items = new[] { "精确", "向上", "向下", "任意" };
                 match.values = new[] { "1", "2", "3", "4" };
                 match.onChanged.Add(WriteCooldownMatch);
-                root.AddChild(match);
-            }
-            else
-            {
-                PlaceSized(root.GetChild("comboClock"), 8f, 304f, 288f, 32f);
             }
         }
 
@@ -3260,22 +3898,13 @@ namespace UILogic
             child.SetXY(x, y);
         }
 
-        static void SetVisible(GComponent root, string name, bool visible)
-        {
-            var child = root.GetChild(name);
-            if (child != null)
-                child.visible = visible;
-        }
-
         void OnCooldownSteps()
         {
             if (_applying || !SkillSelected() || !Current().Cooldown || _cooldownField == null) return;
             var text = (_cooldownField.Text ?? "").Trim();
             var key = Current();
-            if (key.LegacyCooldown && text == key.Frame.ToString()) return;
-            if (!key.LegacyCooldown && text == (key.StepsFormula ?? "").Trim()) return;
+            if (text == (key.StepsFormula ?? "").Trim()) return;
 
-            key.LegacyCooldown = false;
             key.StepsFormula = text;
             RecordLogic();
         }
@@ -3286,8 +3915,7 @@ namespace UILogic
             var match = SkillRoot()?.GetChild("comboClock") as GComboBox;
             if (match == null || !int.TryParse(match.value, out var mode)) return;
             var key = Current();
-            if (key.ClockMatch == mode && !key.LegacyCooldown) return;
-            key.LegacyCooldown = false;
+            if (key.ClockMatch == mode) return;
             if (string.IsNullOrWhiteSpace(key.StepsFormula))
                 key.StepsFormula = "1";
             key.ClockMatch = mode;
@@ -3301,8 +3929,7 @@ namespace UILogic
             {
                 if (!SkillSelected() || !Current().Cooldown) return;
                 var key = Current();
-                if (key.ClockTag == id && !key.LegacyCooldown) return;
-                key.LegacyCooldown = false;
+                if (key.ClockTag == id) return;
                 if (string.IsNullOrWhiteSpace(key.StepsFormula))
                     key.StepsFormula = "1";
                 key.ClockTag = id;
@@ -3392,26 +4019,9 @@ namespace UILogic
             if (root == null || _conditionField != null)
                 return;
             Hide(root, "ownerCondition");
-            Hide(root, "labelConditions");
-            Hide(root, "btnAddCondition");
-            Hide(root, "conditions");
             var view = root.GetChild("condition") as GComponent;
             if (view == null)
-            {
-                view = UI_ItemFieldFormula.CreateInstance();
-                view.name = "condition";
-                root.AddChild(view);
-            }
-
-            view.SetXY(8, 258);
-            view.SetSize(288, 240);
-            var card = root.GetChild("cardConditions");
-            if (card != null)
-                card.SetSize(card.width, 256);
-            Move(root, "cardBuffs", 514);
-            Move(root, "labelBuffs", 522);
-            Move(root, "btnAddBuff", 518);
-            Move(root, "buffs", 554);
+                return;
 
             _conditionField = FormulaField.Bind(view, "spell-frame-condition");
             if (_conditionField == null)
@@ -3492,10 +4102,6 @@ namespace UILogic
                     title.SetSize(Mathf.Max(24f, list.width - 116f), rowH);
                     title.text = TagPath(id);
                 }
-
-                var search = row.GetChild("btnSearch");
-                if (search != null)
-                    search.visible = false;
             };
             list.numItems = tags.Count;
         }
@@ -3595,16 +4201,16 @@ namespace UILogic
             if (id == 0 || !ProjectSession.IsOpen) return;
             var buff = ProjectSession.EnsureOwnBuff(id);
             if (buff == null) return;
-            if (!PanelLayer.Published("PackageSpell", "PanelBuff"))
+            if (!PanelLayer.Published("PackageBuff", "PanelBuff"))
             {
-                Debug.LogWarning("PackageSpell 里还没有 PanelBuff，先在 FairyGUI 发布技能包。");
+                Debug.LogWarning("PackageBuff 里还没有 PanelBuff，先在 FairyGUI 发布 Buff 包。");
                 return;
             }
 
             CloseDialogs();
             RecordLogic();
             FGUIPanelManager.Instance.ShowPanel<PanelBuff>(
-                "PackageSpell",
+                "PackageBuff",
                 "PanelBuff",
                 new object[] { buff.Id },
                 ShowTypeEnum.HideCurrent);
@@ -3629,30 +4235,6 @@ namespace UILogic
             if (buff == null) return name;
             return name + "  " + new BuffId(buff.Id)
                 + " · " + BuffRules.Policy(buff.DurationPolicy);
-        }
-
-        void RenderLineRows(GList list, List<ulong> ids)
-        {
-            if (list == null) return;
-            if (ids == null)
-            {
-                list.numItems = 0;
-                return;
-            }
-
-            list.itemRenderer = (index, obj) =>
-            {
-                var row = obj.asCom;
-                var captured = index;
-                var title = row.GetChild("title") as GTextField;
-                if (title != null)
-                    title.text = FormatId(ids[index]);
-                row.SetSize(list.width, row.height);
-                var remove = row.GetChild("btnRemove") as GButton;
-                if (remove != null)
-                    remove.onClick.Set(() => RemoveBuff(captured));
-            };
-            list.numItems = ids.Count;
         }
 
         void OpenTagPick(int index)
@@ -4023,7 +4605,7 @@ namespace UILogic
             line.touchable = false;
             FillMark(line, frame);
             line.m_mark0.color = new Color32(0x3d, 0x8b, 0xff, 0xff);
-            var bar = line.GetChild("line") as GGraph ?? line.GetChild("n62") as GGraph;
+            var bar = line.GetChild("line") as GGraph;
             if (bar != null && bar.shape != null)
             {
                 var mesh = bar.shape.graphics.GetMeshFactory<RectMesh>();
@@ -4393,9 +4975,14 @@ namespace UILogic
             SpellPreviewStage.ApplyFrame(_samples[frame], frame > 0 ? _samples[frame - 1] : null);
             ProjectileSpinePreview.Show(_samples[frame].Projectiles, _play != null);
             var actor = SpellPreviewStage.Selected;
-            if (actor != null && _cInspect != null
-                && _cInspect.selectedIndex != InspectSkill
-                && _cInspect.selectedIndex != InspectSpine)
+            if (actor != null
+                && _inspectKind != InspectScan
+                && _inspectKind != InspectApply
+                && _inspectKind != InspectLinear
+                && _inspectKind != InspectHoming
+                && _inspectKind != InspectCooldown
+                && _inspectKind != InspectSpine
+                && _inspectKind != InspectSpineEffect)
                 ShowUnitInspect(actor);
         }
 
@@ -4475,6 +5062,8 @@ namespace UILogic
             spell.CooldownMatch = 0;
             spell.CooldownSteps = "";
             var cooldownFrame = 0;
+            var packed = new List<KeyFrame>();
+            var lane = 0;
             for (var i = 0; i < _tracks.Count; i++)
             {
                 if (_tracks[i].Kind != TrackKind.Skill) continue;
@@ -4482,6 +5071,8 @@ namespace UILogic
                 for (var k = 0; k < keys.Count; k++)
                 {
                     var key = keys[k];
+                    if (!key.End && !key.Interrupt)
+                        key.Order = lane;
                     if (key.End)
                     {
                         spell.EndEvent = ToSpecial(key, SpellEventTrigger.OnEnd);
@@ -4498,11 +5089,6 @@ namespace UILogic
                     {
                         if (spell.Activation == (int)SpellActivation.Passive)
                             continue;
-                        if (key.LegacyCooldown)
-                        {
-                            cooldownFrame = key.Frame;
-                            continue;
-                        }
 
                         var formula = (key.StepsFormula ?? "").Trim();
                         spell.CooldownSteps = formula;
@@ -4514,41 +5100,59 @@ namespace UILogic
                         continue;
                     }
 
-                    spell.Events.Add(ToEvent(key));
-                    if (key.Projectile)
-                    {
-                        var record = ProjectileLibrary.Find(key.ProjectileId);
-                        launches.Add(new SpellProjectileFrame
-                        {
-                            SpellId = _spellId,
-                            EventIndex = eventIndex,
-                            ProjectileId = key.ProjectileId,
-                            Motion = key.ShotMotion == SpellProjectileLaunch.Homing
-                                ? SpellProjectileLaunch.Homing
-                                : SpellProjectileLaunch.Linear,
-                            Speed = key.ShotSpeed,
-                            Distance = key.ShotDistance,
-                            RadiusStart = key.ShotRadius0,
-                            RadiusEnd = key.ShotRadius1,
-                            DestroyOnHit = key.ShotDestroy,
-                            Dodgeable = key.ShotDodge,
-                            OffsetX = key.ShotX,
-                            OffsetY = key.ShotY,
-                            OffsetZ = key.ShotZ,
-                            Pitch = key.ShotPitch,
-                            Yaw = key.ShotYaw,
-                            Roll = key.ShotRoll,
-                            AimRelative = key.ShotAimRelative,
-                            TrackDistance = key.ShotTrackDistance,
-                            TrackSeconds = key.ShotTrackSeconds,
-                            StartSeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Start),
-                            HitSeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Hit),
-                            DestroySeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Destroy),
-                        });
-                    }
-
-                    eventIndex++;
+                    packed.Add(key);
                 }
+
+                lane++;
+            }
+
+            packed.Sort((a, b) =>
+            {
+                var frame = a.Frame.CompareTo(b.Frame);
+                if (frame != 0) return frame;
+                var rank = PackRank(a).CompareTo(PackRank(b));
+                if (rank != 0) return rank;
+                return a.Order.CompareTo(b.Order);
+            });
+
+            for (var i = 0; i < packed.Count; i++)
+            {
+                var key = packed[i];
+                spell.Events.Add(ToEvent(key));
+                if (key.Projectile)
+                {
+                    var record = ProjectileLibrary.Find(key.ProjectileId);
+                    launches.Add(new SpellProjectileFrame
+                    {
+                        SpellId = _spellId,
+                        EventIndex = eventIndex,
+                        ProjectileId = key.ProjectileId,
+                        Motion = key.ShotMotion == SpellProjectileLaunch.Homing
+                            ? SpellProjectileLaunch.Homing
+                            : SpellProjectileLaunch.Linear,
+                        Speed = key.ShotSpeed,
+                        Distance = key.ShotDistance,
+                        RadiusStart = key.ShotRadius0,
+                        RadiusEnd = key.ShotRadius1,
+                        DestroyOnHit = key.ShotDestroy,
+                        Dodgeable = key.ShotDodge,
+                        OffsetX = key.ShotX,
+                        OffsetY = key.ShotY,
+                        OffsetZ = key.ShotZ,
+                        Pitch = key.ShotPitch,
+                        Yaw = key.ShotYaw,
+                        Roll = key.ShotRoll,
+                        AimRelative = key.ShotAimRelative,
+                        TrackDistance = key.ShotTrackDistance,
+                        TrackSeconds = key.ShotTrackSeconds,
+                        TrackSlot = key.ShotMotion == SpellProjectileLaunch.Homing ? key.TrackSlot : "",
+                        StartSeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Start),
+                        HitSeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Hit),
+                        DestroySeconds = record == null ? 0f : SpellProjectileFrames.PhaseEnd(record.Destroy),
+                    });
+                }
+
+                eventIndex++;
             }
 
             spell.CooldownFrames = cooldownFrame;
@@ -4596,7 +5200,34 @@ namespace UILogic
             evt.TargetCondition = key.Condition ?? "";
             for (var i = 0; i < key.Tags.Count; i++) evt.Tags.Add(key.Tags[i]);
             for (var i = 0; i < key.Buffs.Count; i++) evt.BuffIds.Add(key.Buffs[i]);
+            evt.Kind = key.Scan
+                ? (int)SpellEventKind.Scan
+                : key.Projectile
+                    ? (int)SpellEventKind.Projectile
+                    : (int)SpellEventKind.Apply;
+            evt.WriteSlot = key.Scan ? key.WriteSlot ?? "" : "";
+            evt.ReadSlot = key.Scan || key.Projectile && key.ShotMotion != SpellProjectileLaunch.Homing
+                ? ""
+                : key.Projectile
+                    ? key.TrackSlot ?? ""
+                    : key.ReadSlot ?? "";
+            evt.CenterSlot = key.Scan ? key.CenterSlot ?? "" : "";
+            evt.ScanMode = key.ScanMode;
+            evt.WriteMode = key.WriteMode;
+            evt.InterruptIfEmpty = key.InterruptIfEmpty ? 1 : 0;
+            evt.RangeRadius = key.ScanRadius.ToString();
+            evt.AngleOffset = key.ScanAngle.ToString();
+            evt.DistanceOffset = key.ScanDistance.ToString();
+            evt.Order = key.Order;
             return evt;
+        }
+
+        static int PackRank(KeyFrame key)
+        {
+            if (key.Scan) return 0;
+            if (key.Projectile) return 3;
+            if (key.Frame <= 0) return 1;
+            return 2;
         }
 
         static SpellEventConfig ToSpecial(KeyFrame key, SpellEventTrigger trigger)
@@ -4619,7 +5250,29 @@ namespace UILogic
             };
             key.Tags.AddRange(evt.Tags);
             key.Buffs.AddRange(evt.BuffIds);
+            ReadScan(key, evt);
             return key;
+        }
+
+        static void ReadScan(KeyFrame key, SpellEventConfig evt)
+        {
+            key.Scan = evt.Kind == (int)SpellEventKind.Scan;
+            key.WriteSlot = string.IsNullOrEmpty(evt.WriteSlot) ? "目标" : evt.WriteSlot;
+            key.ReadSlot = string.IsNullOrEmpty(evt.ReadSlot) ? "目标" : evt.ReadSlot;
+            key.TrackSlot = string.IsNullOrEmpty(evt.ReadSlot) ? "目标" : evt.ReadSlot;
+            key.CenterSlot = evt.CenterSlot ?? "";
+            key.ScanMode = evt.ScanMode;
+            key.WriteMode = evt.WriteMode;
+            key.InterruptIfEmpty = evt.InterruptIfEmpty != 0;
+            key.ScanRadius = ParseFixed(evt.RangeRadius, (Fixed64)4);
+            key.ScanAngle = ParseFixed(evt.AngleOffset, Fixed64.Zero);
+            key.ScanDistance = ParseFixed(evt.DistanceOffset, Fixed64.Zero);
+            key.Order = evt.Order;
+        }
+
+        static Fixed64 ParseFixed(string text, Fixed64 fallback)
+        {
+            return Fixed64.TryParse(text, out var value) ? value : fallback;
         }
 
         void WritePresentation()
@@ -4700,6 +5353,7 @@ namespace UILogic
                 };
                 key.Tags.AddRange(evt.Tags);
                 key.Buffs.AddRange(evt.BuffIds);
+                ReadScan(key, evt);
                 var shot = SpellProjectileFrames.Find(_spellId, i);
                 if (shot != null)
                 {
@@ -4723,6 +5377,7 @@ namespace UILogic
                     key.ShotAimRelative = shot.AimRelative;
                     key.ShotTrackDistance = shot.TrackDistance;
                     key.ShotTrackSeconds = shot.TrackSeconds;
+                    key.TrackSlot = string.IsNullOrEmpty(shot.TrackSlot) ? "目标" : shot.TrackSlot;
                 }
 
                 skill.Keys.Add(key);
@@ -4745,16 +5400,6 @@ namespace UILogic
                 cooldown.ClockTag = spell.CooldownClockTag;
                 cooldown.ClockMatch = spell.CooldownMatch == 0 ? 3 : spell.CooldownMatch;
                 skill.Keys.Add(cooldown);
-            }
-            else if (spell.CooldownFrames > 0)
-            {
-                skill.Keys.Add(new KeyFrame
-                {
-                    Frame = spell.CooldownFrames,
-                    Cooldown = true,
-                    LegacyCooldown = true,
-                    StepsFormula = spell.CooldownFrames.ToString(),
-                });
             }
 
             if (skill.Keys.Count > 1)
@@ -5000,18 +5645,40 @@ namespace UILogic
         void RefreshPreview()
         {
             ShowOwner();
+            ShowScanRange();
+        }
+
+        void ShowScanRange()
+        {
+            if (!SkillSelected())
+            {
+                SpellPreviewStage.ClearScanRange();
+                return;
+            }
+
+            var key = Current();
+            if (!key.Scan || key.ScanMode != 1)
+            {
+                SpellPreviewStage.ClearScanRange();
+                return;
+            }
+
+            SpellPreviewStage.ShowScanRange(
+                (float)key.ScanRadius,
+                (float)key.ScanAngle,
+                (float)key.ScanDistance,
+                key.CenterSlot);
         }
 
         GComponent SpineEffectRoot()
         {
-            return _inspect == null ? null : _inspect.GetChild("spineEffect") as GComponent;
+            return _spineEffect;
         }
 
         void ShowSpineEffect(KeyFrame key)
         {
             var skin = key.EffectId == SpineEffectSkin;
-            if (_cInspect != null)
-                _cInspect.selectedIndex = _cInspect.pageCount > InspectSpineEffect ? InspectSpineEffect : 0;
+            MountSpineEffect();
             Label(_inspect, "inspectKind").text = skin ? "更换皮肤" : "更换群组";
             var root = SpineEffectRoot();
             var kind = Control(root, "cEffect");
@@ -5148,13 +5815,6 @@ namespace UILogic
                 else
                     input.SkipLastField();
             }
-        }
-
-        static string FormatId(ulong id)
-        {
-            var author = (uint)(id >> 32);
-            var local = (uint)id;
-            return author == 0 ? local.ToString() : author + ":" + local;
         }
     }
 }

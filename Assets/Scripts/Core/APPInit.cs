@@ -1,9 +1,12 @@
 using FairyGUI;
 using PackageAtrribute;
+using PackageBuff;
 using PackageCommon;
 using PackageLaunch;
 using PackageMain;
+using PackageProjectile;
 using PackageResource;
+using PackageShared;
 using PackageSpell;
 using PackageUnit;
 using RebornFrame.Core;
@@ -22,6 +25,9 @@ public class AppInit : IDataInit
         PackageSpellBinder.BindAll();
         PackageUnitBinder.BindAll();
         PackageResourceBinder.BindAll();
+        PackageSharedBinder.BindAll();
+        PackageBuffBinder.BindAll();
+        PackageProjectileBinder.BindAll();
         var layer = LayerMask.NameToLayer(StageCamera.LayerName);
         var mask = layer < 0 ? 0 : 1 << layer;
         var uiCamera = FGUIPanelManager.Instance.CreateCamera(StageCamera.Name, mask);

@@ -10,7 +10,7 @@
     <text id="n2_utb4" name="labelGroup" xy="8,44" size="278,18" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="群组">
       <relation target="" sidePair="width-width"/>
     </text>
-    <component id="n3_utb4" name="comboGroup" src="spn11" fileName="ComboValue.xml" pkg="res4p8n2" xy="8,66" size="278,32">
+    <component id="n3_utb4" name="comboGroup" src="spn11" fileName="ComboValue.xml" pkg="cmn4p8n2" xy="8,66" size="278,32">
       <relation target="" sidePair="width-width"/>
     </component>
     <text id="n4_utb4" name="spineEmpty" xy="8,106" size="278,40" fontSize="13" color="#8d887e" autoSize="none" text="这份骨骼还没有皮肤部位">

@@ -123,7 +123,7 @@ namespace UILogic
 
         static void Show(List<View> views, bool play)
         {
-            SpellPreviewStage.ShowProjectiles(null);
+            SpellPreviewStage.ClearProjectiles();
             var parent = SpellPreviewStage.PreviewRoot;
             if (parent == null)
             {
