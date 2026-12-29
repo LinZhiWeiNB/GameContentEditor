@@ -40,8 +40,6 @@ namespace UILogic
             BindName();
             if (NestedDetail())
                 Detail().onSizeChanged.Add(LayoutDetail);
-            else
-                OpenPreviewSpace();
             view.m_cSpine.selectedIndex = UnitCatalogs.SpineEnabled()
                 ? (int)UI_PanelUnitList.EcSpine.开
                 : (int)UI_PanelUnitList.EcSpine.关;
@@ -262,62 +260,6 @@ namespace UILogic
 
             ProjectSession.SetUnitName(_selected.Unit.Id, _nameInput.text);
             Refresh();
-        }
-
-        void OpenPreviewSpace()
-        {
-            var presets = view.GetChild("presets");
-            var labelValues = view.GetChild("labelValues");
-            var values = view.GetChild("values");
-            var labelActive = view.GetChild("labelActive");
-            var activeSpells = view.GetChild("activeSpells");
-            var labelPassive = view.GetChild("labelPassive");
-            var passiveSpells = view.GetChild("passiveSpells");
-            var labelSpine = view.GetChild("labelSpine");
-            var valueSpine = view.GetChild("valueSpine");
-            var previewLabel = view.GetChild("previewLabel");
-            var preview = view.GetChild("preview");
-            var open = view.GetChild("btnOpenResource");
-            if (presets == null || values == null || preview == null || open == null)
-                return;
-            const float cut = 24f;
-            presets.height -= cut;
-            if (labelValues != null)
-                labelValues.y -= cut;
-            values.y -= cut;
-            values.height -= cut;
-            if (labelActive != null)
-                labelActive.y -= cut * 2f;
-            if (activeSpells != null)
-            {
-                activeSpells.y -= cut * 2f;
-                activeSpells.height -= cut;
-            }
-
-            if (labelPassive != null)
-                labelPassive.y -= cut * 3f;
-            if (passiveSpells != null)
-            {
-                passiveSpells.y -= cut * 3f;
-                passiveSpells.height -= cut;
-            }
-
-            var lift = cut * 4f;
-            if (labelSpine != null)
-                labelSpine.y -= lift;
-            if (valueSpine != null)
-                valueSpine.y -= lift;
-            if (previewLabel != null)
-                previewLabel.y -= lift;
-            preview.y -= lift;
-            preview.height += lift;
-            open.SetXY(preview.x + preview.width - open.width, (labelSpine == null ? preview.y : labelSpine.y) - 4f);
-            var spinePreview = view.GetChild("spinePreview");
-            if (spinePreview != null)
-            {
-                spinePreview.SetXY(preview.x, preview.y);
-                spinePreview.SetSize(preview.width, preview.height);
-            }
         }
 
         GComponent Detail()

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="304,542" overflow="scroll" scroll="vertical">
+  <displayList>
+    <graph id="n1_cool" name="cardCooldown" xy="0,0" size="304,344" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <component id="n2_cool" name="cooldownFormula" src="fld05" fileName="ItemFieldFormula.xml" pkg="shr4p8n2" xy="8,8" size="288,244"/>
+    <component id="n3_cool" name="btnCooldownClock" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="8,260" size="288,36">
+      <Button title="选择时钟"/>
+    </component>
+    <component id="n4_cool" name="comboClock" src="spn11" fileName="ComboValue.xml" pkg="cmn4p8n2" xy="8,304" size="288,32">
+      <ComboBox visibleItemCount="8"/>
+    </component>
+    <graph id="n37b_cool" name="cardBuffs" xy="0,352" size="304,148" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <text id="n37_cool" name="labelBuffs" xy="8,360" size="176,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="Buff"/>
+    <component id="n38_cool" name="btnAddBuff" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="192,356" size="104,28">
+      <Button title="添加"/>
+    </component>
+    <list id="n39_cool" name="buffs" xy="8,392" size="288,96" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2tagr1" autoClearItems="true"/>
+    <text id="n100_slot" name="labelReadSlot" xy="8,508" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="读取槽位"/>
+    <graph id="n102_slot" name="bgReadSlot" xy="8,528" size="288,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n103_slot" name="inputReadSlot" xy="16,528" size="272,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="目标" input="true"/>
+  </displayList>
+</component>

@@ -12,7 +12,7 @@ namespace PackageSpell
         public GGraph m_cardSpine;
         public GTextField m_labelSpine;
         public GTextField m_labelGroup;
-        public PackageResource.UI_ComboValue m_comboGroup;
+        public PackageCommon.UI_ComboValue m_comboGroup;
         public GTextField m_spineEmpty;
         public GList m_skins;
         public const string URL = "ui://skl4p8n2utb04";
@@ -29,7 +29,7 @@ namespace PackageSpell
             m_cardSpine = (GGraph)GetChildAt(0);
             m_labelSpine = (GTextField)GetChildAt(1);
             m_labelGroup = (GTextField)GetChildAt(2);
-            m_comboGroup = (PackageResource.UI_ComboValue)GetChildAt(3);
+            m_comboGroup = (PackageCommon.UI_ComboValue)GetChildAt(3);
             m_spineEmpty = (GTextField)GetChildAt(4);
             m_skins = (GList)GetChildAt(5);
         }

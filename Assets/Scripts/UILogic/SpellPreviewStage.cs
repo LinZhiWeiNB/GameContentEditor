@@ -45,6 +45,17 @@ namespace UILogic
         Vector3 _grab;
         Vector3 _pivot;
         Material _outline;
+        Material _scanSphereMaterial;
+        Material _scanRingMaterial;
+        readonly List<Transform> _scanSpheres = new List<Transform>();
+        readonly List<LineRenderer> _scanRings = new List<LineRenderer>();
+        static readonly Color ScanSphereColor = new Color(0.95f, 0.75f, 0.25f, 0.22f);
+        static readonly Color ScanRingColor = new Color(1f, 0.86f, 0.28f, 1f);
+        const int ScanRingSteps = 48;
+        const float CameraMinY = 1f;
+        const float FramePad = 0.08f;
+        bool _focusScan;
+        readonly Vector3[] _frameCorners = new Vector3[8];
 
         public readonly struct SpineClipChoice
         {
@@ -163,6 +174,17 @@ namespace UILogic
             if (_stage == this)
                 _stage = null;
             ReleaseCaster();
+            if (_scanSphereMaterial != null)
+            {
+                Destroy(_scanSphereMaterial);
+                _scanSphereMaterial = null;
+            }
+
+            if (_scanRingMaterial != null)
+            {
+                Destroy(_scanRingMaterial);
+                _scanRingMaterial = null;
+            }
         }
 
         public static void Open(GObject hit, Action<PreviewActor> onSelect)
@@ -418,20 +440,13 @@ namespace UILogic
             }
         }
 
-        public static void ShowProjectiles(IReadOnlyList<SpellPreviewSim.Shot> shots)
+        public static void ClearProjectiles()
         {
             if (_stage == null)
                 _stage = FindAnyObjectByType<SpellPreviewStage>();
             if (_stage == null)
                 return;
-            var frame = new SpellPreviewSim.Frame();
-            if (shots != null)
-            {
-                for (var i = 0; i < shots.Count; i++)
-                    frame.Projectiles.Add(shots[i]);
-            }
-
-            _stage.ApplyShots(frame);
+            _stage.ClearShots();
         }
 
         public static void ApplyFrame(SpellPreviewSim.Frame frame, SpellPreviewSim.Frame previous)
@@ -464,6 +479,8 @@ namespace UILogic
                 actor.Tags.AddRange(unit.Tags);
                 actor.Buffs.Clear();
                 actor.Buffs.AddRange(unit.Buffs);
+                actor.Slots.Clear();
+                actor.Slots.AddRange(unit.Slots);
                 actor.Sampled.Clear();
                 actor.Sampled.AddRange(unit.Attributes);
                 actor.Previous.Clear();
@@ -492,61 +509,6 @@ namespace UILogic
                     continue;
                 actor.ShowFrameMarks(true);
                 actor.SetPick(PickOf(frame, actor.StableId));
-            }
-        }
-
-        void ApplyShots(SpellPreviewSim.Frame frame)
-        {
-            var keep = new HashSet<ulong>();
-            var shots = frame.Projectiles;
-            for (var i = 0; i < shots.Count; i++)
-            {
-                var shot = shots[i];
-                keep.Add(shot.Id);
-                if (!_shots.TryGetValue(shot.Id, out var mark) || mark == null)
-                {
-                    var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    body.name = "Projectile";
-                    var collider = body.GetComponent<Collider>();
-                    if (collider != null)
-                        Destroy(collider);
-                    body.transform.SetParent(transform, false);
-                    body.transform.localScale = Vector3.one * 0.35f;
-                    mark = body.transform;
-                    _shots[shot.Id] = mark;
-                }
-
-                mark.gameObject.SetActive(true);
-                mark.position = shot.Position;
-                var renderer = mark.GetComponent<Renderer>();
-                if (renderer != null)
-                {
-                    var color = shot.Phase == 2
-                        ? new Color(1f, 0.45f, 0.2f)
-                        : shot.Phase == 0
-                            ? new Color(0.45f, 0.82f, 1f)
-                            : shot.Phase == 3
-                                ? new Color(0.55f, 0.55f, 0.58f)
-                                : new Color(0.95f, 0.82f, 0.28f);
-                    var block = new MaterialPropertyBlock();
-                    block.SetColor("_BaseColor", color);
-                    block.SetColor("_Color", color);
-                    renderer.SetPropertyBlock(block);
-                }
-            }
-
-            var stale = new List<ulong>();
-            foreach (var pair in _shots)
-            {
-                if (pair.Value == null || !keep.Contains(pair.Key))
-                    stale.Add(pair.Key);
-            }
-
-            for (var i = 0; i < stale.Count; i++)
-            {
-                if (_shots.TryGetValue(stale[i], out var mark) && mark != null)
-                    Destroy(mark.gameObject);
-                _shots.Remove(stale[i]);
             }
         }
 
@@ -648,6 +610,7 @@ namespace UILogic
             ReleaseCaster();
             RemoveDummies();
             _camera = null;
+            HideScanSpheres();
             PreviewOutline.Clear();
             PreviewUnitInfo.Clear();
         }
@@ -657,6 +620,7 @@ namespace UILogic
             PreviewOutline.Clear();
             if (_camera == null)
             {
+                HideScanSpheres();
                 PreviewUnitInfo.Clear();
                 return;
             }
@@ -669,6 +633,240 @@ namespace UILogic
             }
 
             PreviewUnitInfo.Follow(actors, _hit, _camera, AllowDrag);
+            DrawScanRange();
+        }
+
+        static bool _scanOn;
+        static float _scanRadius;
+        static float _scanAngle;
+        static float _scanDistance;
+        static string _scanCenter = "";
+
+        public static void ShowScanRange(float radius, float angle, float distance, string centerSlot)
+        {
+            _scanOn = true;
+            _scanRadius = radius;
+            _scanAngle = angle;
+            _scanDistance = distance;
+            _scanCenter = centerSlot ?? "";
+            if (_stage != null)
+                _stage._focusScan = true;
+        }
+
+        public static void ClearScanRange()
+        {
+            _scanOn = false;
+            if (_stage != null)
+                _stage._focusScan = false;
+        }
+
+        /// <summary>按当前扫描参数把范围球放到预览场地上。扫描按三维距离计算，包含高度。</summary>
+        void DrawScanRange()
+        {
+            if (!_scanOn || _scanRadius <= 0f)
+            {
+                HideScanSpheres();
+                return;
+            }
+
+            var used = 0;
+            if (!string.IsNullOrEmpty(_scanCenter))
+            {
+                var actors = GetComponentsInChildren<PreviewActor>(true);
+                for (var i = 0; i < actors.Length; i++)
+                {
+                    var actor = actors[i];
+                    if (actor == null || !actor.Slots.Contains(_scanCenter))
+                        continue;
+                    PlaceScanSphere(actor.transform.position, used);
+                    used++;
+                }
+
+                HideScanSpheresFrom(used);
+                return;
+            }
+
+            var caster = CasterActor();
+            if (caster == null)
+            {
+                HideScanSpheres();
+                return;
+            }
+
+            var facing = caster.transform.forward;
+            facing.y = 0f;
+            if (facing.sqrMagnitude < 0.0001f)
+                facing = Vector3.forward;
+            facing.Normalize();
+            var turned = Quaternion.AngleAxis(_scanAngle, Vector3.up) * facing;
+            PlaceScanSphere(caster.transform.position + turned * _scanDistance, 0);
+            HideScanSpheresFrom(1);
+        }
+
+        /// <summary>把一颗扫描范围球放到指定球心，直径等于扫描直径。</summary>
+        /// <param name="center">球心。</param>
+        /// <param name="index">这一帧第几颗球。</param>
+        void PlaceScanSphere(Vector3 center, int index)
+        {
+            var sphere = ScanSphere(index);
+            sphere.gameObject.SetActive(true);
+            sphere.position = center;
+            var diameter = _scanRadius * 2f;
+            sphere.localScale = new Vector3(diameter, diameter, diameter);
+            PlaceScanRing(center, index);
+        }
+
+        /// <summary>球和地面相交时，在交线上画一圈描边。</summary>
+        /// <param name="center">球心。</param>
+        /// <param name="index">这一帧第几圈。</param>
+        void PlaceScanRing(Vector3 center, int index)
+        {
+            var ring = ScanRing(index);
+            var height = center.y;
+            var radiusSq = _scanRadius * _scanRadius - height * height;
+            if (radiusSq <= 0.0001f)
+            {
+                ring.enabled = false;
+                return;
+            }
+
+            var radius = Mathf.Sqrt(radiusSq);
+            ring.enabled = true;
+            ring.positionCount = ScanRingSteps;
+            for (var i = 0; i < ScanRingSteps; i++)
+            {
+                var rad = i * Mathf.PI * 2f / ScanRingSteps;
+                ring.SetPosition(
+                    i,
+                    new Vector3(center.x + Mathf.Cos(rad) * radius, 0.03f, center.z + Mathf.Sin(rad) * radius));
+            }
+        }
+
+        /// <summary>取出或补一圈地面描边。</summary>
+        /// <param name="index">圈的序号。</param>
+        /// <returns>可改顶点的折线。</returns>
+        LineRenderer ScanRing(int index)
+        {
+            while (_scanRings.Count <= index)
+                _scanRings.Add(CreateScanRing());
+            return _scanRings[index];
+        }
+
+        /// <summary>创建一圈只在预览里用的地面描边。</summary>
+        /// <returns>新建的折线。</returns>
+        LineRenderer CreateScanRing()
+        {
+            var go = new GameObject("ScanRing");
+            go.transform.SetParent(transform, false);
+            var line = go.AddComponent<LineRenderer>();
+            line.sharedMaterial = ScanRingMaterial();
+            line.useWorldSpace = true;
+            line.loop = true;
+            line.widthMultiplier = 0.08f;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            line.startColor = ScanRingColor;
+            line.endColor = ScanRingColor;
+            line.positionCount = ScanRingSteps;
+            return line;
+        }
+
+        /// <summary>地面描边共用的无光材质。</summary>
+        /// <returns>预览用材质。</returns>
+        Material ScanRingMaterial()
+        {
+            if (_scanRingMaterial != null)
+                return _scanRingMaterial;
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                shader = Shader.Find("Sprites/Default");
+            _scanRingMaterial = new Material(shader);
+            _scanRingMaterial.color = ScanRingColor;
+            if (_scanRingMaterial.HasProperty("_BaseColor"))
+                _scanRingMaterial.SetColor("_BaseColor", ScanRingColor);
+            if (_scanRingMaterial.HasProperty("_Cull"))
+                _scanRingMaterial.SetFloat("_Cull", 0f);
+            return _scanRingMaterial;
+        }
+
+        /// <summary>取出或补一颗扫描范围球。</summary>
+        /// <param name="index">球的序号。</param>
+        /// <returns>可改位置和大小的球体。</returns>
+        Transform ScanSphere(int index)
+        {
+            while (_scanSpheres.Count <= index)
+                _scanSpheres.Add(CreateScanSphere());
+            return _scanSpheres[index];
+        }
+
+        /// <summary>创建一颗只在预览里用的半透明扫描球。去掉碰撞，避免挡住点选。</summary>
+        /// <returns>新建的球体。</returns>
+        Transform CreateScanSphere()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "ScanRange";
+            go.transform.SetParent(transform, false);
+            var collider = go.GetComponent<Collider>();
+            if (collider != null)
+                Destroy(collider);
+            var renderer = go.GetComponent<MeshRenderer>();
+            if (renderer != null)
+            {
+                renderer.sharedMaterial = ScanSphereMaterial();
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+
+            return go.transform;
+        }
+
+        /// <summary>扫描范围球共用的半透明材质。</summary>
+        /// <returns>预览用材质。</returns>
+        Material ScanSphereMaterial()
+        {
+            if (_scanSphereMaterial != null)
+                return _scanSphereMaterial;
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                shader = Shader.Find("Sprites/Default");
+            _scanSphereMaterial = new Material(shader);
+            _scanSphereMaterial.color = ScanSphereColor;
+            if (_scanSphereMaterial.HasProperty("_BaseColor"))
+                _scanSphereMaterial.SetColor("_BaseColor", ScanSphereColor);
+            if (_scanSphereMaterial.HasProperty("_Surface"))
+                _scanSphereMaterial.SetFloat("_Surface", 1f);
+            if (_scanSphereMaterial.HasProperty("_Cull"))
+                _scanSphereMaterial.SetFloat("_Cull", 0f);
+            _scanSphereMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            _scanSphereMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            _scanSphereMaterial.SetInt("_ZWrite", 0);
+            _scanSphereMaterial.renderQueue = 3000;
+            _scanSphereMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            _scanSphereMaterial.SetOverrideTag("RenderType", "Transparent");
+            return _scanSphereMaterial;
+        }
+
+        /// <summary>藏起全部扫描范围球。</summary>
+        void HideScanSpheres()
+        {
+            HideScanSpheresFrom(0);
+        }
+
+        /// <summary>藏起从指定序号开始的扫描范围球。</summary>
+        /// <param name="start">第一颗要藏起的球。</param>
+        void HideScanSpheresFrom(int start)
+        {
+            for (var i = start; i < _scanSpheres.Count; i++)
+            {
+                if (_scanSpheres[i] != null)
+                    _scanSpheres[i].gameObject.SetActive(false);
+            }
+
+            for (var i = start; i < _scanRings.Count; i++)
+            {
+                if (_scanRings[i] != null)
+                    _scanRings[i].enabled = false;
+            }
         }
 
         void Bind(GObject hit)
@@ -680,10 +878,16 @@ namespace UILogic
             _hit.onTouchBegin.Add(OnTouchBegin);
             _hit.onTouchMove.Add(OnTouchMove);
             _hit.onTouchEnd.Add(OnTouchEnd);
+            if (_hit.displayObject != null)
+                _hit.displayObject.onMouseWheel.Add(OnMouseWheel);
+            if (Stage.inst != null)
+                Stage.inst.onKeyDown.Add(OnPreviewKey);
         }
 
         void Unbind()
         {
+            if (Stage.inst != null)
+                Stage.inst.onKeyDown.Remove(OnPreviewKey);
             if (_hit == null || _hit.isDisposed)
             {
                 _hit = null;
@@ -693,6 +897,8 @@ namespace UILogic
             _hit.onTouchBegin.Remove(OnTouchBegin);
             _hit.onTouchMove.Remove(OnTouchMove);
             _hit.onTouchEnd.Remove(OnTouchEnd);
+            if (_hit.displayObject != null)
+                _hit.displayObject.onMouseWheel.Remove(OnMouseWheel);
             _hit = null;
         }
 
@@ -760,6 +966,320 @@ namespace UILogic
                 _selected.RememberHome();
             if (dragged && Changed != null)
                 Changed();
+        }
+
+        /// <summary>预览窗口里滚轮沿摄像机本地 Z 轴推拉，高度不低于 1。</summary>
+        /// <param name="context">滚轮事件。</param>
+        void OnMouseWheel(EventContext context)
+        {
+            if (_camera == null || context.inputEvent == null)
+                return;
+            var delta = context.inputEvent.mouseWheelDelta;
+            if (Mathf.Abs(delta) < 0.01f)
+                return;
+
+            var distance = Vector3.Distance(_camera.transform.position, OrbitPivot());
+            if (distance < 0.5f)
+                distance = 8f;
+            var step = -Mathf.Clamp(delta, -2f, 2f) * Mathf.Max(0.4f, distance * 0.1f);
+            _camera.transform.Translate(0f, 0f, step, Space.Self);
+            var position = _camera.transform.position;
+            if (position.y < CameraMinY)
+            {
+                position.y = CameraMinY;
+                _camera.transform.position = position;
+            }
+
+            context.StopPropagation();
+        }
+
+        /// <summary>按下 F 时，扫描帧框住整段范围，否则框住当前选中的单位。</summary>
+        /// <param name="context">按键事件。</param>
+        void OnPreviewKey(EventContext context)
+        {
+            if (_camera == null || context.inputEvent == null)
+                return;
+            if (context.inputEvent.keyCode != KeyCode.F)
+                return;
+            var focus = Stage.inst == null ? null : Stage.inst.focus;
+            if (focus != null && focus.gOwner is GTextInput)
+                return;
+            if (!FocusSelection())
+                return;
+            context.StopPropagation();
+        }
+
+        /// <summary>按当前选中内容调整摄像机位置，让目标完整落在预览窗口里。</summary>
+        /// <returns>已经框住目标时为 true。</returns>
+        bool FocusSelection()
+        {
+            if (_focusScan && _scanOn && TryScanBounds(out var scan))
+                return FrameBounds(scan);
+            if (_selected != null && TryActorBounds(_selected, out var body))
+                return FrameBounds(body);
+            return false;
+        }
+
+        /// <summary>收齐当前画出的扫描球包围盒。</summary>
+        /// <param name="bounds">扫描范围包围盒。</param>
+        /// <returns>至少有一颗球时为 true。</returns>
+        bool TryScanBounds(out Bounds bounds)
+        {
+            bounds = new Bounds();
+            var has = false;
+            for (var i = 0; i < _scanSpheres.Count; i++)
+            {
+                var sphere = _scanSpheres[i];
+                if (sphere == null || !sphere.gameObject.activeSelf)
+                    continue;
+                var radius = sphere.localScale.x * 0.5f;
+                var piece = new Bounds(sphere.position, Vector3.one * (radius * 2f));
+                if (!has)
+                {
+                    bounds = piece;
+                    has = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(piece);
+                }
+            }
+
+            return has;
+        }
+
+        /// <summary>用单位可见网格收包围盒，没有网格时退回碰撞盒。</summary>
+        /// <param name="actor">预览单位。</param>
+        /// <param name="bounds">单位包围盒。</param>
+        /// <returns>收到有效包围盒时为 true。</returns>
+        bool TryActorBounds(PreviewActor actor, out Bounds bounds)
+        {
+            bounds = new Bounds(actor.transform.position, Vector3.zero);
+            var has = false;
+            var renderers = actor.GetComponentsInChildren<Renderer>(true);
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                var renderer = renderers[i];
+                if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy)
+                    continue;
+                if (renderer.gameObject.name == "Outline" || renderer.GetComponent<TextMesh>() != null)
+                    continue;
+                var dummy = renderer.GetComponentInParent<PreviewDummy>();
+                if (dummy != null && dummy.IsPlate(renderer))
+                    continue;
+                if (!has)
+                {
+                    bounds = renderer.bounds;
+                    has = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+
+            if (has)
+                return true;
+            var box = actor.GetComponent<BoxCollider>();
+            if (box == null)
+                return false;
+            bounds = box.bounds;
+            return true;
+        }
+
+        /// <summary>保持当前朝向，把包围盒完整放进预览窗口，而不是整个 Game 窗口。</summary>
+        /// <param name="bounds">要框住的世界包围盒。</param>
+        /// <returns>预览窗口有效并完成摆放时为 true。</returns>
+        bool FrameBounds(Bounds bounds)
+        {
+            if (_hit == null || _hit.isDisposed || Screen.width < 2 || Screen.height < 2)
+                return false;
+            var hole = ScreenRect(_hit);
+            if (hole.width < 2f || hole.height < 2f)
+                return false;
+
+            var padX = hole.width * FramePad;
+            var padY = hole.height * FramePad;
+            var left = (hole.xMin + padX) / Screen.width * 2f - 1f;
+            var right = (hole.xMax - padX) / Screen.width * 2f - 1f;
+            var bottom = (hole.yMin + padY) / Screen.height * 2f - 1f;
+            var top = (hole.yMax - padY) / Screen.height * 2f - 1f;
+            var centerX = (left + right) * 0.5f;
+            var centerY = (bottom + top) * 0.5f;
+            FillBoundsCorners(bounds, _frameCorners);
+            var corners = _frameCorners;
+            var rotation = _camera.transform.rotation;
+            var forward = rotation * Vector3.forward;
+            var up = rotation * Vector3.up;
+            var rightAxis = rotation * Vector3.right;
+            var near = _camera.nearClipPlane + 0.05f;
+
+            if (_camera.orthographic)
+            {
+                PlaceOrtho(bounds.center, corners, forward, up, rightAxis, left, right, bottom, top, centerX, centerY);
+                return true;
+            }
+
+            var tanV = Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            var tanH = tanV * _camera.aspect;
+            var lo = near;
+            var hi = 8f;
+            while (hi < 4000f && !FitsPerspective(
+                       bounds.center, corners, hi, forward, up, rightAxis, tanH, tanV, left, right, bottom, top, centerX, centerY, near))
+                hi *= 2f;
+
+            for (var i = 0; i < 24; i++)
+            {
+                var mid = (lo + hi) * 0.5f;
+                if (FitsPerspective(
+                        bounds.center, corners, mid, forward, up, rightAxis, tanH, tanV, left, right, bottom, top, centerX, centerY, near))
+                    hi = mid;
+                else
+                    lo = mid;
+            }
+
+            _camera.transform.position = CameraAt(
+                bounds.center, hi, forward, up, rightAxis, tanH, tanV, centerX, centerY);
+            return true;
+        }
+
+        /// <summary>正交相机按预览窗口比例改视野大小，再把目标放到窗口中心。</summary>
+        /// <param name="center">目标中心。</param>
+        /// <param name="corners">包围盒八角。</param>
+        /// <param name="forward">摄像机前方。</param>
+        /// <param name="up">摄像机上方。</param>
+        /// <param name="rightAxis">摄像机右方。</param>
+        /// <param name="left">窗口左边界 NDC。</param>
+        /// <param name="right">窗口右边界 NDC。</param>
+        /// <param name="bottom">窗口下边界 NDC。</param>
+        /// <param name="top">窗口上边界 NDC。</param>
+        /// <param name="centerX">窗口中心 NDC X。</param>
+        /// <param name="centerY">窗口中心 NDC Y。</param>
+        void PlaceOrtho(
+            Vector3 center,
+            Vector3[] corners,
+            Vector3 forward,
+            Vector3 up,
+            Vector3 rightAxis,
+            float left,
+            float right,
+            float bottom,
+            float top,
+            float centerX,
+            float centerY)
+        {
+            var maxX = 0.01f;
+            var maxY = 0.01f;
+            for (var i = 0; i < corners.Length; i++)
+            {
+                var offset = corners[i] - center;
+                maxX = Mathf.Max(maxX, Mathf.Abs(Vector3.Dot(offset, rightAxis)));
+                maxY = Mathf.Max(maxY, Mathf.Abs(Vector3.Dot(offset, up)));
+            }
+
+            var holeHalfW = Mathf.Max(0.01f, (right - left) * 0.5f);
+            var holeHalfH = Mathf.Max(0.01f, (top - bottom) * 0.5f);
+            var sizeY = maxY / holeHalfH;
+            var sizeX = maxX / (holeHalfW * Mathf.Max(0.01f, _camera.aspect));
+            _camera.orthographicSize = Mathf.Max(sizeY, sizeX);
+            var depth = Mathf.Max(_camera.nearClipPlane + 1f, Vector3.Dot(center - _camera.transform.position, forward));
+            var camX = centerX * _camera.orthographicSize * _camera.aspect;
+            var camY = centerY * _camera.orthographicSize;
+            _camera.transform.position = center - rightAxis * camX - up * camY - forward * depth;
+        }
+
+        /// <summary>给定目标深度时，包围盒八角是否都落在预览窗口内。</summary>
+        /// <param name="center">目标中心。</param>
+        /// <param name="corners">包围盒八角。</param>
+        /// <param name="depth">目标中心到摄像机的深度。</param>
+        /// <param name="forward">摄像机前方。</param>
+        /// <param name="up">摄像机上方。</param>
+        /// <param name="rightAxis">摄像机右方。</param>
+        /// <param name="tanH">水平半视角正切。</param>
+        /// <param name="tanV">垂直半视角正切。</param>
+        /// <param name="left">窗口左边界 NDC。</param>
+        /// <param name="right">窗口右边界 NDC。</param>
+        /// <param name="bottom">窗口下边界 NDC。</param>
+        /// <param name="top">窗口上边界 NDC。</param>
+        /// <param name="centerX">窗口中心 NDC X。</param>
+        /// <param name="centerY">窗口中心 NDC Y。</param>
+        /// <param name="near">近裁剪距离。</param>
+        /// <returns>全部角落都在窗口内时为 true。</returns>
+        bool FitsPerspective(
+            Vector3 center,
+            Vector3[] corners,
+            float depth,
+            Vector3 forward,
+            Vector3 up,
+            Vector3 rightAxis,
+            float tanH,
+            float tanV,
+            float left,
+            float right,
+            float bottom,
+            float top,
+            float centerX,
+            float centerY,
+            float near)
+        {
+            var position = CameraAt(center, depth, forward, up, rightAxis, tanH, tanV, centerX, centerY);
+            for (var i = 0; i < corners.Length; i++)
+            {
+                var local = corners[i] - position;
+                var z = Vector3.Dot(local, forward);
+                if (z <= near)
+                    return false;
+                var ndcX = Vector3.Dot(local, rightAxis) / (z * tanH);
+                var ndcY = Vector3.Dot(local, up) / (z * tanV);
+                if (ndcX < left || ndcX > right || ndcY < bottom || ndcY > top)
+                    return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>让目标中心落在预览窗口中心时的摄像机位置。</summary>
+        /// <param name="center">目标中心。</param>
+        /// <param name="depth">目标中心到摄像机的深度。</param>
+        /// <param name="forward">摄像机前方。</param>
+        /// <param name="up">摄像机上方。</param>
+        /// <param name="rightAxis">摄像机右方。</param>
+        /// <param name="tanH">水平半视角正切。</param>
+        /// <param name="tanV">垂直半视角正切。</param>
+        /// <param name="centerX">窗口中心 NDC X。</param>
+        /// <param name="centerY">窗口中心 NDC Y。</param>
+        /// <returns>摄像机世界坐标。</returns>
+        static Vector3 CameraAt(
+            Vector3 center,
+            float depth,
+            Vector3 forward,
+            Vector3 up,
+            Vector3 rightAxis,
+            float tanH,
+            float tanV,
+            float centerX,
+            float centerY)
+        {
+            var camX = centerX * depth * tanH;
+            var camY = centerY * depth * tanV;
+            return center - rightAxis * camX - up * camY - forward * depth;
+        }
+
+        /// <summary>把包围盒的八个角写入已有数组。</summary>
+        /// <param name="bounds">世界包围盒。</param>
+        /// <param name="corners">长度为 8 的角点缓冲。</param>
+        static void FillBoundsCorners(Bounds bounds, Vector3[] corners)
+        {
+            var min = bounds.min;
+            var max = bounds.max;
+            corners[0] = new Vector3(min.x, min.y, min.z);
+            corners[1] = new Vector3(min.x, min.y, max.z);
+            corners[2] = new Vector3(min.x, max.y, min.z);
+            corners[3] = new Vector3(min.x, max.y, max.z);
+            corners[4] = new Vector3(max.x, min.y, min.z);
+            corners[5] = new Vector3(max.x, min.y, max.z);
+            corners[6] = new Vector3(max.x, max.y, min.z);
+            corners[7] = new Vector3(max.x, max.y, max.z);
         }
 
         void Pan(Vector2 delta)
@@ -843,6 +1363,8 @@ namespace UILogic
         {
             if (_selected == actor)
             {
+                if (actor != null)
+                    _focusScan = false;
                 if (notify && actor != null && _onSelect != null)
                     _onSelect(actor);
                 return;
@@ -853,6 +1375,10 @@ namespace UILogic
             _selected = actor;
             if (_selected != null)
                 _selected.SetSelected(true);
+            if (actor != null)
+                _focusScan = false;
+            else if (_scanOn)
+                _focusScan = true;
             if (notify && _onSelect != null)
                 _onSelect(actor);
         }

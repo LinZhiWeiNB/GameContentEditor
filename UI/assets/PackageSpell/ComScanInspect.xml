@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="304,542" overflow="scroll" scroll="vertical">
+  <displayList>
+    <graph id="n24b_scan" name="cardTags" xy="0,0" size="304,242" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <text id="n24_scan" name="labelTags" xy="8,8" size="176,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="收集标签"/>
+    <component id="n25_scan" name="btnAddTag" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="192,4" size="104,28">
+      <Button title="添加"/>
+    </component>
+    <component id="n26_scan" name="castLink" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="8,36" size="136,28">
+      <Button checked="true" title="与本次施法相关"/>
+    </component>
+    <component id="n26b_scan" name="btnCastTip" src="tip01" fileName="ButtonTip.xml" pkg="cmn4p8n2" xy="135,36" size="18,28"/>
+    <text id="n30_scan" name="labelMatch" xy="8,72" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="匹配方式"/>
+    <component id="n31_scan" name="comboMatch" src="spn11" fileName="ComboValue.xml" pkg="cmn4p8n2" xy="8,94" size="288,32">
+      <ComboBox visibleItemCount="8"/>
+    </component>
+    <list id="n35_scan" name="tags" xy="8,134" size="288,96" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="4" defaultItem="ui://skl4p8n2tagr1" autoClearItems="true"/>
+    <graph id="n34b_scan" name="cardConditions" xy="0,250" size="304,256" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <component id="n32_scan" name="condition" src="fld05" fileName="ItemFieldFormula.xml" pkg="shr4p8n2" xy="8,258" size="288,240"/>
+    <graph id="n90_scan" name="cardScan" xy="0,514" size="304,360" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <text id="n91_scan" name="labelWriteSlot" xy="8,522" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="写入槽位"/>
+    <graph id="n92_scan" name="bgWriteSlot" xy="8,542" size="288,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n93_scan" name="inputWriteSlot" xy="16,542" size="272,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="目标" input="true"/>
+    <text id="n94_scan" name="labelScanMode" xy="8,582" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="扫描范围"/>
+    <component id="n95_scan" name="comboScanMode" src="spn11" fileName="ComboValue.xml" pkg="cmn4p8n2" xy="8,602" size="288,32">
+      <ComboBox visibleItemCount="4"/>
+    </component>
+    <text id="n96_scan" name="labelCenterSlot" xy="8,642" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="圆心槽位（空则用施法者）"/>
+    <graph id="n97_scan" name="bgCenterSlot" xy="8,662" size="288,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n98_scan" name="inputCenterSlot" xy="16,662" size="272,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="" input="true" prompt="空"/>
+    <text id="n99a_scan" name="labelScanRadius" xy="8,702" size="90,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="半径"/>
+    <text id="n99b_scan" name="labelScanAngle" xy="108,702" size="90,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="角度偏移"/>
+    <text id="n99c_scan" name="labelScanDist" xy="208,702" size="88,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="距离偏移"/>
+    <graph id="n99d_scan" name="bgScanRadius" xy="8,722" size="92,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n99e_scan" name="bgScanAngle" xy="108,722" size="92,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <graph id="n99f_scan" name="bgScanDist" xy="208,722" size="88,32" type="rect" lineSize="1" lineColor="#ff3a3e48" fillColor="#ff14161b" corner="4"/>
+    <text id="n99g_scan" name="inputScanRadius" xy="12,722" size="84,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="4" input="true" restrict="[0-9.]"/>
+    <text id="n99h_scan" name="inputScanAngle" xy="112,722" size="84,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" restrict="[-0-9.]"/>
+    <text id="n99i_scan" name="inputScanDist" xy="212,722" size="80,32" fontSize="14" color="#e8e6e3" vAlign="middle" autoSize="none" singleLine="true" text="0" input="true" restrict="[-0-9.]"/>
+    <text id="n99j_scan" name="labelWriteMode" xy="8,762" size="288,18" fontSize="13" color="#b7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="写入方式"/>
+    <component id="n99k_scan" name="comboWriteMode" src="spn11" fileName="ComboValue.xml" pkg="cmn4p8n2" xy="8,782" size="288,32">
+      <ComboBox visibleItemCount="4"/>
+    </component>
+    <component id="n99l_scan" name="scanInterrupt" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="8,822" size="288,28">
+      <Button title="写入后槽位为空则打断"/>
+    </component>
+  </displayList>
+</component>

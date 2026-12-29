@@ -22,6 +22,7 @@ namespace UILogic
         static readonly List<string> Deltas = new List<string>();
         static readonly List<string> Leaves = new List<string>();
         static readonly List<SpellBuffSample> Buffs = new List<SpellBuffSample>();
+        static readonly List<string> Slots = new List<string>();
         static readonly Color32 ActiveBuff = new Color32(0xE8, 0xE6, 0xE3, 0xFF);
         static readonly Color32 ActiveBuffDetail = new Color32(0xB0, 0xAC, 0xA6, 0xFF);
         static readonly Color32 EndedBuff = new Color32(0x8D, 0x88, 0x7E, 0xFF);
@@ -121,9 +122,13 @@ namespace UILogic
             CollectTags(actor, Leaves);
             CollectBuffs(actor, editing, Buffs);
             CollectResources(actor, editing, Ids, Currents, Maxes, Deltas);
+            Slots.Clear();
+            if (!editing)
+                Slots.AddRange(actor.Slots);
             var tags = view.GetChild("tags") as GList;
             var buffs = view.GetChild("buffs") as GList;
             var attrs = view.GetChild("attrs") as GList;
+            var slots = view.GetChild("slots") as GList;
             const float pad = 8f;
             var inner = Mathf.Max(40f, view.width - pad * 2f);
             if (tags != null)
@@ -169,8 +174,6 @@ namespace UILogic
                 };
                 attrs.numItems = ids.Count;
                 attrs.ResizeToFit();
-                for (var i = 0; i < ids.Count && i < attrs.numChildren; i++)
-                    FillAttr(attrs.GetChildAt(i).asCom, ids[i], currents[i], maxes[i], deltas[i]);
             }
 
             var tagsHeight = tags == null || Leaves.Count == 0 ? 0f : tags.height;
@@ -190,12 +193,24 @@ namespace UILogic
                 buffs.SetXY(pad, buffsY);
             if (attrs != null)
                 attrs.SetXY(pad, attrsY);
-            var height = attrsY + (attrs == null || Ids.Count == 0 ? 0f : attrs.height) + pad;
+            var slotsY = attrsY + (attrs == null || Ids.Count == 0 ? 0f : attrs.height);
+            if (Slots.Count > 0 && (tagsHeight > 0f || buffsHeight > 0f || Ids.Count > 0))
+                slotsY += 6f;
+            if (slots != null)
+            {
+                slots.SetSize(inner, slots.height);
+                slots.itemRenderer = (index, obj) => FillTag((GComponent)obj, Slots[index]);
+                slots.numItems = Slots.Count;
+                slots.ResizeToFit();
+                slots.SetXY(pad, slotsY);
+            }
+
+            var height = slotsY + (slots == null || Slots.Count == 0 ? 0f : slots.height) + pad;
             view.SetSize(view.width, Mathf.Max(pad * 2f, height));
             var bg = view.GetChild("bg");
             if (bg != null)
                 bg.SetSize(view.width, view.height);
-            view.visible = Leaves.Count > 0 || Buffs.Count > 0 || Ids.Count > 0;
+            view.visible = Leaves.Count > 0 || Buffs.Count > 0 || Ids.Count > 0 || Slots.Count > 0;
         }
 
         static void FillBuff(GComponent row, SpellBuffSample sample)

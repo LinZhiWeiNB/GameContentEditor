@@ -10,7 +10,7 @@ namespace PackageSpell
         public const string PackageName = "PackageSpell";
         public const string ResName = "ItemUnitSkin";
         public GTextField m_title;
-        public PackageResource.UI_ComboValue m_value;
+        public PackageCommon.UI_ComboValue m_value;
         public const string URL = "ui://skl4p8n2utsk1";
 
         public static UI_ItemUnitSkin CreateInstance()
@@ -23,7 +23,7 @@ namespace PackageSpell
             base.ConstructFromXML(xml);
 
             m_title = (GTextField)GetChildAt(0);
-            m_value = (PackageResource.UI_ComboValue)GetChildAt(1);
+            m_value = (PackageCommon.UI_ComboValue)GetChildAt(1);
         }
     }
 }

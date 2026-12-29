@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace UILogic
@@ -8,42 +7,17 @@ namespace UILogic
         [SerializeField] TextMesh _label;
         [SerializeField] MeshRenderer _plate;
         [SerializeField] Material _outline;
-        [SerializeField] bool _highlighted;
-        [SerializeField] Color _highlight = new Color(0.91f, 0.72f, 0.28f, 1f);
         [SerializeField] float _outlineWidth = 0.025f;
-
-        readonly List<GameObject> _outlines = new List<GameObject>();
-        bool _ready;
-
-        public bool Highlighted
-        {
-            get { return _highlighted; }
-            set { SetHighlight(value); }
-        }
-
-        public Color HighlightColor
-        {
-            get { return _highlight; }
-            set
-            {
-                _highlight = value;
-                ApplyHighlight();
-            }
-        }
 
         void Awake()
         {
-            EnsureOutlines();
+            HideOutlines();
             HideLabel();
-            _ready = true;
-            ApplyHighlight();
         }
 
         void OnEnable()
         {
             HideLabel();
-            if (_ready)
-                ApplyHighlight();
         }
 
         public Vector3 HeadPosition
@@ -75,22 +49,12 @@ namespace UILogic
             }
         }
 
-        public void SetHighlight(bool on)
-        {
-            _highlighted = on;
-            if (_ready)
-                ApplyHighlight();
-        }
-
         public void BindOutline(Material material)
         {
             if (material == null)
                 return;
             _outline = material;
-            if (_outlines.Count == 0)
-                EnsureOutlines();
-            if (_ready)
-                ApplyHighlight();
+            HideOutlines();
         }
 
         void HideLabel()
@@ -127,7 +91,7 @@ namespace UILogic
             return null;
         }
 
-        void EnsureOutlines()
+        void HideOutlines()
         {
             if (_outlineWidth < 0f && _outline == null)
                 return;
@@ -143,16 +107,6 @@ namespace UILogic
         public bool IsPlate(Renderer renderer)
         {
             return renderer != null && renderer == _plate;
-        }
-
-        void ApplyHighlight()
-        {
-            for (var i = 0; i < _outlines.Count; i++)
-            {
-                var outline = _outlines[i];
-                if (outline != null)
-                    outline.SetActive(false);
-            }
         }
     }
 }

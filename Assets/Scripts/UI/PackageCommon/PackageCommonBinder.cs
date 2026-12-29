@@ -15,6 +15,12 @@ namespace PackageCommon
             UIObjectFactory.SetPackageItemExtension(UI_ButtonRadio.URL, typeof(UI_ButtonRadio));
             UIObjectFactory.SetPackageItemExtension(UI_ButtonSecondary.URL, typeof(UI_ButtonSecondary));
             UIObjectFactory.SetPackageItemExtension(UI_ButtonToggle.URL, typeof(UI_ButtonToggle));
+            UIObjectFactory.SetPackageItemExtension(UI_ItemSpell.URL, typeof(UI_ItemSpell));
+            UIObjectFactory.SetPackageItemExtension(UI_PanelBlank.URL, typeof(UI_PanelBlank));
+            UIObjectFactory.SetPackageItemExtension(UI_ComboDropdown.URL, typeof(UI_ComboDropdown));
+            UIObjectFactory.SetPackageItemExtension(UI_ComboValue.URL, typeof(UI_ComboValue));
+            UIObjectFactory.SetPackageItemExtension(UI_ItemCombo.URL, typeof(UI_ItemCombo));
+            UIObjectFactory.SetPackageItemExtension(UI_ButtonTip.URL, typeof(UI_ButtonTip));
         }
     }
 }

@@ -6,9 +6,6 @@
     <component id="mnr03" name="ItemResourceHead.xml" path="/" exported="true"/>
     <component id="mnr04" name="ItemResourceLine.xml" path="/" exported="true"/>
     <component id="mnr05" name="ItemImport.xml" path="/" exported="true"/>
-    <component id="spn10" name="ComboDropdown.xml" path="/" exported="true"/>
-    <component id="spn11" name="ComboValue.xml" path="/" exported="true"/>
-    <component id="spn12" name="ItemCombo.xml" path="/" exported="true"/>
     <component id="spn13" name="ItemNameRow.xml" path="/" exported="true"/>
     <component id="spn14" name="ItemGroupHead.xml" path="/" exported="true"/>
     <component id="spn15" name="ItemSlot.xml" path="/" exported="true"/>

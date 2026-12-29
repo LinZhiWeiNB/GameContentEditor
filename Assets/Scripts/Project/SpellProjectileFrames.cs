@@ -34,6 +34,7 @@ namespace GameContentEditor
         public bool AimRelative = true;
         public Fixed64 TrackDistance;
         public float TrackSeconds;
+        public string TrackSlot = "";
 
         public ByteString Write()
         {
@@ -72,6 +73,11 @@ namespace GameContentEditor
             WriteRaw(output, 31, Roll);
             output.WriteTag(32, WireFormat.WireType.Varint);
             output.WriteBool(AimRelative);
+            if (!string.IsNullOrEmpty(TrackSlot))
+            {
+                output.WriteTag(33, WireFormat.WireType.LengthDelimited);
+                output.WriteString(TrackSlot);
+            }
             output.Flush();
             return ByteString.CopyFrom(stream.ToArray());
         }
@@ -172,6 +178,9 @@ namespace GameContentEditor
                     case 32:
                         item.AimRelative = input.ReadBool();
                         break;
+                    case 33:
+                        item.TrackSlot = input.ReadString();
+                        break;
                     default:
                         input.SkipLastField();
                         break;
@@ -258,6 +267,7 @@ namespace GameContentEditor
                     AimRelative = frame.AimRelative,
                     TrackDistance = frame.TrackDistance,
                     TrackSeconds = frame.TrackSeconds,
+                    TrackSlot = frame.TrackSlot ?? "",
                     StartSeconds = record == null ? frame.StartSeconds : PhaseEnd(record.Start),
                     HitSeconds = record == null ? frame.HitSeconds : PhaseEnd(record.Hit),
                     DestroySeconds = record == null ? frame.DestroySeconds : PhaseEnd(record.Destroy),

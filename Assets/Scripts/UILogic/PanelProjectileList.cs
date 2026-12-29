@@ -96,9 +96,13 @@ namespace UILogic
         void Render(int index, GObject obj)
         {
             var row = _shown[index];
-            var item = (UI_ItemSpell)obj;
+            var item = obj as GButton;
+            if (item == null)
+                return;
             item.title = ProjectileLibrary.Title(row);
-            item.m_meta.text = new ProjectileId(row.Id).ToString();
+            var meta = item.GetChild("meta") as GTextField;
+            if (meta != null)
+                meta.text = new ProjectileId(row.Id).ToString();
             item.selected = row.Id == _selectedId;
         }
 
@@ -196,14 +200,14 @@ namespace UILogic
                 return;
             }
 
-            if (!PanelLayer.Published("PackageSpell", "PanelProjectile"))
+            if (!PanelLayer.Published("PackageProjectile", "PanelProjectile"))
             {
-                UnityEngine.Debug.LogWarning("PackageSpell 里还没有 PanelProjectile，先在 FairyGUI 发布技能包。");
+                UnityEngine.Debug.LogWarning("PackageProjectile 里还没有 PanelProjectile，先在 FairyGUI 发布弹道包。");
                 return;
             }
 
             FGUIPanelManager.Instance.ShowPanel<PanelProjectile>(
-                "PackageSpell",
+                "PackageProjectile",
                 "PanelProjectile",
                 new object[] { item.Id },
                 ShowTypeEnum.HideCurrent);

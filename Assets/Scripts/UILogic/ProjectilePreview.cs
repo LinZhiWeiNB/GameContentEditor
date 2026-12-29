@@ -63,7 +63,7 @@ namespace UILogic
                 }
 
                 startup.Tick(0);
-                ProjectileRuntime.SpawnPreview(manager, launch, sourceId);
+                ProjectileRuntime.SpawnPreview(manager, launch, sourceId, PreviewTarget(seeds, sourceId));
                 Copy(views, into);
                 var guard = Mathf.Max(8, Frames(launch, (int)rate) + 8);
                 if (guard > 600)
@@ -88,6 +88,21 @@ namespace UILogic
                 if (world.IsCreated)
                     world.Dispose();
             }
+        }
+
+        static ulong PreviewTarget(IReadOnlyList<SpellPreviewSim.Seed> seeds, ulong sourceId)
+        {
+            if (seeds == null)
+                return 0;
+            for (var i = 0; i < seeds.Count; i++)
+            {
+                var seed = seeds[i];
+                if (seed == null || seed.StableId == 0 || seed.StableId == sourceId)
+                    continue;
+                return seed.StableId;
+            }
+
+            return 0;
         }
 
         static int Frames(SpellProjectileLaunch launch, int rate)

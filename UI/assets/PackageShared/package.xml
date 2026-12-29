@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="shr4p8n2">
+  <resources>
+    <component id="fld01" name="ItemFieldCombo.xml" path="/" exported="true"/>
+    <component id="fld02" name="ItemFieldInput.xml" path="/" exported="true"/>
+    <component id="fld03" name="ItemFieldCheck.xml" path="/" exported="true"/>
+    <component id="fld04" name="ItemFieldTag.xml" path="/" exported="true"/>
+    <component id="fld05" name="ItemFieldFormula.xml" path="/" exported="true"/>
+    <component id="fld06" name="ItemFieldNote.xml" path="/" exported="true"/>
+    <component id="ptag1" name="PanelTagPick.xml" path="/" exported="true"/>
+  </resources>
+  <publish name="" genCode="true"/>
+</packageDescription>

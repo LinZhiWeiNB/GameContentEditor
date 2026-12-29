@@ -2,7 +2,6 @@ using System;
 using FairyGUI;
 using Google.Protobuf.Collections;
 using PackageCommon;
-using PackageResource;
 using PackageSpell;
 using RebornFrame.Spell;
 using GameContentEditor;
@@ -23,6 +22,8 @@ namespace UILogic
         public override void Start(object[] data)
         {
             _view = FGUIComponent;
+            FGUIPanelManager.Instance.LoadPackage("PackageCommon");
+            FGUIPanelManager.Instance.LoadPackage("PackageShared");
             var view = _view;
             var id = data != null && data.Length > 0 && data[0] is ulong value ? value : 0UL;
             _buff = ProjectSession.FindBuff(ProjectSession.OwnModule, id);
@@ -180,7 +181,6 @@ namespace UILogic
 
     sealed class BuffDurationSection
     {
-        readonly GComponent _view;
         readonly BuffDefinitionConfig _buff;
         readonly Action _commit;
         readonly GTextInput _steps;
@@ -192,7 +192,6 @@ namespace UILogic
 
         public BuffDurationSection(GComponent view, BuffDefinitionConfig buff, Action commit)
         {
-            _view = view;
             _buff = buff;
             _commit = commit;
             _steps = (GTextInput)view.GetChild("inputSteps");
@@ -582,7 +581,9 @@ namespace UILogic
             var box = _view.GetChild(name) as GComboBox;
             if (box == null)
             {
-                var created = UI_ComboValue.CreateInstance();
+                var created = UIPackage.CreateObject("PackageCommon", "ComboValue") as GComboBox;
+                if (created == null)
+                    return null;
                 created.name = name;
                 created.SetSize(300, 32);
                 _view.AddChild(created);
@@ -598,7 +599,9 @@ namespace UILogic
             var view = root.GetChild(name) as GComponent;
             if (view == null)
             {
-                view = UI_ItemFieldFormula.CreateInstance();
+                view = UIPackage.CreateObject("PackageShared", "ItemFieldFormula") as GComponent;
+                if (view == null)
+                    return null;
                 view.name = name;
                 view.SetSize(472, 244);
                 root.AddChild(view);
@@ -658,9 +661,16 @@ namespace UILogic
         void Render(RepeatedField<ulong> tags, int index, GObject obj)
         {
             var captured = index;
-            var row = (UI_ItemSpellLine)obj;
-            row.m_title.text = BuffRules.Tag(tags[captured]);
-            row.m_btnRemove.onClick.Set(() =>
+            var row = obj as GComponent;
+            if (row == null)
+                return;
+            var title = row.GetChild("title") as GTextField;
+            if (title != null)
+                title.text = BuffRules.Tag(tags[captured]);
+            var remove = row.GetChild("btnRemove") as GButton;
+            if (remove == null)
+                return;
+            remove.onClick.Set(() =>
             {
                 if (captured < 0 || captured >= tags.Count)
                 {

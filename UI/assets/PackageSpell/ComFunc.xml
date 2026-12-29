@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<component size="320,720">
+<component size="320,764">
   <controller name="cSpine" pages="0,关,1,开" selected="0"/>
   <displayList>
-    <graph id="n0_mns01" name="funcPane" xy="0,0" size="320,720" type="rect" lineSize="0" fillColor="#ff1e2128"/>
+    <graph id="n0_mns01" name="funcPane" xy="0,0" size="320,764" type="rect" lineSize="0" fillColor="#ff1e2128"/>
     <graph id="n19_mns01" name="cardUnit" xy="8,52" size="304,196" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
-    <graph id="n20_mns01" name="cardSkill" xy="8,256" size="304,256" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
-    <graph id="n21_mns01" name="cardSpine" xy="8,512" size="304,160" group="n18_mns01" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <graph id="n20_mns01" name="cardSkill" xy="8,256" size="304,300" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
+    <graph id="n21_mns01" name="cardSpine" xy="8,556" size="304,160" group="n18_mns01" type="rect" lineSize="0" fillColor="#ff32363f" corner="8"/>
     <component id="n7_mns01" name="btnBack" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="16,12" size="88,36">
       <Button title="返回"/>
     </component>
@@ -22,7 +22,7 @@
     <component id="n94_step" name="toggleLiveStep" src="g8bt0" fileName="ButtonCheck.xml" pkg="cmn4p8n2" xy="16,212" size="132,28">
       <Button title="实时步进模拟"/>
     </component>
-    <component id="n95_step" name="btnLiveStepTip" src="tip01" fileName="ButtonTip.xml" xy="140,212" size="18,28"/>
+    <component id="n95_step" name="btnLiveStepTip" src="tip01" fileName="ButtonTip.xml" pkg="cmn4p8n2" xy="140,212" size="18,28"/>
     <text id="n13_mns01" name="funcSkill" xy="16,264" size="288,20" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="技能"/>
     <component id="n15_mns01" name="btnAddKey" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,292" size="288,36">
       <Button title="增加关键帧"/>
@@ -39,17 +39,20 @@
     <component id="n98_shot" name="btnAddProjectile" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,468" size="288,36">
       <Button title="增加弹道帧"/>
     </component>
-    <text id="n16_mns01" name="funcSpine" xy="16,520" size="288,20" group="n18_mns01" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="Spine"/>
-    <component id="n17_mns01" name="btnAddClip" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,548" size="288,36" group="n18_mns01">
+    <component id="n99_scan" name="btnAddScan" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,512" size="288,36">
+      <Button title="增加扫描帧"/>
+    </component>
+    <text id="n16_mns01" name="funcSpine" xy="16,564" size="288,20" group="n18_mns01" fontSize="13" color="#8d887e" vAlign="middle" autoSize="none" singleLine="true" text="Spine"/>
+    <component id="n17_mns01" name="btnAddClip" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,592" size="288,36" group="n18_mns01">
       <Button title="创建动画片段"/>
     </component>
-    <component id="n22_sfx" name="btnAddGroup" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,588" size="288,36" group="n18_mns01">
+    <component id="n22_sfx" name="btnAddGroup" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,632" size="288,36" group="n18_mns01">
       <Button title="更换群组"/>
     </component>
-    <component id="n23_sfx" name="btnAddSkin" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,628" size="288,36" group="n18_mns01">
+    <component id="n23_sfx" name="btnAddSkin" src="g8bt5" fileName="ButtonSecondary.xml" pkg="cmn4p8n2" xy="16,672" size="288,36" group="n18_mns01">
       <Button title="更换皮肤"/>
     </component>
-    <group id="n18_mns01" name="spineBlock" xy="8,512" size="304,160" advanced="true">
+    <group id="n18_mns01" name="spineBlock" xy="8,556" size="304,160" advanced="true">
       <gearDisplay controller="cSpine" pages="1"/>
     </group>
   </displayList>

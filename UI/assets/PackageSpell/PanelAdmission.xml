@@ -13,7 +13,7 @@
     <text id="n3_padm1" name="hint" xy="504,286" size="592,40" fontSize="13" color="#ffb7b2a8" autoSize="none" text="目标和来源都是准备施法的单位。空公式不筛选，大于 0 才允许开始。">
       <relation target="n1_padm1" sidePair="left-left,top-top"/>
     </text>
-    <component id="n4_padm1" name="formula" src="fld05" fileName="ItemFieldFormula.xml" xy="504,334" size="592,244">
+    <component id="n4_padm1" name="formula" src="fld05" fileName="ItemFieldFormula.xml" pkg="shr4p8n2" xy="504,334" size="592,244">
       <relation target="n1_padm1" sidePair="left-left,top-top"/>
     </component>
     <component id="n5_padm1" name="btnCancel" src="g8bt1" fileName="ButtonGhost.xml" pkg="cmn4p8n2" xy="1008,610" size="88,32">

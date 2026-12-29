@@ -26,6 +26,7 @@ namespace UILogic
         [System.NonSerialized] public readonly List<ulong> TrackedAttributes = new List<ulong>();
         [System.NonSerialized] public readonly List<EditorUnitValue> Sampled = new List<EditorUnitValue>();
         [System.NonSerialized] public readonly List<EditorUnitValue> Previous = new List<EditorUnitValue>();
+        [System.NonSerialized] public readonly List<string> Slots = new List<string>();
 
         int _fit;
         bool _chosen;

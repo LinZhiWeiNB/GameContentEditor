@@ -21,12 +21,17 @@ namespace UILogic
         bool _scrollReady;
         bool _dragH;
         bool _dragV;
+        bool _pan;
         bool _adjusting;
         bool _laying;
         float _hPointer;
         float _hGrip;
         float _vPointer;
         float _vGrip;
+        float _panX;
+        float _panY;
+        float _panPosX;
+        float _panPosY;
         float _scrollable;
         float _laneOrigin = -1f;
         float _progressY = -1f;
@@ -231,7 +236,63 @@ namespace UILogic
             _progress.opaque = false;
             BindGrip(_scrollH, true);
             BindGrip(_scrollV, false);
+            BindPan(_root);
+            BindPan(_marks);
+            BindPan(_tracks);
+            BindPan(_progress);
+            BindPan(Keys);
+            if (_root.displayObject != null)
+                _root.displayObject.onMouseWheel.Add(OnMouseWheel);
             _scrollReady = true;
+        }
+
+        /// <summary>滚轮只推动垂直滚动条。</summary>
+        /// <param name="context">滚轮事件。</param>
+        void OnMouseWheel(EventContext context)
+        {
+            if (context.inputEvent == null || _tracks == null || _tracks.scrollPane == null)
+                return;
+            var pane = _tracks.scrollPane;
+            var room = pane.contentHeight - pane.viewHeight;
+            if (room <= 1f)
+                return;
+            pane.percY = Mathf.Clamp01(pane.percY + context.inputEvent.mouseWheelDelta * 0.08f);
+            UpdateScrollBars();
+            context.StopPropagation();
+        }
+
+        /// <summary>中键按住拖动时同时推动水平和垂直滚动条。</summary>
+        /// <param name="host">接收拖动的区域。</param>
+        void BindPan(GComponent host)
+        {
+            if (host == null)
+                return;
+            host.onTouchBegin.Add(context =>
+            {
+                if (context.inputEvent == null || context.inputEvent.button != 2)
+                    return;
+                context.CaptureTouch();
+                _pan = true;
+                _panX = context.inputEvent.x;
+                _panY = context.inputEvent.y;
+                _panPosX = Keys != null && Keys.scrollPane != null ? Keys.scrollPane.posX : 0f;
+                _panPosY = _tracks != null && _tracks.scrollPane != null ? _tracks.scrollPane.posY : 0f;
+            });
+            host.onTouchMove.Add(context =>
+            {
+                if (!_pan || context.inputEvent == null)
+                    return;
+                var delta = LocalDelta(host, context.inputEvent.x - _panX, context.inputEvent.y - _panY);
+                ApplyScrollX((_scrollable <= 0f ? 0f : (_panPosX - delta.x) / _scrollable));
+                if (_tracks != null && _tracks.scrollPane != null)
+                {
+                    var room = _tracks.scrollPane.contentHeight - _tracks.scrollPane.viewHeight;
+                    _tracks.scrollPane.percY = room <= 1f ? 0f : Mathf.Clamp01((_panPosY - delta.y) / room);
+                }
+
+                UpdateScrollBars();
+            });
+            host.onTouchEnd.Add(() => { _pan = false; });
         }
 
         static void Hold(GComponent com)

@@ -115,10 +115,16 @@ namespace UILogic
         void Render(int index, GObject obj)
         {
             var effect = Current()[index];
-            var row = (UI_ItemSpell)obj;
+            var row = obj as GButton;
+            if (row == null)
+                return;
             row.title = BuffRules.EffectTitle(effect);
-            row.m_meta.text = BuffRules.EffectMeta(effect);
-            row.m_cTone.selectedIndex = (int)UI_ItemSpell.EcTone.本源;
+            var meta = row.GetChild("meta") as GTextField;
+            if (meta != null)
+                meta.text = BuffRules.EffectMeta(effect);
+            var tone = row.GetController("cTone");
+            if (tone != null)
+                tone.selectedIndex = 0;
             row.selected = index == _selected;
         }
 

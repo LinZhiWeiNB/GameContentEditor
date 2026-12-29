@@ -22,13 +22,13 @@
       <Button checked="true" title="显示其他数据源" controller="cOwn" page="0"/>
     </component>
     <text id="n42_mns02" name="ownSection" xy="16,148" size="448,22" fontSize="12" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="当前数据源"/>
-    <list id="n7_mns02" name="spells" xy="0,174" size="480,280" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true">
+    <list id="n7_mns02" name="spells" xy="0,174" size="480,280" overflow="scroll" scrollBar="hidden" defaultItem="ui://cmn4p8n2mni06" autoClearItems="true">
       <item title="0:1" controllers="button,1">
         <property target="meta" propertyId="0" value="主动  ·  持续 48 帧"/>
       </item>
     </list>
     <text id="n43_mns02" name="otherSection" xy="16,466" size="448,22" group="n45_mns02" fontSize="12" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="其他数据源"/>
-    <list id="n44_mns02" name="others" xy="0,492" size="480,340" group="n45_mns02" overflow="scroll" scrollBar="hidden" defaultItem="ui://skl4p8n2mni06" autoClearItems="true">
+    <list id="n44_mns02" name="others" xy="0,492" size="480,340" group="n45_mns02" overflow="scroll" scrollBar="hidden" defaultItem="ui://cmn4p8n2mni06" autoClearItems="true">
       <item title="42:3">
         <property target="meta" propertyId="0" value="被动  ·  游戏数据源"/>
       </item>

@@ -21,7 +21,7 @@ namespace UILogic
             public string Title;
         }
 
-        const string Package = "PackageSpell";
+        const string Package = "PackageShared";
         const string Panel = "PanelTagPick";
 
         readonly Dictionary<ulong, ulong> _parent = new Dictionary<ulong, ulong>();
@@ -36,7 +36,7 @@ namespace UILogic
         {
             if (!PanelLayer.Published(Package, Panel))
             {
-                Debug.LogWarning("PackageSpell 里还没有 PanelTagPick，先在 FairyGUI 发布技能包。");
+                Debug.LogWarning("PackageShared 里还没有 PanelTagPick，先在 FairyGUI 发布共用字段包。");
                 return false;
             }
 

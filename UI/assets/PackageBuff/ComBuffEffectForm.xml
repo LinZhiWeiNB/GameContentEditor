@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="560,860">
+  <controller name="cKind" pages="0,未选,1,已选" selected="0"/>
+  <displayList>
+    <graph id="n19_cbf07" name="card" xy="0,0" size="560,860" type="rect" lineSize="0" fillColor="#ff1e2128" corner="8">
+      <relation target="" sidePair="width-width,height-height"/>
+    </graph>
+    <text id="n0_cbf07" name="emptyHint" xy="16,16" size="528,28" fontSize="14" color="#ff8d887e" vAlign="middle" autoSize="none" singleLine="true" text="选择一条效果。">
+      <gearDisplay controller="cKind" pages="0"/>
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <text id="n1_cbf07" name="labelKind" xy="16,16" size="528,22" fontSize="13" color="#ffb7b2a8" vAlign="middle" autoSize="none" singleLine="true" text="类型">
+      <gearDisplay controller="cKind" pages="1"/>
+      <relation target="" sidePair="width-width"/>
+    </text>
+    <component id="n2_cbf07" name="comboKind" src="spn11" fileName="ComboValue.xml" pkg="cmn4p8n2" xy="16,42" size="528,32">
+      <gearDisplay controller="cKind" pages="1"/>
+      <relation target="" sidePair="width-width"/>
+      <ComboBox visibleItemCount="8"/>
+    </component>
+    <list id="n30_fld" name="fields" xy="16,90" size="528,754" selectionMode="none" overflow="scroll" scrollBar="hidden" lineGap="12" autoClearItems="true" scrollItemToViewOnClick="false">
+      <gearDisplay controller="cKind" pages="1"/>
+      <relation target="" sidePair="width-width,height-height"/>
+    </list>
+  </displayList>
+</component>

@@ -170,16 +170,18 @@ namespace UILogic
 
         void RenderOwn(int index, GObject obj)
         {
-            Render(_own[index], (UI_ItemSpell)obj);
+            Render(_own[index], obj as GButton);
         }
 
         void RenderOther(int index, GObject obj)
         {
-            Render(_other[index], (UI_ItemSpell)obj);
+            Render(_other[index], obj as GButton);
         }
 
-        void Render(Row row, UI_ItemSpell item)
+        void Render(Row row, GButton item)
         {
+            if (item == null)
+                return;
             var id = new BuffId(row.Buff.Id);
             item.title = ProjectSession.BuffName(row.Buff.Id);
             var meta = id + " · " + BuffRules.Policy(row.Buff.DurationPolicy) + " · 上限 " + row.Buff.MaxStacks;
@@ -188,10 +190,12 @@ namespace UILogic
                 meta += " · " + row.Source;
             }
 
-            item.m_meta.text = meta;
-            item.m_cTone.selectedIndex = row.Owned
-                ? (int)UI_ItemSpell.EcTone.本源
-                : (int)UI_ItemSpell.EcTone.只读;
+            var metaText = item.GetChild("meta") as GTextField;
+            if (metaText != null)
+                metaText.text = meta;
+            var tone = item.GetController("cTone");
+            if (tone != null)
+                tone.selectedIndex = row.Owned ? 0 : 1;
             item.selected = _hasSelection && row.Buff.Id == _selectedId && row.Owned == _selectedOwned;
         }
 
@@ -418,14 +422,14 @@ namespace UILogic
 
         void OpenEditor(ulong id)
         {
-            if (!PanelLayer.Published("PackageSpell", "PanelBuff"))
+            if (!PanelLayer.Published("PackageBuff", "PanelBuff"))
             {
-                UnityEngine.Debug.LogWarning("PackageSpell 里还没有 PanelBuff，先在 FairyGUI 发布技能包。");
+                UnityEngine.Debug.LogWarning("PackageBuff 里还没有 PanelBuff，先在 FairyGUI 发布 Buff 包。");
                 return;
             }
 
             FGUIPanelManager.Instance.ShowPanel<PanelBuff>(
-                "PackageSpell",
+                "PackageBuff",
                 "PanelBuff",
                 new object[] { id },
                 ShowTypeEnum.HideCurrent);
